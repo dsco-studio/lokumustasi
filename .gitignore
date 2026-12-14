@@ -1,0 +1,53 @@
+# Lokum Ustası deposu — GİZLİ ANAHTARLAR ASLA YÜKLENMEZ
+gizli/
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+keystore.txt
+
+# Unity'nin yeniden ürettikleri
+LokumUstasi/Library/
+LokumUstasi/Temp/
+LokumUstasi/Logs/
+LokumUstasi/obj/
+LokumUstasi/UserSettings/
+LokumUstasi/MemoryCaptures/
+LokumUstasi/.vs/
+LokumUstasi/.utmp/
+LokumUstasi/*.csproj
+LokumUstasi/*.sln
+LokumUstasi/*.slnx
+LokumUstasi/*.vsconfig
+
+# Derleme çıktıları (yeniden üretilebilir)
+Build/
+Builds/
+LokumUstasi/Build/
+LokumUstasi/Builds/
+LokumUstasi/build/
+LokumUstasi/Data/
+*.apk
+*.aab
+*.ipa
+*.tgz
+*.unitypackage
+
+# Unity Version Control (Plastic) artıkları
+.plastic/
+ignore.conf
+
+# Graphify önbelleği (rapor ve grafik depoda kalır)
+graphify-out/cache/
+graphify-out/.graphify_*
+
+# Sistem
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# iOS derleme deposu (ayri depo: dsco-studio/lokumustasi-ios)
+ios-ci/
+LokumUstasi/Screenshots/
+LokumUstasi/Build/

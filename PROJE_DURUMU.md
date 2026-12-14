@@ -1,0 +1,160 @@
+# Lokum Ustası — Proje Durumu
+
+> Bir sonraki Claude: önce bu dosyayı oku. Kullanıcıyla her zaman Türkçe konuş.
+> Kullanıcı: Serkan Karahan, D&S Co. (bireysel geliştirici, yayıncı yok).
+> Stüdyonun ortak kuralları, hesapları ve yayın rehberi: `C:\DSCo\BASLA_BURADAN.md` (önce onu oku).
+> Tasarım kararlarını kullanıcı Claude'a bıraktı (14.12.2026). Aşağıdaki "Oyun" bölümü bağlayıcı taslaktır; değişirse burada güncelle.
+
+## Çalışma kuralları
+- Ücret, mağazaya gönderim, kredi ya da büyük karar gerektiren adımlarda önce kullanıcıya sor.
+- Git commit'lerini Claude hazırlar, push'u kullanıcı yapar (`GONDER.bat`).
+- İmzalama anahtarları ve şifreler `gizli\` klasöründe durur, asla GitHub'a gönderilmez.
+- Unity'de dosya değiştirmeden önce Play modu kapalı olmalı. Değişiklikten sonra Ctrl+R ve Console'da 0 hata.
+- Bilgisayarın sesini açma. Disk az: gereksiz derleme çıktısı biriktirme.
+- Her değişiklikten sonra "Değişiklik günlüğü"nün EN ÜSTÜNE tarih-saat, ne yapıldığı ve değişen dosyalar yazılır.
+
+## Klasör yapısı
+- `C:\LokumUstasi\`: dış klasör ve **git deposu kökü** (GitHub: `dsco-studio/lokumustasi`, gizli)
+- `C:\LokumUstasi\gizli\`: keystore + şifreler + app_store anahtarları (GİT'E GİRMEZ)
+- `C:\LokumUstasi\LokumUstasi\`: Unity projesi
+- `C:\LokumUstasi\ios-ci\`: ayrı git deposu (`dsco-studio/lokumustasi-ios`)
+- `C:\LokumUstasi\magaza\`: mağaza metinleri ve görselleri
+- `C:\LokumUstasi\Build\`: derleme çıktıları (git dışında)
+
+## Teknik bilgiler
+- Unity 6000.6.12f1, **URP 2D** (şablon: Universal 2D), Input System, uGUI. Unity Cloud proje kimliği "LokumUstasi" (karahanserkannn org.)
+- Ürün adı: Lokum Ustası · Sürüm: 1.0.0 · Paket: `com.dsco.lokumustasi` · Kod öneki: `LU`
+- Mağaza adı: TR **"Lokum Ustası: Tatlı Patlat"** (26 karakter) · EN **"Delight Master: Sweet Match"** (27 karakter)
+- AdMob iOS: … (ödüllü …, ara …) · Android: … (ödüllü …, ara …) — **AdMob uygulamaları henüz açılmadı; `LUAds.cs` şimdilik Google'ın örnek/test kimliklerini kullanıyor (TODO işaretli)**
+- IAP kimlikleri: `lu_remove_ads`, `lu_master_pack`, `lu_coins_small/medium/large`
+- Define: `LU_ADMOB;LU_IAP` (+ isteğe bağlı `LU_UGS`) — **henüz eklenmedi**; paketler kurulmadan oyun "TEST REKLAMI" penceresi ve editör test satın almasıyla çalışır.
+- Kod: `Assets/LokumUstasi/Scripts` (LUApp, LUBoard = kurallar, LUBoardView = çizim/dokunma/animasyon, LULevels, LUHud, LUMenu, LUResult, LUSprites = kodla çizilen geçici görseller, LUUI/LUScreen/LUArt = Dedemin Deposu'ndan, LUAds/LUIAP/LUCloud = Dedemin Deposu'ndan uyarlandı, LUSave, LULoc, LUAudio)
+- Editör: `Assets/LokumUstasi/Editor` (LUBuild = istek.txt derleme, LUScreenshot = F12, LUiOSPostBuild, LUTextureImporter) + `EditorLog/LUEditorLog.cs` (ayrı asmdef): **derleme sonucu `LokumUstasi/Build/derleme.txt`, Play'deki hata/uyarılar `LokumUstasi/Build/konsol.txt`** dosyasına yazılır → Console'a bakmadan durum okunur.
+- Editör test tuşları (Play'de): F1 +1000 altın · F2 bölümü kazan · F3 Çevir göstergesini doldur · F4 sonraki bölüme atla (menüde)
+- Not: İsimde "Candy", "Crush", "Saga" kullanılmaz (King marka hassasiyeti).
+
+## Oyun
+
+### Tema
+Oyuncu, çarşıdaki eski tatlıcı dükkânını yeniden açan genç usta. Bölüm geçtikçe kazanılan yıldızlarla dükkân onarılır ve süslenir. Görsel dil: 2D, sıcak ve parlak; bakır, turkuaz, gül pembesi; İznik çini desenli tahta çerçevesi; tatlılar şekerli ve parlak (sağlam okunurluk için her taşın rengi + silueti farklı).
+
+### Taşlar (renk + siluet)
+| Taş | Renk | Siluet |
+|---|---|---|
+| Gül lokumu | pembe | küp |
+| Fıstıklı lokum | yeşil | yuvarlatılmış kare |
+| Limon akidesi | sarı | elmas |
+| Naneli akide | turkuaz | damla |
+| Cezerye | turuncu | dikdörtgen çubuk |
+| Pişmaniye (6. renk, zor bölümler) | krem | bulut |
+
+Renk körlüğü için siluetler zorunlu.
+
+### Çekirdek
+- Klasik yer değiştirme (swap) eşleştirme, 9×9'a kadar değişken şekilli tahta, hamle sınırlı.
+- Özel taşlar:
+  - 4'lü düz → **Oklava** (satır/sütun temizler, yönü eşleşmeye göre)
+  - 2×2 kare → **Kaşık** (hedefe uçar, Royal Match pervanesi benzeri)
+  - L/T → **Tepsi Bombası** (3×3, ikinci patlama yok)
+  - 5'li düz → **Şerbet Sürahisi** (bir rengin hepsini temizler)
+  - Özel + özel birleşimleri (Oklava+Oklava = artı, Bomba+Oklava = 3'lü çizgi, Sürahi+X = o renk X'e dönüşür vb.)
+- Bölüm hedefleri: tatlı topla · ocakta baklava pişir · engel kır · şerbet lekesi temizle.
+- Engeller: Karton kutu (1–3 kat), Şerbet lekesi (zemin katmanı), Kavanoz (içindeki taş kilitli; yanında eşleşme açar), Şeker kâsesi (yalnız özel taşla kırılır).
+
+### Ayırt edici mekanik 1 — Tepsiyi Çevir
+- 2. zincirden itibaren her zincirleme patlama ve her yeni özel taş "Çevir" göstergesini 1 doldurur (bölüme göre 4–6). Dolunca oyuncu tepsiyi 90° **sola ya da sağa** çevirir. Hamle harcamaz.
+- Tahta verisi (taşlar, kutular, kavanozlar, şerbet, ocaklar, boşluklar) döner; yerçekimi ekrana göre hep aşağıdır.
+- **Dökülme kuralı (14.12 eklendi):** Dolu bir tepsiyi çevirmek tek başına hiçbir taşı hareket ettirmez (komşuluklar korunur). Bu yüzden çevirince **her sütunun en alttaki taşı tabağa dökülür**: hedefe sayılır, altındaki şerbet/ocak işlenir, özel taşsa patlar. Ardından taşlar yeni aşağıya düşer, üstten yenileri gelir, zincirler başlar.
+- Asimetrik tahtalarda ve engelli bölümlerde hangi yöne çevireceğin stratejik karar olur. Çizgili taşlar tahtayla birlikte döner (yatay → dikey).
+- Mağaza ve reklam videosunun ana sahnesi bu.
+
+### Ayırt edici mekanik 2 — Pişir ve Birleştir (Ocak)
+- Bazı karelerin altında bakır **Ocak** vardır (zemin). Ocağın üstündeki taş herhangi bir yolla patladıkça (eşleşme, özel taş, dökülme) ocak bir kademe pişer: **Hamur → Yufka → Baklava**. Kademe, ocağın köşesindeki küçük simgeyle görünür.
+- 3. kademede baklava servis edilir (hedef sayacı, yukarı uçan baklava animasyonu) ve ocak baştan başlar.
+- Tepsiyi çevirmek ocakları da döndürür; dökülme ocakları pişirir (ikisi birlikte strateji yaratır).
+- (İlk taslaktaki "taş yok olmaz, dönüşür" fikri yerine bu basit kural seçildi: okunması kolay, engel gibi davranmıyor.)
+
+### Ayırt edici mekanik 3 — Can yok, Geri Al var
+- **Can/enerji sistemi yok**, bekleme yok (mağazada öne çıkarılacak).
+- **Geri Al:** son hamleyi geri alır. Bölüm başına 1 ücretsiz; sonrası ödüllü reklam (bölüm başına en fazla 3).
+- Hamle bitince: +5 hamle (ödüllü reklam veya altın), ya da tekrar dene.
+
+### Meta (hafif, Royal Match tarzı)
+- Bölüm = 1 yıldız. Yıldızlar dükkân görevlerine harcanır (her bölge ~20 görev).
+- Bölgeler: Tezgâh → Vitrin → Mutfak → Avlu → Çatı Katı → Çarşı Kapısı.
+- Seri ödülü: art arda kazanılan bölümlerde başlangıç güçlendiricisi (kaybedince sıfırlanır).
+- Günlük hediye (ödüllü reklamla ×2).
+
+### Güçlendiriciler
+- Bölüm öncesi: Oklava, Tepsi Bombası, Şerbet Sürahisi (başlangıçta tahtada) — **henüz yok**
+- Bölüm içi (yapıldı): Merdane (tek kare kırar), Kepçe (satır temizler), Karıştır (tahtayı karıştırır). Başlangıçta 1'er tane (`LUSave.boosters`).
+- **Seri ödülü (yapıldı):** art arda kazanılan her bölüm için sonraki bölüme 1 özel taşla başlanır (en fazla 3). Kaybedip "Tekrar dene"ye basınca ya da bölümden çıkınca seri sıfırlanır.
+- **Bitiş kutlaması (yapıldı):** kazanınca kalan hamle kadar (en fazla 8) taş özel taşa dönüşüp patlar. Altın = 20 + 3 × kalan hamle.
+
+### Bölümler ve içerik üretimi
+- Çıkışta **150 bölüm**: ilk 40'ı elle (öğretici akış), kalan 110'u bölüm üretici + elle ayar.
+- Bölümler JSON (`Resources/Levels/lu_001.json`), editörde bölüm düzenleyici (`Editor/LULevelEditor.cs`).
+- Zorluk ölçümü: editörde otomatik oynayan bot (açgözlü + rastgele, 200 deneme) → kazanma oranı; hedef eğri: kolay %85, orta %60, zor %35, her 10 bölümde bir "zor" bölüm.
+- Sonra her güncellemede 50 bölüm.
+
+### Para kazanma
+- Ödüllü: +5 hamle, Geri Al (2. ve 3.), günlük hediye ×2, dükkân görevinde çift altın.
+- Ara reklam: bölüm 15'ten sonra, **kazanılan** bölüm sonunda, en sık 3 bölümde bir ve en az 90 sn arayla. Reklamları kaldır IAP'si ara reklamı kapatır.
+- IAP: `lu_remove_ads`, `lu_master_pack` (reklam kaldır + altın + güçlendirici), `lu_coins_small/medium/large`. **Fiyatlar kullanıcı onayı bekliyor** (varsayılan: Dedemin Deposu ile aynı kademeler).
+
+### Ses / dokunsal
+- Yumuşak patlama sesleri, çevirmede bakır tepsi sesi, hafif titreşim (ayarlardan kapanır).
+
+## Mağaza / hesaplar
+- Play Console uygulama kimliği: …
+- App Store Connect uygulama kimliği: …
+
+## Yapılanlar
+- Tasarım taslağı ve isim belirlendi (14.12.2026).
+- Unity projesi kuruldu, ilk oynanabilir sürüm (14.12.2026): ana sayfa → bölüm → kazandın/kaybettin → ana sayfa akışı; 8x8/9x9 şekilli tahta; eşleşme (3'lü, 4'lü, L/T, 5'li, 2x2 kare), 5 özel taş + birleşimleri, düşme + çapraz kayma, kutu/kavanoz/şerbet/ocak, Tepsiyi Çevir + dökülme, Geri Al (1 bedava, 2 reklamlı), 3 bölüm içi güçlendirici, ipucu (6 sn bekleyince), hamle kalmayınca karıştırma, seri ödülü, bitiş kutlaması, TR/EN, ilk 10 bölüm elle + sonrası üretici (`LULevels.Generate`).
+- Editörde test edildi: Bölüm 1 (eşleşme, özel taş, zincir), Bölüm 4 (Çevir + dökülme), Bölüm 5 (kutular, seri özel taşı), kazandın ekranı. Derleme 0 hata 0 uyarı, Play'de konsol temiz.
+
+## Yarım kalanlar / açık işler
+
+### A. Başlangıç
+- [x] Tema, konu, oynanış döngüsü, ilerleme yapısı, görsel dil
+- [x] Oyun adı (TR + EN), kod öneki `LU`, paket adı `com.dsco.lokumustasi`
+- [ ] Para kazanma: IAP fiyatları (kullanıcı onayı)
+- [x] Klasör: `C:\LokumUstasi\` → `gizli\`, `magaza\`, Unity projesi, `ios-ci\`, `PROJE_DURUMU.md`
+- [x] Unity 6000.6.12f1 ile yeni proje (**URP 2D**), Input System, uGUI
+
+### B. Ortak sistemler (Dedemin Deposu deposundan uyarla)
+- [x] `LUApp` (tek sahne, koddan kurulum), `LULoc` (TR/EN), `LUSave`
+- [x] Oyun çekirdeği: `LUBoard` (eşleşme, özel taşlar, düşme, çevirme, ocak, geri al anlık görüntüsü), `LUBoardView`, `LULevels`
+- [ ] **Zorluk botu** (`Editor/LUBot.cs`): her bölümü yüzlerce kez otomatik oynayıp kazanma oranını yazsın → hamle sayılarını ayarla
+- [ ] Bölüm editörü (`Editor/LULevelEditor.cs`) — şimdilik bölümler `LULevels.cs` içinde metin olarak
+- [~] `LUAds` uyarlandı (test penceresiyle çalışıyor); AdMob paketi + `LU_ADMOB` + `Editor/LUAdsSetup.cs` + Android eklentileri (`Plugins/Android`) **yapılacak**
+- [~] `LUIAP` uyarlandı (editör test satın alma); Unity IAP paketi + `LU_IAP` **yapılacak**. Fiyatlar kullanıcı onayı bekliyor.
+- [ ] Çarşı (dükkân) ekranı: altın paketleri, reklamsız, güçlendirici satın alma
+- [ ] Ayarlar ekranı: ses, titreşim, dil, analitik/onay, satın almaları geri yükle, gizlilik politikası
+- [ ] Dükkân onarma meta katmanı (yıldız harcama, bölgeler)
+- [x] `Editor/LUBuild.cs` (istek.txt), `Editor/LUScreenshot.cs` (F12), `Editor/LUiOSPostBuild.cs`, `Plugins/iOS/LUTracking.mm`
+- [x] Yazı tipleri (Baloo 2 + Nunito, OFL) + lisans dosyası
+- [ ] Gerçek görseller (taşlar, arka plan, ikon) + sesler (`Resources/Art/Pieces/…`, `Resources/Audio/…`; dosya adları `LUSprites.PieceArt` ve `LUAudio` başında)
+- [x] Ctrl+R → Console 0 hata
+
+### C. Hesaplar ve kimlikler
+- [ ] AdMob: iOS + Android uygulaması, her birinde ödüllü + ara birim → `LUAds`
+- [ ] Gizlilik politikası sayfasına oyunu ekle, `app-ads.txt` kontrolü
+- [ ] Android keystore: mevcut keystore'a yeni alias mı, yeni keystore mu? (kullanıcı)
+- [ ] App Store Connect: yeni uygulama kaydı (`com.dsco.lokumustasi`)
+- [ ] Google Play Console: uygulama oluştur
+
+### D. Git
+- [ ] `.gitignore`, `README.md`, ilk commit → `dsco-studio/lokumustasi` (gizli) → kullanıcı push
+- [ ] `ios-ci\` → `dsco-studio/lokumustasi-ios` (gizli), iş akışı `dedemindeposu-ios`'tan (**runs-on: macos-15-intel**)
+- [ ] iOS-CI Secrets → **kullanıcı** girer
+
+### E. Android → Google Play / F. iOS → App Store
+- `C:\DSCo\YENI_PROJE_KONTROL_LISTESI.md` E ve F bölümleri, sırası gelince buraya açılır.
+
+## Değişiklik günlüğü
+- **2026-12-14 23:30** — **DEVİR:** İlk oynanabilir sürüm hazır ve editörde test edildi. Sıradaki iş: (1) kullanıcı GitHub'da `dsco-studio/lokumustasi` gizli deposunu açıp `GONDER.bat` ile ilk push'u yapacak, (2) zorluk botu, (3) çarşı + ayarlar ekranları, (4) AdMob/IAP paketleri, (5) gerçek görseller ve sesler. Unity projesi açık bırakıldı.
+- **2026-12-14 23:28** — Unity projesi (URP 2D) oluşturuldu, oyunun ilk oynanabilir sürümü yazıldı. Tasarım güncellendi: Tepsiyi Çevir'e "dökülme" kuralı, ocak = zemin kademesi. Git deposu başlatıldı (ilk commit). Dosyalar: `LokumUstasi/Assets/LokumUstasi/**` (Scripts 17, Editor 4, EditorLog 2, Resources/Fonts), `Assets/Plugins/iOS/LUTracking.mm`, `.gitignore`, `README.md`, `GONDER.bat`, `PROJE_DURUMU.md`.
+- **2026-12-14 23:02** — `C:\LokumUstasi\` açıldı; `gizli\`, `magaza\`, `ios-ci\`, `Build\` klasörleri oluşturuldu. GitHub bağlantısı doğrulandı (`dsco-studio/dedemindeposu` klonlanabiliyor). Dosya: `PROJE_DURUMU.md`.
+- **2026-12-14 23:00** — Proje başlatıldı. Tasarım taslağı yazıldı: tema (Türk tatlıcısı), üç ayırt edici mekanik (Tepsiyi Çevir, Pişir ve Birleştir, Can yok / Geri Al), isim, paket, kod öneki, para kazanma planı. Dosya: `PROJE_DURUMU.md`.

@@ -8,14 +8,16 @@ using UnityEngine;
 // "Tepsiyi Cevir": Rotate -> SpillBottom -> Collapse -> ResolveMatches ...
 
 public enum LUSpecial { None = 0, LineH = 1, LineV = 2, Bomb = 3, Spoon = 4, Rainbow = 5 }
-public enum LUGoalKind { Color = 0, Baklava = 1, Box = 2, Syrup = 3, Jar = 4 }
+public enum LUGoalKind { Color = 0, Baklava = 1, Box = 2, Syrup = 3, Jar = 4, Package = 5, Honey = 6 }
 
 public class LUPiece
 {
     public int id;
     public int color;          // 0..5, Seker Surahisi (Rainbow) icin -1
     public LUSpecial sp;
-    public LUPiece Clone() => new LUPiece { id = id, color = color, sp = sp };
+    public bool pkg;           // siparis paketi: eslesmez, patlamaz; en alta inince toplanir
+    public bool Normal => sp == LUSpecial.None && !pkg;
+    public LUPiece Clone() => new LUPiece { id = id, color = color, sp = sp, pkg = pkg };
 }
 
 public class LUCell
@@ -27,6 +29,7 @@ public class LUCell
     public int syrup;          // serbet lekesi (zemin)
     public bool oven;          // bakir ocak (zemin)
     public int ovenStage;      // 0 bos, 1 hamur, 2 yufka (3'te baklava servis edilir)
+    public bool honey;         // bal: box = 1 olan ve her hamle yayilabilen engel
 
     public bool Blocked => box > 0 || jar;                 // tas dusmesini engeller
     public bool Movable => on && box == 0 && !jar && p != null;
@@ -34,7 +37,7 @@ public class LUCell
 
     public LUCell Clone() => new LUCell
     {
-        on = on, p = p?.Clone(), box = box, jar = jar, syrup = syrup, oven = oven, ovenStage = ovenStage
+        on = on, p = p?.Clone(), box = box, jar = jar, syrup = syrup, oven = oven, ovenStage = ovenStage, honey = honey
     };
 }
 
@@ -64,6 +67,7 @@ public class LUStep
     public readonly List<Vector2Int> syrupHit = new List<Vector2Int>();
     public readonly List<Oven> ovenHit = new List<Oven>();
     public readonly List<LUPiece> converted = new List<LUPiece>();   // surahi + ozel tas: donusen taslar
+    public readonly List<Vector2Int> honeyHit = new List<Vector2Int>();
     public int matchGroups;
     public bool Empty => destroyed.Count == 0 && boxHit.Count == 0 && jarHit.Count == 0 && created.Count == 0;
 }
@@ -96,6 +100,9 @@ public class LUBoard
     public LURng rng;
     public int cascadeDepth;          // ayni hamledeki kacinci zincir
     int nextId = 1;
+    public int pkgToSpawn;            // daha tahtaya girecek paket sayisi
+    public int pkgMaxOnBoard = 2;
+    bool honeyHitThisMove;
 
     public bool Won { get { foreach (var g in goals) if (!g.Met) return false; return goals.Count > 0; } }
     public bool CanRotate => rotateMax > 0 && rotateMeter >= rotateMax;
@@ -129,12 +136,30 @@ public class LUBoard
                     case 'o': cell.oven = true; break;
                     case 'q': cell.oven = true; cell.syrup = 1; break;
                     case 'k': cell.jar = true; cell.syrup = 1; break;
+                    case 'h': cell.box = 1; cell.honey = true; break;
                 }
                 c[x, y] = cell;
             }
         }
         FillInitial();
+        // baslangic paketleri ('p') ve sonradan gelecekler
+        int pkgNeed = 0;
+        foreach (var g in goals) if (g.kind == LUGoalKind.Package) pkgNeed += g.need;
+        int placed = 0;
+        for (int y = 0; y < N; y++)
+        {
+            string row = def.rows[N - 1 - y];
+            for (int x = 0; x < N; x++)
+                if (x < row.Length && row[x] == 'p' && c[x, y].p != null && placed < pkgNeed)
+                {
+                    c[x, y].p = new LUPiece { id = nextId++, color = -1, pkg = true };
+                    placed++;
+                }
+        }
+        pkgToSpawn = pkgNeed - placed;
+        pkgMaxOnBoard = Mathf.Max(1, def.pkgOnBoard);
         if (def.startSpecials > 0) PlaceRandomSpecials(def.startSpecials);
+        if (def.startBoosters != null) foreach (var sp in def.startBoosters) PlaceRandomSpecials(1, sp);
         EnsureMoves(out _);
     }
 
@@ -169,7 +194,7 @@ public class LUBoard
     {
         var made = new List<LUPiece>();
         var cand = new List<LUCell>();
-        foreach (var cell in c) if (cell.Movable && cell.p.sp == LUSpecial.None) cand.Add(cell);
+        foreach (var cell in c) if (cell.Movable && cell.p.Normal) cand.Add(cell);
         for (int i = 0; i < count && cand.Count > 0; i++)
         {
             int k = rng.Range(0, cand.Count);
@@ -335,7 +360,7 @@ public class LUBoard
         return false;
     }
 
-    public void SpendMove() { moves = Mathf.Max(0, moves - 1); cascadeDepth = 0; }
+    public void SpendMove() { moves = Mathf.Max(0, moves - 1); cascadeDepth = 0; honeyHitThisMove = false; }
 
     // ---------- Dalga cozumleme ----------
 
@@ -369,6 +394,14 @@ public class LUBoard
         if (cell.box > 0)
         {
             cell.box--;
+            if (cell.honey)
+            {
+                cell.honey = false;
+                honeyHitThisMove = true;
+                step.honeyHit.Add(new Vector2Int(x, y));
+                Count(LUGoalKind.Honey);
+                return;
+            }
             step.boxHit.Add(new Vector2Int(x, y));
             if (cell.box == 0) Count(LUGoalKind.Box);
             return;
@@ -381,7 +414,7 @@ public class LUBoard
             return;
         }
         var p = cell.p;
-        if (p == null) return;
+        if (p == null || p.pkg) return;     // paketler darbeden etkilenmez
         if (p.sp != LUSpecial.None && triggered.Add(p.id)) triggers.Enqueue((x, y, p, LUSpecial.None));
         cell.p = null;
         step.destroyed.Add(new LUStep.Gone { x = x, y = y, p = p });
@@ -523,7 +556,7 @@ public class LUBoard
                 triggered.Add(rb.id);
                 Hit(rbPos.x, rbPos.y);
                 step.effects.Add(new LUStep.Fx { sp = LUSpecial.Rainbow, x = rbPos.x, y = rbPos.y, tx = rbPos.x, ty = rbPos.y });
-                HitColor(other.color);
+                HitColor(other.pkg ? MostCommonColor() : other.color);
             }
             else
             {
@@ -688,10 +721,10 @@ public class LUBoard
         ProcessTriggers();
         CreateSpecials();
         cascadeDepth++;
-        // ikinci zincirden itibaren cevirme gostergesi dolar; yeni ozel taslar da katki verir
+        // ucuncu zincirden itibaren cevirme gostergesi dolar; yeni ozel taslar da katki verir
         if (rotateMax > 0)
         {
-            if (cascadeDepth >= 2) rotateMeter++;
+            if (cascadeDepth >= 3) rotateMeter++;
             rotateMeter += step.created.Count;
             rotateMeter = Mathf.Min(rotateMeter, rotateMax);
         }
@@ -768,7 +801,7 @@ public class LUBoard
                     if (moved) { changed = true; continue; }
                     if (!blocked)
                     {
-                        var p = NewPiece(rng.Range(0, colors));
+                        var p = SpawnPiece();
                         int sy = N + spawnCount[x]++;
                         Move(falls, p, x, sy, x, y, true);
                         cell.p = p;
@@ -797,6 +830,82 @@ public class LUBoard
         }
         return new List<LUFall>(falls.Values);
     }
+
+    int PackagesOnBoard()
+    {
+        int k = 0;
+        foreach (var cell in c) if (cell.on && cell.p != null && cell.p.pkg) k++;
+        return k;
+    }
+
+    // yukaridan gelen yeni tas: bazen siparis paketi
+    LUPiece SpawnPiece()
+    {
+        if (pkgToSpawn > 0)
+        {
+            int onBoard = PackagesOnBoard();
+            if (onBoard < pkgMaxOnBoard && (onBoard == 0 || rng.Value() < 0.25f))
+            {
+                pkgToSpawn--;
+                return new LUPiece { id = nextId++, color = -1, pkg = true };
+            }
+        }
+        return NewPiece(rng.Range(0, colors));
+    }
+
+    // en alttaki hucresine inmis paketleri toplar (Collapse'tan sonra cagrilir)
+    public List<(int x, int y, LUPiece p)> CollectPackages()
+    {
+        var got = new List<(int, int, LUPiece)>();
+        for (int x = 0; x < N; x++)
+            for (int y = 0; y < N; y++)
+            {
+                var cell = c[x, y];
+                if (!cell.on) continue;
+                // sutunun en alttaki hucresi
+                if (cell.p != null && cell.p.pkg && cell.box == 0)
+                {
+                    got.Add((x, y, cell.p));
+                    cell.p = null;
+                    Count(LUGoalKind.Package);
+                }
+                break;
+            }
+        return got;
+    }
+
+    // Bal: bu hamlede hic bal kirilmadiysa bir bal komsu bir tasin ustune yayilir
+    public Vector2Int? SpreadHoney()
+    {
+        if (honeyHitThisMove) return null;
+        var cand = new List<Vector2Int>();
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+            {
+                if (!c[x, y].honey) continue;
+                foreach (var d in Dirs)
+                {
+                    var n = At(x + d.x, y + d.y);
+                    if (n != null && n.on && n.box == 0 && !n.jar && n.p != null && n.p.Normal) cand.Add(new Vector2Int(x + d.x, y + d.y));
+                }
+            }
+        honeyHitThisMove = true;   // ayni hamlede ikinci kez yayilmasin
+        if (cand.Count == 0) return null;
+        int free = 0;
+        foreach (var cell in c) if (cell.Movable && cell.p.Normal) free++;
+        if (free <= N * 3) return null;   // tahtanin cogu kapandiysa daha fazla yayilmaz
+        var q = cand[rng.Range(0, cand.Count)];
+        var cl = c[q.x, q.y];
+        cl.p = null;
+        cl.box = 1;
+        cl.honey = true;
+        return q;
+    }
+
+    // karistirsan bile hamle yok: bolum kaybedilir (kilitlenmeyi onler)
+    public bool Stuck => !HasMove();
+
+    public bool HasHoney { get { foreach (var cell in c) if (cell.honey) return true; return false; } }
 
     static void Move(Dictionary<int, LUFall> falls, LUPiece p, int fx, int fy, int tx, int ty, bool spawned)
     {
@@ -862,7 +971,7 @@ public class LUBoard
         shuffled = null;
         if (HasMove()) return false;
         var cells = new List<LUCell>();
-        foreach (var cell in c) if (cell.Movable && cell.p.sp == LUSpecial.None) cells.Add(cell);
+        foreach (var cell in c) if (cell.Movable && cell.p.Normal) cells.Add(cell);
         var cols = new List<int>();
         foreach (var cell in cells) cols.Add(cell.p.color);
         for (int attempt = 0; attempt < 200; attempt++)
@@ -881,7 +990,7 @@ public class LUBoard
     public List<LUPiece> ForceShuffle()
     {
         var cells = new List<LUCell>();
-        foreach (var cell in c) if (cell.Movable && cell.p.sp == LUSpecial.None) cells.Add(cell);
+        foreach (var cell in c) if (cell.Movable && cell.p.Normal) cells.Add(cell);
         var cols = new List<int>();
         foreach (var cell in cells) cols.Add(cell.p.color);
         for (int attempt = 0; attempt < 200; attempt++)
@@ -938,14 +1047,14 @@ public class LUBoard
     public class Snapshot
     {
         public LUCell[,] c;
-        public int moves, rotateMeter, nextId;
+        public int moves, rotateMeter, nextId, pkgToSpawn;
         public uint rng;
         public List<LUGoal> goals;
     }
 
     public Snapshot Take()
     {
-        var s = new Snapshot { c = new LUCell[N, N], moves = moves, rotateMeter = rotateMeter, nextId = nextId, rng = rng.s, goals = new List<LUGoal>() };
+        var s = new Snapshot { c = new LUCell[N, N], moves = moves, rotateMeter = rotateMeter, nextId = nextId, pkgToSpawn = pkgToSpawn, rng = rng.s, goals = new List<LUGoal>() };
         for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) s.c[x, y] = c[x, y].Clone();
         foreach (var g in goals) s.goals.Add(g.Clone());
         return s;
@@ -954,11 +1063,82 @@ public class LUBoard
     public void Restore(Snapshot s)
     {
         for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) c[x, y] = s.c[x, y].Clone();
-        moves = s.moves; rotateMeter = s.rotateMeter; nextId = s.nextId; rng.s = s.rng;
+        moves = s.moves; rotateMeter = s.rotateMeter; nextId = s.nextId; pkgToSpawn = s.pkgToSpawn; rng.s = s.rng;
         goals.Clear();
         foreach (var g in s.goals) goals.Add(g.Clone());
         cascadeDepth = 0;
     }
 
     public void AddMoves(int k) { moves += k; }
+
+    // ---------- Animasyonsuz oynatma (zorluk botu ve testler icin) ----------
+
+    // gorunumdeki akisin aynisi: dusme -> paket toplama -> eslesme ... -> bal -> karistirma
+    public void SettleHeadless()
+    {
+        for (int guard = 0; guard < 80; guard++)
+        {
+            Collapse();
+            if (CollectPackages().Count > 0) continue;
+            if (ResolveMatches() == null) break;
+        }
+        if (!Won && moves > 0 && SpreadHoney().HasValue) { }
+        EnsureMoves(out _);
+    }
+
+    public bool PlayHeadless(Vector2Int a, Vector2Int b)
+    {
+        if (!TrySwap(a, b)) return false;
+        SpendMove();
+        bool special = c[a.x, a.y].p.sp != LUSpecial.None || c[b.x, b.y].p.sp != LUSpecial.None;
+        if (special) ActivateSwap(a, b); else ResolveMatches(b, a);
+        SettleHeadless();
+        return true;
+    }
+
+    public void RotateHeadless(bool cw)
+    {
+        Rotate(cw);
+        SpillBottom();
+        SettleHeadless();
+    }
+
+    public bool TapHeadless(Vector2Int a)
+    {
+        var cell = At(a.x, a.y);
+        if (cell == null || !cell.Movable || cell.p.sp == LUSpecial.None) return false;
+        SpendMove();
+        TapSpecial(a);
+        SettleHeadless();
+        return true;
+    }
+
+    // hedeflere ne kadar yaklasildi (0..1 arasi her hedefin ortalamasi)
+    public float Progress()
+    {
+        if (goals.Count == 0) return 0;
+        float t = 0;
+        foreach (var g in goals) t += g.need <= 0 ? 1f : Mathf.Clamp01(g.done / (float)g.need);
+        return t / goals.Count;
+    }
+
+    // butun gecerli takaslar (her cift bir kez)
+    public List<(Vector2Int a, Vector2Int b)> ValidMoves()
+    {
+        var list = new List<(Vector2Int, Vector2Int)>();
+        for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++)
+                for (int k = 0; k < 2; k++)
+                {
+                    var a = new Vector2Int(x, y);
+                    var b = k == 0 ? new Vector2Int(x + 1, y) : new Vector2Int(x, y + 1);
+                    if (!CanSwap(a, b)) continue;
+                    if (c[a.x, a.y].p.sp != LUSpecial.None || c[b.x, b.y].p.sp != LUSpecial.None) { list.Add((a, b)); continue; }
+                    SwapPieces(a, b);
+                    bool ok = MatchAt(a.x, a.y) || MatchAt(b.x, b.y);
+                    SwapPieces(a, b);
+                    if (ok) list.Add((a, b));
+                }
+        return list;
+    }
 }

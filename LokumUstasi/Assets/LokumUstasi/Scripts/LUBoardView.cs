@@ -224,7 +224,7 @@ public class LUBoardView : MonoBehaviour
         SetStatic(K("o", x, y), cl.oven, floorRoot, LUSprites.Oven, OOven, p, cell * 0.98f);
         SetStatic(K("d", x, y), cl.oven && cl.ovenStage > 0, floorRoot, cl.ovenStage > 0 ? LUSprites.Pastry(cl.ovenStage) : null, OPastry,
                   p + new Vector3(cell * 0.26f, -cell * 0.26f), cell * 0.42f);
-        SetStatic(K("b", x, y), cl.box > 0, overRoot, cl.box > 0 ? LUSprites.Box(cl.box) : null, OBox, p, cell * 0.98f);
+        SetStatic(K("b", x, y), cl.box > 0, overRoot, cl.box > 0 ? (cl.honey ? LUSprites.Honey : LUSprites.Box(cl.box)) : null, OBox, p, cell * 0.98f);
         SetStatic(K("j", x, y), cl.jar, overRoot, LUSprites.Jar, OJar, p, cell);
     }
 
@@ -267,7 +267,7 @@ public class LUBoardView : MonoBehaviour
     {
         v.shownColor = v.p.color;
         v.shownSp = v.p.sp;
-        v.body.sprite = LUSprites.Piece(v.p.color);
+        v.body.sprite = v.p.pkg ? LUSprites.Package : LUSprites.Piece(v.p.color);
         v.mark.transform.localRotation = Quaternion.identity;
         switch (v.p.sp)
         {
@@ -585,6 +585,7 @@ public class LUBoardView : MonoBehaviour
 
         foreach (var q in st.boxHit) { Burst(Pos(q.x, q.y), LUUI.Hex("C9965A"), 8); UpdateStatic(q.x, q.y); }
         foreach (var q in st.jarHit) { Burst(Pos(q.x, q.y), new Color(0.85f, 0.95f, 1f), 8); UpdateStatic(q.x, q.y); }
+        foreach (var q in st.honeyHit) { Burst(Pos(q.x, q.y), LUUI.Hex("F2B233"), 8); UpdateStatic(q.x, q.y); }
         foreach (var q in st.syrupHit) { Burst(Pos(q.x, q.y), LUUI.Hex("F0A640"), 5); UpdateStatic(q.x, q.y); }
         foreach (var o in st.ovenHit)
         {
@@ -610,12 +611,21 @@ public class LUBoardView : MonoBehaviour
         {
             var falls = B.Collapse();
             if (falls.Count > 0) yield return AnimateFalls(falls);
+            var got = B.CollectPackages();
+            if (got.Count > 0) { yield return CollectAnim(got); continue; }
             var st = B.ResolveMatches();
             if (st == null) break;
             yield return PlayStep(st);
         }
         SyncPieces();
         Changed?.Invoke();
+
+        // bal: bu hamlede kirilmadiysa yayilir
+        if (!B.Won && B.moves > 0)
+        {
+            var h = B.SpreadHoney();
+            if (h.HasValue) yield return HoneyGrow(h.Value);
+        }
 
         if (B.Won)
         {
@@ -638,8 +648,51 @@ public class LUBoardView : MonoBehaviour
             RefreshAllPieces();
             yield return ScaleAll(1f, 0.2f);
         }
+        if (B.Stuck)
+        {
+            // karistirmaya ragmen hamle yok: kaybedilmis say (kilitlenmesin)
+            Busy = false;
+            Ended?.Invoke(false);
+            yield break;
+        }
         idleTime = 0f;
         Busy = false;
+        Changed?.Invoke();
+    }
+
+    IEnumerator CollectAnim(List<(int x, int y, LUPiece p)> got)
+    {
+        LUAudio.Oven();
+        foreach (var g in got)
+        {
+            if (!views.TryGetValue(g.p.id, out var v)) continue;
+            views.Remove(g.p.id);
+            StartCoroutine(Served(v.t.localPosition, LUSprites.Package));
+            Destroy(v.t.gameObject);
+        }
+        Changed?.Invoke();
+        yield return new WaitForSeconds(0.3f);
+    }
+
+    IEnumerator HoneyGrow(Vector2Int q)
+    {
+        var cl = B.c[q.x, q.y];
+        // ustu bal olan tasin gorunumunu kaldir
+        var dead = new List<int>();
+        foreach (var kv in views) if ((kv.Value.t.localPosition - Pos(q.x, q.y)).sqrMagnitude < cell * cell * 0.1f) dead.Add(kv.Key);
+        foreach (int id in dead) { Destroy(views[id].t.gameObject); views.Remove(id); }
+        UpdateStatic(q.x, q.y);
+        if (statics.TryGetValue(K("b", q.x, q.y), out var sr) && sr != null)
+        {
+            float s0 = cell * 0.98f;
+            for (float t = 0; t < 0.3f; t += Time.deltaTime)
+            {
+                if (sr == null) break;
+                sr.transform.localScale = Vector3.one * s0 * LUUI.BackOut(t / 0.3f);
+                yield return null;
+            }
+            if (sr != null) sr.transform.localScale = Vector3.one * s0;
+        }
         Changed?.Invoke();
     }
 
@@ -857,9 +910,9 @@ public class LUBoardView : MonoBehaviour
         Burst(to, Color.white, 6);
     }
 
-    IEnumerator Served(Vector3 localPos)
+    IEnumerator Served(Vector3 localPos, Sprite sprite = null)
     {
-        var sr = Sr(root, "Baklava", LUSprites.Pastry(3), OFx, localPos, cell * 0.8f);
+        var sr = Sr(root, "Servis", sprite != null ? sprite : LUSprites.Pastry(3), OFx, localPos, cell * 0.8f);
         sr.maskInteraction = SpriteMaskInteraction.None;
         Burst(localPos, LUUI.Hex("FFD36A"), 10);
         const float dur = 0.7f;

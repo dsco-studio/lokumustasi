@@ -71,6 +71,11 @@ public class LUAudio : MonoBehaviour
         I.music.Play();
     }
 
+    public static void RefreshVolume()
+    {
+        if (I != null) I.music.volume = 0.5f * LUSave.musicVol * (LUSave.soundOn ? 1f : 0f);
+    }
+
     public static void Pause() { if (I != null) I.music.Pause(); }
     public static void Resume() { if (I != null && I.music.clip != null) I.music.UnPause(); }
 

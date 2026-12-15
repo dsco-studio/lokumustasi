@@ -58,11 +58,14 @@ Renk körlüğü için siluetler zorunlu.
   - L/T → **Tepsi Bombası** (3×3, ikinci patlama yok)
   - 5'li düz → **Şerbet Sürahisi** (bir rengin hepsini temizler)
   - Özel + özel birleşimleri (Oklava+Oklava = artı, Bomba+Oklava = 3'lü çizgi, Sürahi+X = o renk X'e dönüşür vb.)
-- Bölüm hedefleri: tatlı topla · ocakta baklava pişir · engel kır · şerbet lekesi temizle.
-- Engeller: Karton kutu (1–3 kat), Şerbet lekesi (zemin katmanı), Kavanoz (içindeki taş kilitli; yanında eşleşme açar), Şeker kâsesi (yalnız özel taşla kırılır).
+- Bölüm hedefleri (7 tür): tatlı topla · ocakta baklava pişir · kutu kır · şerbet temizle · kavanoz kır · **sipariş paketi indir** · **bal temizle**.
+- Engeller: Karton kutu (1–3 kat), Şerbet lekesi (zemin), Kavanoz (taş kilitli; yanında eşleşme ya da darbe kırar), **Bal** (aşağıda).
+- **Sipariş paketi (bölüm 15'te açılır):** pembe-beyaz kurdeleli kutu. Eşleşmez, patlamaz, takas edilebilir. Sütununun en alt hücresine inince toplanır. Tepsiyi Çevir ile birlikte çalışır (çevirince paketler yan sütunlara geçer, alt sıranın dökülmesiyle aşağı iner). Tüm paketler bölüm başında üst sıradadır (`p`).
+- **Bal (bölüm 25'te açılır):** kutu gibi hücreyi kaplar. Oyuncu bir hamlede hiç bal kırmazsa bir bal komşu bir taşın üstüne yayılır. Tahtanın çoğu kapanmışsa artık yayılmaz (kilitlenme koruması). Karakter `h`.
+- Hiç hamle kalmazsa önce karıştırılır; karıştırmaya rağmen hamle yoksa bölüm kaybedilmiş sayılır (kilitlenme koruması).
 
 ### Ayırt edici mekanik 1 — Tepsiyi Çevir
-- 2. zincirden itibaren her zincirleme patlama ve her yeni özel taş "Çevir" göstergesini 1 doldurur (bölüme göre 4–6). Dolunca oyuncu tepsiyi 90° **sola ya da sağa** çevirir. Hamle harcamaz.
+- 3. zincirden itibaren her zincirleme patlama ve her yeni özel taş "Çevir" göstergesini 1 doldurur (gösterge 8, 40. bölümden sonra 9; tanıtım bölümlerinde 6 ve dolu başlar). Botla ölçüldü: daha önceki ayar (2. zincir, 5) göstergeyi neredeyse her hamle dolduruyordu. Dolunca oyuncu tepsiyi 90° **sola ya da sağa** çevirir. Hamle harcamaz.
 - Tahta verisi (taşlar, kutular, kavanozlar, şerbet, ocaklar, boşluklar) döner; yerçekimi ekrana göre hep aşağıdır.
 - **Dökülme kuralı (14.12 eklendi):** Dolu bir tepsiyi çevirmek tek başına hiçbir taşı hareket ettirmez (komşuluklar korunur). Bu yüzden çevirince **her sütunun en alttaki taşı tabağa dökülür**: hedefe sayılır, altındaki şerbet/ocak işlenir, özel taşsa patlar. Ardından taşlar yeni aşağıya düşer, üstten yenileri gelir, zincirler başlar.
 - Asimetrik tahtalarda ve engelli bölümlerde hangi yöne çevireceğin stratejik karar olur. Çizgili taşlar tahtayla birlikte döner (yatay → dikey).
@@ -79,23 +82,36 @@ Renk körlüğü için siluetler zorunlu.
 - **Geri Al:** son hamleyi geri alır. Bölüm başına 1 ücretsiz; sonrası ödüllü reklam (bölüm başına en fazla 3).
 - Hamle bitince: +5 hamle (ödüllü reklam veya altın), ya da tekrar dene.
 
-### Meta (hafif, Royal Match tarzı)
-- Bölüm = 1 yıldız. Yıldızlar dükkân görevlerine harcanır (her bölge ~20 görev).
-- Bölgeler: Tezgâh → Vitrin → Mutfak → Avlu → Çatı Katı → Çarşı Kapısı.
-- Seri ödülü: art arda kazanılan bölümlerde başlangıç güçlendiricisi (kaybedince sıfırlanır).
-- Günlük hediye (ödüllü reklamla ×2).
+### Meta: Dükkânını onar (yapıldı, `LUDukkan.cs`)
+- Bölüm = 1 yıldız. Yıldızlar dükkân görevlerine harcanır.
+- 8 bölge × 6 görev, görev bedeli 1-1-2-2-3-3 yıldız (bölge başına 12, toplam 96 ≈ 96 bölüm). Görev +40 altın; bölge bitince +400 altın ve her güçlendiriciden 1.
+- Bölgeler: Tezgâh → Vitrin → Mutfak → Avlu → Çatı Katı → Çarşı Kapısı → Sahil Şubesi → Saray Mutfağı. 150 bölüme yetmesi için ileride 4 bölge daha eklenecek.
+- Ana sayfada dükkân kartı (bölge adı, ilerleme, yapılabilir görev varsa "!" işareti). Bölge sahnesi şimdilik görev başına yanan bir kutu; gerçek çizimler gelince her görev sahnede bir parçayı onarır.
+- Seri ödülü (yapıldı). Günlük hediye: **henüz yok**.
+
+### Çarşı (yapıldı, `LUCarsi.cs`)
+- Gerçek para: reklamları kaldır, usta paketi, 3 altın paketi (IAP paketi kurulunca görünür; editörde test satın alma).
+- Altınla: her güçlendiriciden 3'lü paket — Merdane 1.500, Kepçe 1.800, Karıştır 900, Oklava 900, Bomba 1.200, Sürahi 1.800. +5 hamle 900 altın.
+- Satın almaları geri yükle düğmesi.
+
+### Ayarlar (yapıldı, `LUSettings.cs`, Dedemin Deposu'ndan)
+- Müzik ve efekt sesi, titreşim, dil (değişince ekranlar yeniden kurulur), kullanım verisi (yalnız UGS kuruluysa), satın almaları geri yükle, gizlilik politikası (`dsco-studio.github.io/privacy.html`), reklam gizlilik seçenekleri, oyun içinden "Bölümden çık", ilerlemeyi sıfırla (iki dokunuş).
+- Oyun ekranındaki dişli düğmesi ayarları açar.
 
 ### Güçlendiriciler
-- Bölüm öncesi: Oklava, Tepsi Bombası, Şerbet Sürahisi (başlangıçta tahtada) — **henüz yok**
+- **Bölüm öncesi (yapıldı):** başlangıç penceresinde Oklava (çizgili), Bomba, Sürahi seçilir; her biri tahtaya rastgele bir özel taş olarak konur. Başlangıçta 2'şer tane (`LUSave.boosters[3..5]`).
 - Bölüm içi (yapıldı): Merdane (tek kare kırar), Kepçe (satır temizler), Karıştır (tahtayı karıştırır). Başlangıçta 1'er tane (`LUSave.boosters`).
 - **Seri ödülü (yapıldı):** art arda kazanılan her bölüm için sonraki bölüme 1 özel taşla başlanır (en fazla 3). Kaybedip "Tekrar dene"ye basınca ya da bölümden çıkınca seri sıfırlanır.
 - **Bitiş kutlaması (yapıldı):** kazanınca kalan hamle kadar (en fazla 8) taş özel taşa dönüşüp patlar. Altın = 20 + 3 × kalan hamle.
 
-### Bölümler ve içerik üretimi
-- Çıkışta **150 bölüm**: ilk 40'ı elle (öğretici akış), kalan 110'u bölüm üretici + elle ayar.
-- Bölümler JSON (`Resources/Levels/lu_001.json`), editörde bölüm düzenleyici (`Editor/LULevelEditor.cs`).
-- Zorluk ölçümü: editörde otomatik oynayan bot (açgözlü + rastgele, 200 deneme) → kazanma oranı; hedef eğri: kolay %85, orta %60, zor %35, her 10 bölümde bir "zor" bölüm.
-- Sonra her güncellemede 50 bölüm.
+### Bölümler ve içerik üretimi (yapıldı, `LULevels.cs`)
+- **150 bölüm**: 1–20 ve 25 elle (öğretici akış), geri kalanı üretici. 150'den sonrası aynı kurallarla farklı tohumla devam eder (sonsuz).
+- Mekaniklerin açılma sırası: 1 renk · 3 şerbet · 4 Tepsiyi Çevir · 5 kutu · 6 ocak · 8 kavanoz · 15 paket · 25 bal. Renk sayısı: 1–5. bölüm 4, sonrası 5.
+- Üretici: 9 tane 8×8 ve 7 tane 9×9 tahta şekli (bir kısmı asimetrik, ki çevirme yönü önemli olsun); ana mekanik + yük izin verirse ikinci mekanik; yük azsa renk hedefi eklenir. Ağır birleşimler yasak (paket ikinci hedef olmaz; bal+ocak, bal+paket yok).
+- Zorluk: her 10. ve 6. bölüm "zor", 50/100/150 "çok zor".
+- **Zorluk botu (`Editor/LUBot.cs`):** her bölümü 50 kez animasyonsuz oynar (yalnızca hamlenin hemen görünen etkisine bakar, insan gibi küçük hata payıyla; düşecek taşları bilmez) ve hedef kazanma oranına göre hamle sayısını önerir. Hedef bot kazanma oranı: 6–10 %95, 11–30 %85, sonrası %72, zor %50, çok zor %35. Sonuç `LULevels.TunedMoves` tablosuna yazıldı (ortalama 24 hamle). Tanıtım bölümleri (1–5, 6, 8, 15, 25) elle ve cömert.
+- **Botu çalıştırmak:** Unity açıkken (Play kapalı) `LokumUstasi/Build/bot_istek.txt` dosyasına `1 150 50` yaz (son ek `v` ilk oyunun hamle hamle kaydını `bot_iz.txt`'ye yazar). Sonuç `bot_sonuc.txt`, tablo `bot_tablo.txt`. Menü: Lokum Ustasi > Zorluk Botu. 150 bölüm ≈ 2,5 dk.
+- Bölümler değişirse (kural, hedef, üretici) **botu yeniden çalıştırıp `TunedMoves`'u güncelle.**
 
 ### Para kazanma
 - Ödüllü: +5 hamle, Geri Al (2. ve 3.), günlük hediye ×2, dükkân görevinde çift altın.
@@ -126,16 +142,18 @@ Renk körlüğü için siluetler zorunlu.
 ### B. Ortak sistemler (Dedemin Deposu deposundan uyarla)
 - [x] `LUApp` (tek sahne, koddan kurulum), `LULoc` (TR/EN), `LUSave`
 - [x] Oyun çekirdeği: `LUBoard` (eşleşme, özel taşlar, düşme, çevirme, ocak, geri al anlık görüntüsü), `LUBoardView`, `LULevels`
-- [ ] **Zorluk botu** (`Editor/LUBot.cs`): her bölümü yüzlerce kez otomatik oynayıp kazanma oranını yazsın → hamle sayılarını ayarla
-- [ ] Bölüm editörü (`Editor/LULevelEditor.cs`) — şimdilik bölümler `LULevels.cs` içinde metin olarak
+- [x] **Zorluk botu** (`Editor/LUBot.cs`) + 150 bölüm hamle tablosu
+- [ ] Bölüm editörü (`Editor/LULevelEditor.cs`) — şimdilik bölümler `LULevels.cs` içinde metin olarak (gerek olmayabilir)
+- [x] Yeni mekanikler: sipariş paketi, bal; bölüm başlangıç penceresi + bölüm öncesi güçlendiriciler
+- [ ] Günlük hediye, "Günün Tepsisi" (paylaşılabilir günlük bölüm) — sonraki sürüm adayı
 - [~] `LUAds` uyarlandı (test penceresiyle çalışıyor); AdMob paketi + `LU_ADMOB` + `Editor/LUAdsSetup.cs` + Android eklentileri (`Plugins/Android`) **yapılacak**
 - [~] `LUIAP` uyarlandı (editör test satın alma); Unity IAP paketi + `LU_IAP` **yapılacak**. Fiyatlar kullanıcı onayı bekliyor.
-- [ ] Çarşı (dükkân) ekranı: altın paketleri, reklamsız, güçlendirici satın alma
-- [ ] Ayarlar ekranı: ses, titreşim, dil, analitik/onay, satın almaları geri yükle, gizlilik politikası
-- [ ] Dükkân onarma meta katmanı (yıldız harcama, bölgeler)
+- [x] Çarşı ekranı: altın paketleri, reklamsız, güçlendirici satın alma
+- [x] Ayarlar ekranı
+- [x] Dükkân onarma meta katmanı (8 bölge; 4 bölge daha eklenecek)
 - [x] `Editor/LUBuild.cs` (istek.txt), `Editor/LUScreenshot.cs` (F12), `Editor/LUiOSPostBuild.cs`, `Plugins/iOS/LUTracking.mm`
 - [x] Yazı tipleri (Baloo 2 + Nunito, OFL) + lisans dosyası
-- [ ] Gerçek görseller (taşlar, arka plan, ikon) + sesler (`Resources/Art/Pieces/…`, `Resources/Audio/…`; dosya adları `LUSprites.PieceArt` ve `LUAudio` başında)
+- [ ] Gerçek görseller (taşlar, engeller, paket, bal, arka planlar, dükkân bölge sahneleri, ikon) + sesler. **ElevenLabs kredisi 16.12 ~13:45'te yenilenir; görsel başına ~82–95 kredi (indirimli). Plan: ızgara halinde sayfalar üret, kodla kes.** Higgsfield ücretsiz planda görsel üretmiyor. (`Resources/Art/Pieces/…`, `Resources/Audio/…`; dosya adları `LUSprites.PieceArt` ve `LUAudio` başında)
 - [x] Ctrl+R → Console 0 hata
 
 ### C. Hesaplar ve kimlikler
@@ -154,6 +172,8 @@ Renk körlüğü için siluetler zorunlu.
 - `C:\DSCo\YENI_PROJE_KONTROL_LISTESI.md` E ve F bölümleri, sırası gelince buraya açılır.
 
 ## Değişiklik günlüğü
+- **2026-12-15 22:30** — **DEVİR:** Görseller dışında oynanış tamamlandı ve botla ayarlandı. Sıradaki iş: (1) kullanıcı GitHub'da `dsco-studio/lokumustasi` gizli deposunu açıp `GONDER.bat` ile push, (2) 16.12'de ElevenLabs ile görseller (taşlar, engeller, arka plan, bölge sahneleri, ikon), (3) sesler, (4) AdMob/IAP paketleri + kimlikler, (5) 4 dükkân bölgesi daha, günlük hediye. Editördeki test ilerlemesi sıfırlandı.
+- **2026-12-15 22:25** — Oynanış ve ekranlar. Yeni mekanikler: sipariş paketi, yayılan bal (+ kilitlenme korumaları). Bölüm başlangıç penceresi ve bölüm öncesi güçlendiriciler. Dükkân onarma (8 bölge × 6 görev), Çarşı, Ayarlar, yeni ana sayfa; oyun ekranında dişli ile ayarlar. Bölüm sistemi baştan yazıldı (1–20+25 elle, üretici, zorluk kademeleri). Zorluk botu yazıldı ve 150 bölüm ölçüldü: oyun fazla cömertti (4 renk, gösterge her hamle doluyordu), ekonomi ayarlandı, hamle tablosu bottan. Bölüm 16'daki imkânsız hedef ve bal bölümlerindeki imkânsız hedef düzeltildi. Editörde test edildi: ana sayfa, dükkân görevi, Çarşı, Ayarlar, bölümden çıkış, başlangıç güçlendiricileri, paket + çevirme (bölüm 15), bal (bölüm 25). Derleme 0 hata 0 uyarı, konsol temiz. Dosyalar: `Scripts/LUBoard.cs, LUBoardView.cs, LULevels.cs, LUHud.cs, LUMenu.cs, LUApp.cs, LULoc.cs, LUSprites.cs, LUAudio.cs`, yeni `LUStart.cs, LUDukkan.cs, LUCarsi.cs, LUSettings.cs, Editor/LUBot.cs`.
 - **2026-12-14 23:30** — **DEVİR:** İlk oynanabilir sürüm hazır ve editörde test edildi. Sıradaki iş: (1) kullanıcı GitHub'da `dsco-studio/lokumustasi` gizli deposunu açıp `GONDER.bat` ile ilk push'u yapacak, (2) zorluk botu, (3) çarşı + ayarlar ekranları, (4) AdMob/IAP paketleri, (5) gerçek görseller ve sesler. Unity projesi açık bırakıldı.
 - **2026-12-14 23:28** — Unity projesi (URP 2D) oluşturuldu, oyunun ilk oynanabilir sürümü yazıldı. Tasarım güncellendi: Tepsiyi Çevir'e "dökülme" kuralı, ocak = zemin kademesi. Git deposu başlatıldı (ilk commit). Dosyalar: `LokumUstasi/Assets/LokumUstasi/**` (Scripts 17, Editor 4, EditorLog 2, Resources/Fonts), `Assets/Plugins/iOS/LUTracking.mm`, `.gitignore`, `README.md`, `GONDER.bat`, `PROJE_DURUMU.md`.
 - **2026-12-14 23:02** — `C:\LokumUstasi\` açıldı; `gizli\`, `magaza\`, `ios-ci\`, `Build\` klasörleri oluşturuldu. GitHub bağlantısı doğrulandı (`dsco-studio/dedemindeposu` klonlanabiliyor). Dosya: `PROJE_DURUMU.md`.

@@ -1,0 +1,194 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+// Dukkani onarma (meta katman): bolum gecince kazanilan yildizlar gorevlere harcanir.
+// Her bolge 6 gorev (1,1,2,2,3,3 yildiz = 12). Gorev +40 altin, bolge bitince +400 altin ve her guclendiriciden 1.
+public static class LUDukkanData
+{
+    public const int TasksPerArea = 6;
+    public static readonly int[] Cost = { 1, 1, 2, 2, 3, 3 };
+    public const int TaskCoins = 40, AreaCoins = 400;
+
+    // [bolge] = { ad TR, ad EN, gorev1 TR, gorev1 EN, ... }
+    public static readonly string[][] Areas =
+    {
+        new[] { "Tezgâh", "The Counter",
+            "Tezgâhı sil", "Wipe the counter", "Teraziyi onar", "Fix the scale", "Kasayı kur", "Set up the till",
+            "Tepsileri diz", "Line up the trays", "Bakır kepçeleri as", "Hang the copper ladles", "Tabelayı boya", "Paint the sign" },
+        new[] { "Vitrin", "The Display",
+            "Camı değiştir", "Replace the glass", "Rafları kur", "Build the shelves", "Işıkları tak", "Put up the lights",
+            "Lokum kutularını diz", "Stack the delight boxes", "Çini panoyu as", "Hang the tile panel", "Vitrin süsünü yap", "Dress the window" },
+        new[] { "Mutfak", "The Kitchen",
+            "Ocağı yak", "Light the stove", "Kazanları parlat", "Polish the cauldrons", "Un çuvallarını taşı", "Carry the flour sacks",
+            "Fırını onar", "Repair the oven", "Baharat rafını kur", "Build the spice rack", "Mermer tezgâh", "Lay the marble top" },
+        new[] { "Avlu", "The Courtyard",
+            "Avluyu süpür", "Sweep the courtyard", "Çeşmeyi aç", "Turn on the fountain", "Masaları kur", "Set the tables",
+            "Sardunyaları dik", "Plant the geraniums", "Asmayı bağla", "Train the grapevine", "Fenerleri as", "Hang the lanterns" },
+        new[] { "Çatı Katı", "The Attic",
+            "Merdiveni onar", "Fix the stairs", "Sandıkları aç", "Open the chests", "Pencereyi tamir et", "Mend the window",
+            "Kilimleri ser", "Lay the rugs", "Eski tarifleri bul", "Find the old recipes", "Çatıyı kapat", "Seal the roof" },
+        new[] { "Çarşı Kapısı", "The Bazaar Gate",
+            "Kapıyı boya", "Paint the gate", "Kaldırımı onar", "Fix the pavement", "Sokak lambası tak", "Put up a street lamp",
+            "Afişleri as", "Hang the posters", "Tatlı arabası yap", "Build a sweets cart", "Açılış kurdelesi", "Cut the opening ribbon" },
+        new[] { "Sahil Şubesi", "The Seaside Shop",
+            "Dükkânı kirala", "Rent the shop", "Mavi panjurlar", "Blue shutters", "Deniz kenarı masaları", "Seaside tables",
+            "Dondurma dolabı", "Ice cream freezer", "Simit tezgâhı", "Simit stand", "Şube tabelası", "Branch sign" },
+        new[] { "Saray Mutfağı", "The Palace Kitchen",
+            "Kapıları aç", "Open the doors", "Gümüş tepsiler", "Silver trays", "Altın kazan", "Golden cauldron",
+            "Saray şefini davet et", "Invite the palace chef", "Lokum kulesi", "Turkish delight tower", "Büyük ziyafet", "The grand feast" },
+    };
+
+    public static int AreaCount => Areas.Length;
+    public static int Area => Mathf.Min(LUSave.tasksDone / TasksPerArea, AreaCount - 1);
+    public static int TaskInArea => LUSave.tasksDone >= AreaCount * TasksPerArea ? TasksPerArea : LUSave.tasksDone % TasksPerArea;
+    public static bool AllDone => LUSave.tasksDone >= AreaCount * TasksPerArea;
+    public static int NextCost => AllDone ? 0 : Cost[TaskInArea];
+    public static bool CanDoNext => !AllDone && LUSave.stars >= NextCost;
+
+    public static string AreaName(int a) => Areas[a][LULoc.English ? 1 : 0];
+    public static string TaskName(int a, int t) => Areas[a][2 + t * 2 + (LULoc.English ? 1 : 0)];
+
+    // sonraki gorevi yap; bolge bittiyse true
+    public static bool DoNext()
+    {
+        if (!CanDoNext) return false;
+        LUSave.stars -= NextCost;
+        LUSave.tasksDone++;
+        LUSave.coins += TaskCoins;
+        bool areaDone = LUSave.tasksDone % TasksPerArea == 0;
+        if (areaDone)
+        {
+            LUSave.coins += AreaCoins;
+            for (int i = 0; i < LUSave.boosters.Length; i++) LUSave.boosters[i]++;
+        }
+        LUSave.Save();
+        LUCloud.SaveSoon();
+        LUAnalytics.Event("task_done", "task", LUSave.tasksDone);
+        return areaDone;
+    }
+}
+
+// Dukkan ekrani: bolge adi, ilerleme ve gorev listesi
+public class LUDukkan : LUScreen
+{
+    Text areaTitle, areaSub, starsText, coinText;
+    RectTransform list, progressFill, scene;
+    readonly Text[] taskNames = new Text[LUDukkanData.TasksPerArea];
+    readonly LUUI.ButtonParts[] taskBtns = new LUUI.ButtonParts[LUDukkanData.TasksPerArea];
+    readonly Image[] taskChecks = new Image[LUDukkanData.TasksPerArea];
+    readonly Image[] sceneParts = new Image[LUDukkanData.TasksPerArea];
+
+    protected override void Build()
+    {
+        var bg = LUUI.Img(transform, "Zemin", null, LUUI.Hex("4A2536"), true);
+        LUUI.Stretch(bg.rectTransform);
+        var safe = SafeArea();
+
+        var back = LUUI.Btn(safe, "Geri", "<", LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, 70, Close, 30, 8);
+        LUUI.Place(back.root, new Vector2(0, 1), new Vector2(30, -30), new Vector2(120, 120), new Vector2(0, 1));
+        coinText = LUUI.CoinPill(safe, new Vector2(1, 1), new Vector2(-30, -40), out var coinRoot);
+        coinRoot.pivot = new Vector2(1, 1);
+        var star = LUUI.Panel(safe, "Yildiz", LUUI.DarkPill, 60f).rectTransform;
+        LUUI.Place(star, new Vector2(1, 1), new Vector2(-30, -150), new Vector2(300, 90), new Vector2(1, 1));
+        starsText = LUUI.Txt(star, "Sayi", "", 42, LUUI.Gold, true);
+        LUUI.Stretch(starsText.rectTransform, 10, 0, 10, 0);
+
+        areaTitle = LUUI.Txt(safe, "Bolge", "", 84, LUUI.Gold, true);
+        LUUI.Place(areaTitle.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(1000, 110), new Vector2(0.5f, 1));
+        LUUI.Outline(areaTitle, LUUI.CopperDark, 5f);
+        areaSub = LUUI.Txt(safe, "Alt", "", 40, LUUI.Cream, true);
+        LUUI.Place(areaSub.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -360), new Vector2(1000, 60), new Vector2(0.5f, 1));
+
+        // bolge sahnesi (gercek cizimler gelene kadar: her gorev bir parca olarak yanar)
+        scene = LUUI.Panel(safe, "Sahne", LUUI.A(LUUI.Cream, 0.12f), 40f).rectTransform;
+        LUUI.Place(scene, new Vector2(0.5f, 1), new Vector2(0, -440), new Vector2(980, 440), new Vector2(0.5f, 1));
+        LUUI.Outline(scene.GetComponent<Image>(), LUUI.Copper, 4f);
+        for (int i = 0; i < LUDukkanData.TasksPerArea; i++)
+        {
+            int col = i % 3, row = i / 3;
+            var part = LUUI.Panel(scene, "Parca" + i, LUUI.A(Color.white, 0.08f), 28f);
+            LUUI.Place(part.rectTransform, new Vector2((col + 0.5f) / 3f, row == 0 ? 0.72f : 0.28f), Vector2.zero, new Vector2(290, 180));
+            sceneParts[i] = part;
+        }
+
+        var bar = LUUI.Panel(safe, "Ilerleme", LUUI.DarkPill, 24f).rectTransform;
+        LUUI.Place(bar, new Vector2(0.5f, 1), new Vector2(0, -905), new Vector2(900, 48), new Vector2(0.5f, 1));
+        progressFill = LUUI.Panel(bar, "Dolu", LUUI.Gold, 24f).rectTransform;
+        progressFill.anchorMin = Vector2.zero; progressFill.anchorMax = new Vector2(0, 1);
+        progressFill.offsetMin = new Vector2(5, 5); progressFill.offsetMax = new Vector2(-5, -5);
+
+        list = LUUI.Node(safe, "Gorevler");
+        list.anchorMin = new Vector2(0, 0); list.anchorMax = new Vector2(1, 1);
+        list.offsetMin = new Vector2(50, 40); list.offsetMax = new Vector2(-50, -980);
+        var vl = list.gameObject.AddComponent<VerticalLayoutGroup>();
+        vl.spacing = 18;
+        vl.childControlWidth = true; vl.childControlHeight = true;
+        vl.childForceExpandWidth = true; vl.childForceExpandHeight = true;
+        for (int i = 0; i < LUDukkanData.TasksPerArea; i++)
+        {
+            int k = i;
+            var row = LUUI.Panel(list, "Gorev" + i, LUUI.Cream, 30f).rectTransform;
+            taskNames[i] = LUUI.Txt(row, "Ad", "", 42, LUUI.Ink, true, TextAnchor.MiddleLeft);
+            LUUI.Stretch(taskNames[i].rectTransform, 40, 0, 340, 0);
+            taskNames[i].resizeTextForBestFit = true; taskNames[i].resizeTextMinSize = 26; taskNames[i].resizeTextMaxSize = 42;
+            var b = LUUI.Btn(row, "Yap", "", LUUI.Green, LUUI.GreenDark, Color.white, 38, () => OnTask(k), 30f, 8f);
+            b.root.anchorMin = b.root.anchorMax = new Vector2(1, 0.5f);
+            b.root.pivot = new Vector2(1, 0.5f);
+            b.root.anchoredPosition = new Vector2(-24, 0);
+            b.root.sizeDelta = new Vector2(290, 100);
+            taskBtns[i] = b;
+            var chk = LUUI.Img(row, "Tamam", LUUI.Circle, LUUI.Green);
+            chk.rectTransform.anchorMin = chk.rectTransform.anchorMax = new Vector2(1, 0.5f);
+            chk.rectTransform.pivot = new Vector2(1, 0.5f);
+            chk.rectTransform.anchoredPosition = new Vector2(-110, 0);
+            chk.rectTransform.sizeDelta = new Vector2(90, 90);
+            var tick = LUUI.Img(chk.rectTransform, "Tik", LUSprites.Check, Color.white);
+            LUUI.Stretch(tick.rectTransform, 14, 14, 14, 14);
+            taskChecks[i] = chk;
+        }
+    }
+
+    protected override void OnShow() => Refresh();
+
+    void Refresh()
+    {
+        coinText.text = LUSave.coins.ToString("N0");
+        starsText.text = LULoc.F("menu.stars", LUSave.stars);
+        int a = LUDukkanData.Area;
+        int done = LUDukkanData.TaskInArea;
+        areaTitle.text = LUDukkanData.AreaName(a);
+        areaSub.text = LUDukkanData.AllDone ? LULoc.T("shop.allDone") : LULoc.F("shop.areaOf", a + 1, LUDukkanData.AreaCount);
+        progressFill.anchorMax = new Vector2(done / (float)LUDukkanData.TasksPerArea, 1);
+        for (int i = 0; i < LUDukkanData.TasksPerArea; i++)
+        {
+            bool isDone = i < done;
+            bool isNext = i == done && !LUDukkanData.AllDone;
+            taskNames[i].text = LUDukkanData.TaskName(a, i);
+            taskNames[i].color = isDone ? LUUI.InkSoft : LUUI.Ink;
+            taskChecks[i].gameObject.SetActive(isDone);
+            taskBtns[i].root.gameObject.SetActive(!isDone);
+            taskBtns[i].label.text = LULoc.F("shop.cost", LUDukkanData.Cost[i]);
+            bool can = isNext && LUSave.stars >= LUDukkanData.Cost[i];
+            taskBtns[i].face.color = can ? LUUI.Green : (isNext ? LUUI.Copper : LUUI.Disabled);
+            taskBtns[i].button.interactable = isNext;
+            sceneParts[i].color = isDone ? LUUI.A(LUUI.Gold, 0.85f) : LUUI.A(Color.white, 0.08f);
+        }
+    }
+
+    void OnTask(int i)
+    {
+        if (i != LUDukkanData.TaskInArea) return;
+        if (LUSave.stars < LUDukkanData.NextCost) { LUApp.I.Toast(LULoc.T("shop.needStars")); return; }
+        bool areaDone = LUDukkanData.DoNext();
+        LUAudio.Unlock();
+        StartCoroutine(LUUI.Pop(sceneParts[i].rectTransform, 0.4f, 0.4f));
+        LUApp.I.Toast(areaDone ? LULoc.F("shop.areaDone", LUDukkanData.AreaCoins) : LULoc.F("shop.taskDone", LUDukkanData.TaskCoins));
+        Refresh();
+    }
+
+    void Close()
+    {
+        Hide(0.2f);
+        LUApp.I.Menu.Refresh();
+    }
+}

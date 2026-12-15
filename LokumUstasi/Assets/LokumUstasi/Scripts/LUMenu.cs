@@ -1,35 +1,17 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Ana sayfa: oyun adi, siradaki bolum, altin ve yildiz.
+// Ana sayfa: oyun adi, dukkan karti, siradaki bolum, carsi ve ayarlar.
 public class LUMenu : LUScreen
 {
-    Text levelText, coinText, starsText, hardText, streakText;
-    RectTransform sweets;
+    Text levelText, coinText, starsText, hardText, streakText, areaText, areaProgText;
+    RectTransform sweets, areaFill, dukkanBadge;
 
     protected override void Build()
     {
-        var bg = LUUI.Img(transform, "Zemin", LUUI.Gradient, LUUI.Hex("5A2342"));
+        var bg = LUUI.Img(transform, "Zemin", null, LUUI.Hex("5A2342"), true);
         LUUI.Stretch(bg.rectTransform);
-        bg.preserveAspect = false;
-        bg.transform.localScale = new Vector3(1, -1, 1);   // asagisi koyu
         var safe = SafeArea();
-
-        var title = LUUI.Txt(safe, "Baslik", LULoc.T("game.title"), 140, LUUI.Gold, true);
-        LUUI.Place(title.rectTransform, new Vector2(0.5f, 0.8f), Vector2.zero, new Vector2(1000, 220));
-        LUUI.Outline(title, LUUI.CopperDark, 6f);
-        LUUI.DropShadow(title, LUUI.A(Color.black, 0.5f), 10f);
-        var sub = LUUI.Txt(safe, "AltBaslik", LULoc.T("game.subtitle"), 60, LUUI.Cream, true);
-        LUUI.Place(sub.rectTransform, new Vector2(0.5f, 0.8f), new Vector2(0, -150), new Vector2(900, 90));
-
-        // dans eden tatlilar
-        sweets = LUUI.Node(safe, "Tatlilar");
-        LUUI.Place(sweets, new Vector2(0.5f, 0.55f), Vector2.zero, new Vector2(960, 200));
-        for (int i = 0; i < 6; i++)
-        {
-            var img = LUUI.Img(sweets, "Tatli" + i, LUSprites.Piece(i), Color.white);
-            LUUI.Place(img.rectTransform, new Vector2(i / 5f, 0.5f), Vector2.zero, new Vector2(140, 140));
-        }
 
         coinText = LUUI.CoinPill(safe, new Vector2(0, 1), new Vector2(30, -30), out var coinRoot);
         coinRoot.pivot = new Vector2(0, 1);
@@ -38,28 +20,61 @@ public class LUMenu : LUScreen
         starsText = LUUI.Txt(star, "Sayi", "", 44, LUUI.Gold, true);
         LUUI.Stretch(starsText.rectTransform, 12, 0, 12, 0);
 
-        hardText = LUUI.Txt(safe, "Zor", LULoc.T("menu.hard"), 46, LUUI.Rose, true);
-        LUUI.Place(hardText.rectTransform, new Vector2(0.5f, 0.3f), new Vector2(0, 200), new Vector2(700, 70));
+        var title = LUUI.Txt(safe, "Baslik", LULoc.T("game.title"), 140, LUUI.Gold, true);
+        LUUI.Place(title.rectTransform, new Vector2(0.5f, 0.84f), Vector2.zero, new Vector2(1000, 220));
+        LUUI.Outline(title, LUUI.CopperDark, 6f);
+        LUUI.DropShadow(title, LUUI.A(Color.black, 0.5f), 10f);
+        var sub = LUUI.Txt(safe, "AltBaslik", LULoc.T("game.subtitle"), 60, LUUI.Cream, true);
+        LUUI.Place(sub.rectTransform, new Vector2(0.5f, 0.84f), new Vector2(0, -140), new Vector2(900, 90));
 
-        var play = LUUI.Btn(safe, "Oyna", "", LUUI.Green, LUUI.GreenDark, Color.white, 80, () => LUApp.I.StartLevel(), 60f, 16f);
-        LUUI.Place(play.root, new Vector2(0.5f, 0.3f), Vector2.zero, new Vector2(680, 260));
+        sweets = LUUI.Node(safe, "Tatlilar");
+        LUUI.Place(sweets, new Vector2(0.5f, 0.67f), Vector2.zero, new Vector2(960, 180));
+        for (int i = 0; i < 6; i++)
+        {
+            var img = LUUI.Img(sweets, "Tatli" + i, LUSprites.Piece(i), Color.white);
+            LUUI.Place(img.rectTransform, new Vector2(i / 5f, 0.5f), Vector2.zero, new Vector2(130, 130));
+        }
+
+        // dukkan karti
+        var card = LUUI.Btn(safe, "Dukkan", "", LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, 40, OpenDukkan, 44f, 12f);
+        LUUI.Place(card.root, new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(900, 250));
+        LUUI.Outline(card.face, LUUI.Copper, 4f);
+        var cap = LUUI.Txt(card.face.rectTransform, "Ust", LULoc.T("menu.dukkan"), 36, LUUI.Muted, true);
+        LUUI.Place(cap.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -22), new Vector2(800, 50), new Vector2(0.5f, 1));
+        areaText = LUUI.Txt(card.face.rectTransform, "Bolge", "", 58, LUUI.Gold, true);
+        LUUI.Place(areaText.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -72), new Vector2(800, 80), new Vector2(0.5f, 1));
+        var bar = LUUI.Panel(card.face.rectTransform, "Ilerleme", LUUI.DarkPill, 20f).rectTransform;
+        LUUI.Place(bar, new Vector2(0.5f, 0), new Vector2(-60, 40), new Vector2(620, 40), new Vector2(0.5f, 0));
+        areaFill = LUUI.Panel(bar, "Dolu", LUUI.Gold, 20f).rectTransform;
+        areaFill.anchorMin = Vector2.zero; areaFill.anchorMax = new Vector2(0, 1);
+        areaFill.offsetMin = new Vector2(4, 4); areaFill.offsetMax = new Vector2(-4, -4);
+        areaProgText = LUUI.Txt(card.face.rectTransform, "Sayi", "", 36, LUUI.Cream, true);
+        LUUI.Place(areaProgText.rectTransform, new Vector2(0.5f, 0), new Vector2(330, 34), new Vector2(160, 52), new Vector2(0.5f, 0));
+        dukkanBadge = LUUI.Panel(card.root, "Uyari", LUUI.Rose, 36f).rectTransform;
+        LUUI.Place(dukkanBadge, new Vector2(1, 1), new Vector2(14, 14), new Vector2(80, 80), new Vector2(1, 1));
+        var ex = LUUI.Txt(dukkanBadge, "!", "!", 54, Color.white, true);
+        LUUI.Stretch(ex.rectTransform);
+
+        hardText = LUUI.Txt(safe, "Zor", "", 46, LUUI.Rose, true);
+        LUUI.Place(hardText.rectTransform, new Vector2(0.5f, 0.27f), new Vector2(0, 170), new Vector2(700, 70));
+
+        var play = LUUI.Btn(safe, "Oyna", "", LUUI.Green, LUUI.GreenDark, Color.white, 80, () => LUApp.I.OpenStart(), 60f, 16f);
+        LUUI.Place(play.root, new Vector2(0.5f, 0.27f), Vector2.zero, new Vector2(680, 240));
         levelText = play.label;
         LUUI.DropShadow(levelText, LUUI.A(Color.black, 0.35f), 6f);
 
         streakText = LUUI.Txt(safe, "Seri", "", 40, LUUI.Muted, true);
-        LUUI.Place(streakText.rectTransform, new Vector2(0.5f, 0.3f), new Vector2(0, -190), new Vector2(700, 60));
+        LUUI.Place(streakText.rectTransform, new Vector2(0.5f, 0.27f), new Vector2(0, -170), new Vector2(700, 60));
 
-        var lang = LUUI.Btn(safe, "Dil", "", LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, 40, ToggleLang, 30f, 8f);
-        LUUI.Place(lang.root, new Vector2(0.5f, 0f), new Vector2(0, 60), new Vector2(260, 100), new Vector2(0.5f, 0f));
-        lang.label.text = LUSave.lang == "en" ? "Türkçe" : "English";
+        // alt sira: carsi ve ayarlar
+        var shop = LUUI.Btn(safe, "Carsi", LULoc.T("menu.shop"), LUUI.Copper, LUUI.CopperDark, Color.white, 46, () => LUApp.I.Carsi.Show(0.2f), 40f, 10f);
+        LUUI.Place(shop.root, new Vector2(0, 0), new Vector2(40, 50), new Vector2(330, 140), new Vector2(0, 0));
+        var gear = LUUI.IconBtn(safe, "Ayarlar", LUUI.Gear, LUUI.WalnutPanel, LUUI.DarkPill, () => LUApp.I.Settings.Open(false), 0.7f);
+        LUUI.Place(gear.root, new Vector2(1, 0), new Vector2(-40, 50), new Vector2(140, 140), new Vector2(1, 0));
+        gear.icon.color = LUUI.Cream;
     }
 
-    void ToggleLang()
-    {
-        LUSave.lang = LUSave.lang == "en" ? "tr" : "en";
-        LUSave.Save();
-        LUApp.I.RebuildScreens();
-    }
+    void OpenDukkan() => LUApp.I.Dukkan.Show(0.2f);
 
     protected override void OnShow() => Refresh();
 
@@ -70,8 +85,14 @@ public class LUMenu : LUScreen
         levelText.text = LULoc.F("menu.level", next);
         coinText.text = LUSave.coins.ToString("N0");
         starsText.text = LULoc.F("menu.stars", LUSave.stars);
-        hardText.gameObject.SetActive(LULevels.Get(next).hard);
+        var def = LULevels.Get(next);
+        hardText.text = def.tier >= 2 ? LULoc.T("menu.veryHard") : def.tier == 1 ? LULoc.T("menu.hard") : "";
         streakText.text = LUSave.winStreak > 0 ? LULoc.F("menu.streak", LUSave.winStreak) : "";
+        areaText.text = LUDukkanData.AreaName(LUDukkanData.Area);
+        int done = LUDukkanData.TaskInArea;
+        areaFill.anchorMax = new Vector2(done / (float)LUDukkanData.TasksPerArea, 1);
+        areaProgText.text = done + "/" + LUDukkanData.TasksPerArea;
+        dukkanBadge.gameObject.SetActive(LUDukkanData.CanDoNext);
     }
 
     void Update()
@@ -83,6 +104,11 @@ public class LUMenu : LUScreen
             float y = Mathf.Sin(Time.unscaledTime * 2.2f + i * 0.9f) * 18f;
             t.anchoredPosition = new Vector2(0, y);
             t.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.unscaledTime * 1.6f + i) * 8f);
+        }
+        if (dukkanBadge != null && dukkanBadge.gameObject.activeSelf)
+        {
+            float s = 1f + Mathf.Sin(Time.unscaledTime * 5f) * 0.08f;
+            dukkanBadge.localScale = new Vector3(s, s, 1);
         }
     }
 }

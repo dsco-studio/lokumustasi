@@ -46,8 +46,8 @@ public class LUHud : LUScreen
         levelText = LUUI.Txt(top, "Bolum", "", 34, LUUI.Gold, true, TextAnchor.MiddleRight);
         LUUI.Place(levelText.rectTransform, new Vector2(1, 1), new Vector2(-24, -30), new Vector2(240, 60), new Vector2(1, 1));
         levelText.horizontalOverflow = HorizontalWrapMode.Overflow;
-        var quit = LUUI.Btn(top, "Cikis", "X", LUUI.Rose, LUUI.RoseDark, Color.white, 54, OpenQuit, 30f, 8f);
-        LUUI.Place(quit.root, new Vector2(1, 0), new Vector2(-30, 36), new Vector2(100, 108), new Vector2(1, 0));
+        var gear = LUUI.IconBtn(top, "Ayarlar", LUUI.Gear, LUUI.Rose, LUUI.RoseDark, OpenSettings, 0.68f);
+        LUUI.Place(gear.root, new Vector2(1, 0), new Vector2(-30, 36), new Vector2(108, 108), new Vector2(1, 0));
 
         // ---------- alt cubuk ----------
         var bar = LUUI.Node(safe, "AltCubuk");
@@ -132,6 +132,15 @@ public class LUHud : LUScreen
 
     public bool Blocking => (tipPanel != null && tipPanel.gameObject.activeSelf) || (quitPanel != null && quitPanel.gameObject.activeSelf);
 
+    void OpenSettings()
+    {
+        if (V.Busy) return;
+        LUApp.I.Settings.Open(true);
+        LUApp.I.RefreshInput();
+    }
+
+    public void AskQuit() => OpenQuit();
+
     void OpenQuit()
     {
         if (V.Busy) return;
@@ -198,6 +207,8 @@ public class LUHud : LUScreen
             case LUGoalKind.Baklava: return LUSprites.Pastry(3);
             case LUGoalKind.Box: return LUSprites.Box(1);
             case LUGoalKind.Syrup: return LUSprites.Syrup;
+            case LUGoalKind.Package: return LUSprites.Package;
+            case LUGoalKind.Honey: return LUSprites.Honey;
             default: return LUSprites.Jar;
         }
     }

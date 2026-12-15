@@ -301,6 +301,40 @@ public static class LUSprites
         });
     }
 
+    // siparis paketi: kurdeleli pembe-beyaz tatli kutusu
+    public static Sprite Package => Make("package", (u, v) =>
+    {
+        float d = RoundBox(u, v + 0.06f, 0.78f, 0.66f, 0.14f);
+        // kapak
+        float lid = RoundBox(u, v - 0.5f, 0.86f, 0.18f, 0.1f);
+        float body = Mathf.Min(d, lid);
+        var c = Shade(body, u, v, LUUI.Hex("FFF1F4"), LUUI.Hex("FFFFFF"), LUUI.Hex("C98A9C"), 0.5f);
+        if (c.a <= 0) return c;
+        // pembe seritler
+        if (lid > 0 && Mathf.Repeat(u * 3f + 10f, 1f) < 0.45f) c = Color.Lerp(c, LUUI.Hex("F07AA0"), 0.75f);
+        if (lid <= 0) c = Color.Lerp(c, LUUI.Hex("E8508A"), 0.8f);
+        // kurdele
+        if (Mathf.Abs(u) < 0.1f) c = Color.Lerp(c, LUUI.Hex("F5B83D"), 0.9f);
+        float bow = Mathf.Min(Circle(u, v, -0.2f, 0.78f, 0.16f), Circle(u, v, 0.2f, 0.78f, 0.16f));
+        if (bow < 0) c = Color.Lerp(LUUI.Hex("F5B83D"), LUUI.Hex("C98A16"), Mathf.Clamp01(-bow * 4f));
+        return c;
+    });
+
+    // bal: parlak, damlayan altin renk
+    public static Sprite Honey => Make("honey", (u, v) =>
+    {
+        float d = RoundBox(u, v, 0.92f, 0.9f, 0.3f);
+        d = SMin(d, Circle(u, v, -0.45f, -0.95f, 0.14f), 0.12f);
+        d = SMin(d, Circle(u, v, 0.35f, -1.0f, 0.1f), 0.1f);
+        d += Mathf.Sin(u * 7f + 1f) * 0.02f;
+        var c = Shade(d, u, v, LUUI.Hex("EFA21E"), LUUI.Hex("FFD970"), LUUI.Hex("9A5A08"), 1.2f);
+        if (c.a > 0) c.a *= 0.96f;
+        // petek deseni
+        float hx = Mathf.Repeat(u * 3.2f, 1f) - 0.5f, hy = Mathf.Repeat(v * 3.2f + (Mathf.Floor(u * 3.2f) % 2) * 0.5f, 1f) - 0.5f;
+        if (c.a > 0.5f && Mathf.Abs(Hexagon(hx, hy, 0.42f)) < 0.03f) c = Color.Lerp(c, LUUI.Hex("C47A10"), 0.35f);
+        return c;
+    });
+
     // tahta karosu (rengi gorunumde verilir)
     public static Sprite Tile => Make("tile", (u, v) =>
     {

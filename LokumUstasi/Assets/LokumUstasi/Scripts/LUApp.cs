@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -15,6 +16,10 @@ public class LUApp : MonoBehaviour
     public LUHud Hud { get; private set; }
     public LUMenu Menu { get; private set; }
     public LUResult Result { get; private set; }
+    public LUStart StartPanel { get; private set; }
+    public LUDukkan Dukkan { get; private set; }
+    public LUCarsi Carsi { get; private set; }
+    public LUSettings Settings { get; private set; }
     public RectTransform UIRoot { get; private set; }
 
     Camera cam;
@@ -74,6 +79,10 @@ public class LUApp : MonoBehaviour
         Hud = LUScreen.Make<LUHud>(UIRoot, "OyunEkrani");
         Result = LUScreen.Make<LUResult>(UIRoot, "BolumSonu");
         Menu = LUScreen.Make<LUMenu>(UIRoot, "AnaSayfa");
+        Dukkan = LUScreen.Make<LUDukkan>(UIRoot, "Dukkan");
+        Carsi = LUScreen.Make<LUCarsi>(UIRoot, "Carsi");
+        StartPanel = LUScreen.Make<LUStart>(UIRoot, "BolumBaslangic");
+        Settings = LUScreen.Make<LUSettings>(UIRoot, "Ayarlar");
     }
 
     // dil degisince ekranlar yeniden kurulur
@@ -82,7 +91,8 @@ public class LUApp : MonoBehaviour
         FadeThrough(() =>
         {
             bool inGame = Hud.Visible;
-            Destroy(Hud.gameObject); Destroy(Result.gameObject); Destroy(Menu.gameObject);
+            Destroy(Hud.gameObject); Destroy(Result.gameObject); Destroy(Menu.gameObject); Destroy(StartPanel.gameObject);
+            Destroy(Dukkan.gameObject); Destroy(Carsi.gameObject); Destroy(Settings.gameObject);
             BuildScreens();
             toastGroup.transform.SetAsLastSibling();
             fader.transform.SetAsLastSibling();
@@ -217,8 +227,14 @@ public class LUApp : MonoBehaviour
 
     // ---------- Akis ----------
 
-    public void StartLevel()
+    List<LUSpecial> pendingBoosters;
+
+    // ana sayfadaki Oyna: once baslangic penceresi
+    public void OpenStart() => StartPanel.Open(LUSave.level + 1);
+
+    public void StartLevel(List<LUSpecial> boosters = null)
     {
+        pendingBoosters = boosters;
         FadeThrough(() =>
         {
             Menu.Hide(0);
@@ -233,6 +249,8 @@ public class LUApp : MonoBehaviour
         var def = LULevels.Get(number);
         // seri odulu: art arda kazanilan her bolum icin baslangicta bir ozel tas (en fazla 3)
         def.startSpecials = Mathf.Min(3, LUSave.winStreak);
+        def.startBoosters = pendingBoosters;
+        pendingBoosters = null;
         uint seed = (uint)(number * 2654435761u) ^ (uint)DateTime.UtcNow.Ticks;
         Board.Begin(def, seed);
         Hud.Show(0);
@@ -255,8 +273,12 @@ public class LUApp : MonoBehaviour
         else if ((Has('s') || Has('q') || Has('k')) && !LUSave.TipSeen(3)) { tip = "tip.syrup"; bit = 3; }
         else if ((Has('1') || Has('2') || Has('3')) && !LUSave.TipSeen(4)) { tip = "tip.box"; bit = 4; }
         else if ((Has('j') || Has('k')) && !LUSave.TipSeen(5)) { tip = "tip.jar"; bit = 5; }
+        else if (Has('p') || HasGoal(def, LUGoalKind.Package)) { if (!LUSave.TipSeen(7)) { tip = "tip.package"; bit = 7; } }
+        else if (Has('h') && !LUSave.TipSeen(8)) { tip = "tip.honey"; bit = 8; }
         if (tip != null) { LUSave.MarkTip(bit); Hud.ShowTip(LULoc.T(tip)); }
     }
+
+    static bool HasGoal(LULevelDef d, LUGoalKind k) { foreach (var g in d.goals) if (g.kind == k) return true; return false; }
 
     void OnLevelEnded(bool won)
     {
@@ -303,7 +325,14 @@ public class LUApp : MonoBehaviour
     {
         LUAnalytics.Event("level_fail", "level", Board.Def.number);
         LoseStreak();
-        FadeThrough(() => { Result.Hide(0); BeginLevel(); });
+        FadeThrough(() =>
+        {
+            Result.Hide(0);
+            Hud.Hide(0);
+            Board.End();
+            Menu.Show(0);
+            StartPanel.Open(LUSave.level + 1);
+        });
     }
 
     public void NextLevel()
@@ -334,7 +363,7 @@ public class LUApp : MonoBehaviour
     public void RefreshInput()
     {
         if (Board == null) return;
-        Board.InputEnabled = Board.Active && Hud.Visible && !Result.Visible && !Hud.Blocking;
+        Board.InputEnabled = Board.Active && Hud.Visible && !Result.Visible && !Hud.Blocking && !Settings.Visible;
     }
 
     // arka plana alininca kaydet

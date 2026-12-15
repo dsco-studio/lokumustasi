@@ -37,6 +37,9 @@ public static class LULoc
         { "menu.veryHard", new[] { "Çok zor bölüm!", "Super hard level!" } },
         { "menu.streak", new[] { "Seri: {0}", "Streak: {0}" } },
         { "menu.stars", new[] { "{0} yıldız", "{0} stars" } },
+        { "menu.star1", new[] { "{0} yıldız", "{0} star" } },
+        { "tip.title", new[] { "Yeni!", "New!" } },
+        { "tip.ok", new[] { "Anladım", "Got it" } },
         { "menu.allDone", new[] { "Yeni bölümler yakında!", "New levels coming soon!" } },
 
         // ---------- Bolum baslangici ----------
@@ -69,7 +72,7 @@ public static class LULoc
         { "tip.swap", new[] { "Aynı tatlılardan 3 tane yan yana getirmek için iki taşı kaydır.", "Swipe two pieces to line up 3 of the same sweet." } },
         { "tip.rotate", new[] { "Gösterge doldu! Tepsiyi çevir: en alttaki tatlılar tabağa dökülür, gerisi yeni yöne akar.", "Meter full! Rotate the tray: the bottom sweets spill onto the plate and the rest fall the new way." } },
         { "tip.oven", new[] { "Bakır ocağın üstünde patlattığın her taş hamuru pişirir: hamur → yufka → baklava!", "Every piece you pop on a copper stove bakes the dough: dough → pastry → baklava!" } },
-        { "tip.syrup", new[] { "Şerbet lekelerinin üstündeki taşları patlatarak tepsiyi temizle.", "Pop pieces on syrup spills to clean the tray." } },
+        { "tip.syrup", new[] { "Turuncu şerbet lekelerinin üstündeki taşları patlat. Bütün şerbet temizlenince hedef tamam!", "Pop the pieces sitting on orange syrup spills. Clean them all to finish the goal!" } },
         { "tip.box", new[] { "Kutuların yanında eşleştir ya da özel taşlarla kır.", "Match next to boxes or blast them with specials." } },
         { "tip.jar", new[] { "Kavanozdaki taş hareket edemez. Yanında eşleştirerek kavanozu kır.", "Jarred pieces can't move. Match next to them to break the jar." } },
         { "tip.package", new[] { "Sipariş paketlerini tepsinin en altına indir! Altlarındaki taşları patlat ya da tepsiyi çevir.", "Bring the order boxes to the bottom of the tray! Pop the pieces below them or rotate the tray." } },

@@ -39,15 +39,17 @@ public class LUHud : LUScreen
         // hedefler
         var gp = LUUI.Panel(top, "Hedefler", LUUI.A(LUUI.Cream, 0.95f), 36f).rectTransform;
         gp.anchorMin = new Vector2(0, 0); gp.anchorMax = new Vector2(1, 1);
-        gp.offsetMin = new Vector2(264, 36); gp.offsetMax = new Vector2(-150, -36);
+        gp.offsetMin = new Vector2(264, 34); gp.offsetMax = new Vector2(-152, -34);
         goalsRow = gp;
 
         // bolum no + cikis
-        levelText = LUUI.Txt(top, "Bolum", "", 34, LUUI.Gold, true, TextAnchor.MiddleRight);
-        LUUI.Place(levelText.rectTransform, new Vector2(1, 1), new Vector2(-24, -30), new Vector2(240, 60), new Vector2(1, 1));
-        levelText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        var lvTag = LUUI.Panel(top, "BolumEtiketi", LUUI.Rose, 30f).rectTransform;
+        LUUI.Place(lvTag, new Vector2(0.5f, 0f), new Vector2(57, -34), new Vector2(250, 66), new Vector2(0.5f, 0f));
+        levelText = LUUI.Txt(lvTag, "Bolum", "", 36, Color.white, true);
+        LUUI.Stretch(levelText.rectTransform, 8, 4, 8, 4);
+        LUUI.DropShadow(levelText, LUUI.A(Color.black, 0.35f), 3f);
         var gear = LUUI.IconBtn(top, "Ayarlar", LUSkin.Icon("ikon_disli", LUUI.Gear), LUUI.WalnutPanel, LUUI.DarkPill, OpenSettings, 0.62f);
-        LUUI.Place(gear.root, new Vector2(1, 0), new Vector2(-30, 36), new Vector2(108, 108), new Vector2(1, 0));
+        LUUI.Place(gear.root, new Vector2(1, 0.5f), new Vector2(-24, 0), new Vector2(112, 112), new Vector2(1, 0.5f));
 
         // ---------- alt cubuk ----------
         var bar = LUUI.Node(safe, "AltCubuk");
@@ -73,7 +75,7 @@ public class LUHud : LUScreen
 
         // Tepsiyi Cevir: buyuk orta dugme + gosterge
         rotateBtn = LUUI.Btn(bar, "Cevir", "", LUUI.Gold, LUUI.GoldDark, LUUI.Ink, 46, OnRotate, 50f, 12f);
-        LUUI.Place(rotateBtn.root, new Vector2(0.5f, 0.5f), new Vector2(0, 6), new Vector2(214, 230));
+        LUUI.Place(rotateBtn.root, new Vector2(0.5f, 0.5f), new Vector2(0, 6), new Vector2(184, 220));
         rotateLabel = rotateBtn.label;
         rotateLabel.text = LULoc.T("hud.rotate");
         var rIcon = LUUI.AddIcon(rotateBtn, LUSkin.Icon("ikon_cevir_sag"), 84, 0.78f);
@@ -81,7 +83,7 @@ public class LUHud : LUScreen
         rotateLabel.rectTransform.offsetMin = new Vector2(12, 62);
         if (rIcon != null) { rotateLabel.rectTransform.offsetMax = new Vector2(-12, -122); rotateLabel.fontSize = 36; }
         var meterBg = LUUI.Panel(rotateBtn.face.rectTransform, "Gosterge", LUUI.A(LUUI.Ink, 0.5f), 20f).rectTransform;
-        LUUI.Place(meterBg, new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(170, 40), new Vector2(0.5f, 0f));
+        LUUI.Place(meterBg, new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(144, 36), new Vector2(0.5f, 0f));
         meterFill = LUUI.Panel(meterBg, "Dolgu", LUUI.Rose, 20f).rectTransform;
         meterFill.anchorMin = Vector2.zero; meterFill.anchorMax = new Vector2(0, 1);
         meterFill.offsetMin = new Vector2(4, 4); meterFill.offsetMax = new Vector2(-4, -4);
@@ -105,22 +107,43 @@ public class LUHud : LUScreen
 
     LUUI.ButtonParts SmallBtn(RectTransform parent, string name, string label, float ax, Color face, Color shadow, UnityEngine.Events.UnityAction onClick, string icon = null)
     {
-        var b = LUUI.Btn(parent, name, label, face, shadow, Color.white, 30, onClick, 36f, 10f);
-        LUUI.Place(b.root, new Vector2(ax, 0.5f), new Vector2(0, -10), new Vector2(170, 180));
-        LUUI.DropShadow(b.label, LUUI.A(Color.black, 0.35f), 3f);
-        if (icon != null) LUUI.AddIcon(b, LUSkin.Icon(icon), 92, 0.64f, 26);
+        var b = LUUI.Btn(parent, name, label, face, shadow, Color.white, 34, onClick, 36f, 10f);
+        LUUI.Place(b.root, new Vector2(ax, 0.5f), new Vector2(0, -10), new Vector2(160, 184));
+        b.label.resizeTextForBestFit = true; b.label.resizeTextMinSize = 22; b.label.resizeTextMaxSize = 34;
+        if (icon != null) LUUI.AddIcon(b, LUSkin.Icon(icon), 92, 0.64f, 30);
         return b;
     }
 
+    Image tipImage, tipImage2;
+    Text tipTitle;
+
     void BuildTip(RectTransform safe)
     {
-        tipPanel = LUUI.Panel(safe, "Ipucu", LUUI.A(LUUI.DarkPill, 0.94f), 40f, true).rectTransform;
-        LUUI.Place(tipPanel, new Vector2(0.5f, 0.5f), new Vector2(0, -80), new Vector2(940, 520));
-        LUUI.Outline(tipPanel.GetComponent<Image>(), LUUI.Gold, 4f);
-        tipText = LUUI.Txt(tipPanel, "Yazi", "", 46, LUUI.Cream, false);
-        LUUI.Stretch(tipText.rectTransform, 50, 170, 50, 40);
-        var ok = LUUI.Btn(tipPanel, "Tamam", "OK", LUUI.Green, LUUI.GreenDark, Color.white, 52, CloseTip, 40f, 10f);
-        LUUI.Place(ok.root, new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(320, 120), new Vector2(0.5f, 0f));
+        var dim = LUUI.Img(safe, "IpucuKarartma", null, LUUI.A(Color.black, 0.55f), true);
+        LUUI.Stretch(dim.rectTransform, -400, -400, -400, -400);
+        tipPanel = dim.rectTransform;
+        var card = LUUI.Panel(dim.rectTransform, "Kart", LUUI.Cream, 48f, true).rectTransform;
+        LUUI.Place(card, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(900, 820));
+        var ribbon = LUUI.Panel(card, "Serit", LUUI.Rose, 40f).rectTransform;
+        LUUI.Ribbon(ribbon.GetComponent<Image>());
+        LUUI.Place(ribbon, new Vector2(0.5f, 1f), new Vector2(0, 70), new Vector2(720, 170), new Vector2(0.5f, 1f));
+        tipTitle = LUUI.Txt(ribbon, "Baslik", LULoc.T("tip.title"), 60, Color.white, true);
+        LUUI.Stretch(tipTitle.rectTransform, 140, 28, 140, 12);
+        LUUI.DropShadow(tipTitle, LUUI.A(Color.black, 0.35f), 4f);
+        var pic = LUUI.Panel(card, "ResimZemin", LUUI.WalnutPanel, 40f).rectTransform;
+        LUUI.Place(pic, new Vector2(0.5f, 1f), new Vector2(0, -120), new Vector2(300, 260), new Vector2(0.5f, 1f));
+        tipImage = LUUI.Img(pic, "Resim", null, Color.white);
+        tipImage.preserveAspect = true;
+        LUUI.Stretch(tipImage.rectTransform, 40, 30, 40, 30);
+        tipImage2 = LUUI.Img(tipImage.rectTransform, "Ust", null, Color.white);
+        tipImage2.preserveAspect = true;
+        LUUI.Stretch(tipImage2.rectTransform);
+        tipText = LUUI.Txt(card, "Yazi", "", 46, LUUI.Ink, true);
+        LUUI.Stretch(tipText.rectTransform, 60, 190, 60, 400);
+        tipText.resizeTextForBestFit = true; tipText.resizeTextMinSize = 30; tipText.resizeTextMaxSize = 46;
+        tipText.lineSpacing = 1.05f;
+        var ok = LUUI.Btn(card, "Tamam", LULoc.T("tip.ok"), LUUI.Green, LUUI.GreenDark, Color.white, 56, CloseTip, 40f, 10f);
+        LUUI.Place(ok.root, new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(420, 140), new Vector2(0.5f, 0f));
         tipPanel.gameObject.SetActive(false);
     }
 
@@ -130,13 +153,13 @@ public class LUHud : LUScreen
         LUUI.Stretch(dim.rectTransform);
         quitPanel = dim.rectTransform;
         var p = LUUI.Panel(dim.rectTransform, "Pencere", LUUI.Cream, 48f).rectTransform;
-        LUUI.Place(p, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 560));
+        LUUI.Place(p, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 420));
         var t = LUUI.Txt(p, "Baslik", LULoc.T("quit.title"), 58, LUUI.Ink, true);
-        LUUI.Place(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(780, 160), new Vector2(0.5f, 1f));
+        LUUI.Place(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -50), new Vector2(780, 130), new Vector2(0.5f, 1f));
         var yes = LUUI.Btn(p, "Evet", LULoc.T("quit.yes"), LUUI.Rose, LUUI.RoseDark, Color.white, 50, () => { quitPanel.gameObject.SetActive(false); LUApp.I.QuitLevel(); }, 40f, 10f);
-        LUUI.Place(yes.root, new Vector2(0.25f, 0f), new Vector2(0, 60), new Vector2(330, 130), new Vector2(0.5f, 0f));
+        LUUI.Place(yes.root, new Vector2(0.27f, 0f), new Vector2(0, 56), new Vector2(340, 140), new Vector2(0.5f, 0f));
         var no = LUUI.Btn(p, "Hayir", LULoc.T("quit.no"), LUUI.Green, LUUI.GreenDark, Color.white, 50, () => { quitPanel.gameObject.SetActive(false); LUApp.I.RefreshInput(); }, 40f, 10f);
-        LUUI.Place(no.root, new Vector2(0.75f, 0f), new Vector2(0, 60), new Vector2(330, 130), new Vector2(0.5f, 0f));
+        LUUI.Place(no.root, new Vector2(0.73f, 0f), new Vector2(0, 56), new Vector2(340, 140), new Vector2(0.5f, 0f));
         quitPanel.gameObject.SetActive(false);
     }
 
@@ -159,15 +182,24 @@ public class LUHud : LUScreen
         LUApp.I.RefreshInput();
     }
 
-    public void ShowTip(string text)
+    public void ShowTip(string text, Sprite pic = null, Sprite overPic = null)
     {
         EnsureBuilt();
         tipText.text = text;
+        tipImage.sprite = pic;
+        tipImage.transform.parent.gameObject.SetActive(pic != null);
+        tipImage2.sprite = overPic;
+        tipImage2.enabled = overPic != null;
+        var t = tipText.rectTransform;
+        t.offsetMax = new Vector2(-60, pic != null ? -400 : -150);
         tipPanel.gameObject.SetActive(true);
         tipPanel.SetAsLastSibling();
-        StartCoroutine(LUUI.Pop(tipPanel, 0.35f, 0.6f));
+        StartCoroutine(LUUI.Pop(tipPanel.GetChild(0) as RectTransform, 0.35f, 0.6f));
         LUApp.I.RefreshInput();
     }
+
+    public void CloseTipDebug() { if (tipPanel != null) CloseTip(); }
+    public void ShowRotatePopupDebug() { EnsureBuilt(); rotatePopup.gameObject.SetActive(true); }
 
     void CloseTip()
     {
@@ -191,9 +223,11 @@ public class LUHud : LUScreen
             slot.anchorMin = new Vector2(w * i, 0); slot.anchorMax = new Vector2(w * (i + 1), 1);
             slot.offsetMin = slot.offsetMax = Vector2.zero;
             var icon = LUUI.Img(slot, "Ikon", GoalSprite(goals[i]), Color.white);
-            LUUI.Place(icon.rectTransform, new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(120, 120));
-            var cnt = LUUI.Txt(slot, "Sayi", "", 50, LUUI.Ink, true);
-            LUUI.Place(cnt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 6), new Vector2(200, 64), new Vector2(0.5f, 0f));
+            icon.preserveAspect = true;
+            LUUI.Place(icon.rectTransform, new Vector2(0.5f, 0.66f), Vector2.zero, new Vector2(112, 112));
+            var cnt = LUUI.Txt(slot, "Sayi", "", 44, Color.white, true);
+            LUUI.Place(cnt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(200, 56), new Vector2(0.5f, 0f));
+            LUUI.Outline(cnt, LUUI.Hex("5A1E3C"), 4f);
             var chk = LUUI.Img(slot, "Tamam", LUUI.Circle, LUUI.Green);
             LUUI.Place(chk.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 8), new Vector2(60, 60), new Vector2(0.5f, 0f));
             var tick = LUUI.Img(chk.rectTransform, "Tik", LUSprites.Check, Color.white);
@@ -204,6 +238,11 @@ public class LUHud : LUScreen
         rotatePopup.gameObject.SetActive(false);
         bool rot = V.B.rotateMax > 0;
         rotateBtn.root.gameObject.SetActive(rot);
+        float[] xs = rot ? new[] { 0.09f, 0.295f, 0.705f, 0.91f } : new[] { 0.1f, 0.367f, 0.633f, 0.9f };
+        var btns = new[] { undoBtn, boosterBtns[0], boosterBtns[1], boosterBtns[2] };
+        for (int k = 0; k < 4; k++) { btns[k].root.anchorMin = btns[k].root.anchorMax = new Vector2(xs[k], 0.5f); }
+        quitPanel.gameObject.SetActive(false);
+        tipPanel.gameObject.SetActive(false);
         meterShown = V.B.rotateMax > 0 ? V.B.rotateMeter / (float)V.B.rotateMax : 0f;
         rotateTipShown = false;
         Refresh();
@@ -254,7 +293,7 @@ public class LUHud : LUScreen
             {
                 rotateTipShown = true;
                 LUSave.MarkTip(1);
-                ShowTip(LULoc.T("tip.rotate"));
+                ShowTip(LULoc.T("tip.rotate"), LUSkin.Icon("ikon_cevir_sag"));
             }
         }
     }

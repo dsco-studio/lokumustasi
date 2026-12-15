@@ -221,7 +221,7 @@ public class LUDukkan : LUScreen
     void Refresh()
     {
         coinText.text = LUSave.coins.ToString("N0");
-        starsText.text = LULoc.F("menu.stars", LUSave.stars);
+        starsText.text = LULoc.F(LUSave.stars == 1 ? "menu.star1" : "menu.stars", LUSave.stars);
         int a = LUDukkanData.Area;
         int done = LUDukkanData.TaskInArea;
         BuildSceneItems(a);
@@ -236,7 +236,7 @@ public class LUDukkan : LUScreen
             taskNames[i].color = isDone ? LUUI.InkSoft : LUUI.Ink;
             taskChecks[i].gameObject.SetActive(isDone);
             taskBtns[i].root.gameObject.SetActive(!isDone);
-            taskBtns[i].label.text = LULoc.F("shop.cost", LUDukkanData.Cost[i]);
+            taskBtns[i].label.text = LULoc.F(LUDukkanData.Cost[i] == 1 ? "menu.star1" : "shop.cost", LUDukkanData.Cost[i]);
             bool can = isNext && LUSave.stars >= LUDukkanData.Cost[i];
             LUUI.Recolor(taskBtns[i], can ? LUUI.Green : (isNext ? LUUI.Copper : LUUI.Disabled));
             taskBtns[i].button.interactable = isNext;

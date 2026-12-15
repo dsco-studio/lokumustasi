@@ -369,10 +369,17 @@ public static class LUUI
         if (LUSkin.ApplyButton(p.face, face))
         {
             p.shadow.enabled = false;
-            p.label.rectTransform.offsetMin = new Vector2(p.label.rectTransform.offsetMin.x, 14);
-            p.label.rectTransform.offsetMax = new Vector2(p.label.rectTransform.offsetMax.x, 2);
+            p.label.rectTransform.offsetMin = new Vector2(p.label.rectTransform.offsetMin.x, 10);
+            p.label.rectTransform.offsetMax = new Vector2(p.label.rectTransform.offsetMax.x, -2);
+            bool light = textColor.r * 0.3f + textColor.g * 0.59f + textColor.b * 0.11f > 0.6f;
+            if (light)
+            {
+                var ol = p.label.gameObject.AddComponent<Outline>();
+                ol.effectColor = A(Color.black, 0.28f);
+                ol.effectDistance = new Vector2(2f, -2f);
+            }
             var sh = p.label.gameObject.AddComponent<Shadow>();
-            sh.effectColor = A(Color.black, 0.35f);
+            sh.effectColor = A(Color.black, light ? 0.35f : 0.12f);
             sh.effectDistance = new Vector2(0, -3);
         }
         return p;
@@ -451,7 +458,7 @@ public static class LUUI
 
         var coinSprite = LUArt.Exists("Icons/ikon_coin") ? LUArt.Get("Icons/ikon_coin") : Circle;
         var icon = Img(root, "Coin", coinSprite, coinSprite == Circle ? Gold : Color.white);
-        Place(icon.rectTransform, new Vector2(0, 0.5f), new Vector2(6, 0), new Vector2(92, 92), new Vector2(0, 0.5f));
+        Place(icon.rectTransform, new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(82, 82), new Vector2(0, 0.5f));
 
         var t = Txt(root, "Sayi", "0", 52, Cream, true, TextAnchor.MiddleLeft);
         t.rectTransform.anchorMin = new Vector2(0, 0);

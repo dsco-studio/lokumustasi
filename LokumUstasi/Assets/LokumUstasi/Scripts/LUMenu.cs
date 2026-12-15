@@ -50,7 +50,7 @@ public class LUMenu : LUScreen
         var card = LUUI.Btn(safe, "Dukkan", "", LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, 40, OpenDukkan, 44f, 12f);
         LUUI.Place(card.root, new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(900, 250));
         LUUI.Outline(card.face, LUUI.Copper, 4f);
-        var cap = LUUI.Txt(card.face.rectTransform, "Ust", LULoc.T("menu.dukkan"), 36, LUUI.Muted, true);
+        var cap = LUUI.Txt(card.face.rectTransform, "Ust", LULoc.T("menu.dukkan"), 38, LUUI.Hex("F3D9E6"), true);
         LUUI.Place(cap.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -22), new Vector2(800, 50), new Vector2(0.5f, 1));
         areaText = LUUI.Txt(card.face.rectTransform, "Bolge", "", 58, LUUI.Gold, true);
         LUUI.Place(areaText.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -72), new Vector2(800, 80), new Vector2(0.5f, 1));
@@ -99,7 +99,7 @@ public class LUMenu : LUScreen
         var s = LUSkin.Icon("ikon_yildiz");
         if (s == null) return;
         var i = LUUI.Img(pill, "Yildiz", s, Color.white);
-        LUUI.Place(i.rectTransform, new Vector2(0, 0.5f), new Vector2(4, 0), new Vector2(92, 92), new Vector2(0, 0.5f));
+        LUUI.Place(i.rectTransform, new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(80, 80), new Vector2(0, 0.5f));
         t.rectTransform.offsetMin = new Vector2(96, t.rectTransform.offsetMin.y);
     }
 
@@ -111,7 +111,7 @@ public class LUMenu : LUScreen
         int next = LUSave.level + 1;
         levelText.text = LULoc.F("menu.level", next);
         coinText.text = LUSave.coins.ToString("N0");
-        starsText.text = LULoc.F("menu.stars", LUSave.stars);
+        starsText.text = LULoc.F(LUSave.stars == 1 ? "menu.star1" : "menu.stars", LUSave.stars);
         var def = LULevels.Get(next);
         hardText.text = def.tier >= 2 ? LULoc.T("menu.veryHard") : def.tier == 1 ? LULoc.T("menu.hard") : "";
         streakText.text = LUSave.winStreak > 0 ? LULoc.F("menu.streak", LUSave.winStreak) : "";

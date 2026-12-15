@@ -203,7 +203,60 @@ public class LUApp : MonoBehaviour
         }
         if (k.f3Key.wasPressedThisFrame && Board.Active) { Board.B.rotateMeter = Board.B.rotateMax; Hud.Refresh(); Toast("Gösterge dolu (test)"); }
         if (k.f5Key.wasPressedThisFrame && Board.Active && !Board.Busy) { Board.B.moves = 0; Board.InputEnabled = false; OnLevelEnded(false); }
+        if (k.f7Key.wasPressedThisFrame && !touring) StartCoroutine(Tour());
         if (k.f4Key.wasPressedThisFrame) { LUSave.level++; LUSave.Save(); Menu.Refresh(); Toast("Bölüm " + (LUSave.level + 1) + " (test)"); }
+    }
+
+    // F7: butun ekranlari gezip tam cozunurlukte goruntu alir (Build/ekranlar/)
+    bool touring;
+    IEnumerator Shot(string name)
+    {
+        yield return new WaitForSecondsRealtime(0.9f);
+        string dir = System.IO.Path.Combine(Application.dataPath, "../Build/ekranlar");
+        System.IO.Directory.CreateDirectory(dir);
+        ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, name + ".png"));
+        yield return new WaitForSecondsRealtime(0.4f);
+    }
+
+    IEnumerator Tour()
+    {
+        touring = true;
+        int saveLevel = LUSave.level, saveTips = LUSave.tipsSeen, saveCoins = LUSave.coins, saveStars = LUSave.stars, saveTasks = LUSave.tasksDone, saveStreak = LUSave.winStreak;
+        string lang = LUSave.lang;
+        yield return Shot("01_menu");
+        StartPanel.Open(LUSave.level + 1); yield return Shot("02_baslangic"); StartPanel.Hide(0);
+        Carsi.Show(0); yield return Shot("03_carsi"); Carsi.Hide(0);
+        Dukkan.Show(0); yield return Shot("04_dukkan"); Dukkan.Hide(0);
+        Settings.Open(false); yield return Shot("05_ayarlar"); Settings.Hide(0);
+        int[] levels = { 1, 3, 4, 5, 6, 8, 12, 15, 25, 40, 77 };
+        LUSave.tipsSeen = 0;
+        int idx = 0;
+        foreach (int lv in levels)
+        {
+            idx++;
+            LUSave.level = lv - 1;
+            StartLevel();
+            yield return new WaitForSecondsRealtime(2.2f);
+            yield return Shot($"1{idx:00}_bolum{lv}_ipucu");
+            Hud.CloseTipDebug();
+            yield return Shot($"1{idx:00}_bolum{lv}");
+            if (lv == 4) { Board.B.rotateMeter = Board.B.rotateMax; Hud.Refresh(); Hud.ShowRotatePopupDebug(); yield return Shot("1xx_cevir"); }
+            if (lv == 5) { Settings.Open(true); yield return Shot("1xx_oyun_ayar"); Settings.Hide(0); Hud.AskQuit(); yield return Shot("1xx_cikis"); }
+            if (lv == 6) { foreach (var g in Board.B.goals) g.done = g.need; Board.InputEnabled = false; OnLevelEnded(true); yield return Shot("1xx_kazandi"); Result.Hide(0); }
+            if (lv == 8) { Board.B.moves = 0; Board.InputEnabled = false; OnLevelEnded(false); yield return Shot("1xx_kaybetti"); Result.Hide(0); }
+            Hud.Hide(0); Board.End(); Menu.Show(0);
+            yield return new WaitForSecondsRealtime(0.6f);
+        }
+        LUSave.lang = "en"; RebuildScreens(); yield return new WaitForSecondsRealtime(0.5f);
+        yield return Shot("90_menu_en");
+        StartPanel.Open(LUSave.level + 1); yield return Shot("91_baslangic_en"); StartPanel.Hide(0);
+        Carsi.Show(0); yield return Shot("92_carsi_en"); Carsi.Hide(0);
+        Dukkan.Show(0); yield return Shot("93_dukkan_en"); Dukkan.Hide(0);
+        LUSave.lang = lang; RebuildScreens();
+        LUSave.level = saveLevel; LUSave.tipsSeen = saveTips; LUSave.coins = saveCoins; LUSave.stars = saveStars; LUSave.tasksDone = saveTasks; LUSave.winStreak = saveStreak;
+        LUSave.Save(); Menu.Refresh();
+        touring = false;
+        Toast("Tur bitti");
     }
 #endif
 
@@ -276,7 +329,23 @@ public class LUApp : MonoBehaviour
         else if ((Has('j') || Has('k')) && !LUSave.TipSeen(5)) { tip = "tip.jar"; bit = 5; }
         else if (Has('p') || HasGoal(def, LUGoalKind.Package)) { if (!LUSave.TipSeen(7)) { tip = "tip.package"; bit = 7; } }
         else if (Has('h') && !LUSave.TipSeen(8)) { tip = "tip.honey"; bit = 8; }
-        if (tip != null) { LUSave.MarkTip(bit); Hud.ShowTip(LULoc.T(tip)); }
+        if (tip != null)
+        {
+            LUSave.MarkTip(bit);
+            Sprite pic = null, top = null;
+            switch (bit)
+            {
+                case 0: pic = LUSprites.Piece(0); break;
+                case 6: pic = LUSprites.Piece(1); top = LUSprites.Stripes; break;
+                case 2: pic = LUSprites.Oven; top = LUSprites.OvenTop; break;
+                case 3: pic = LUSprites.Syrup; top = LUSprites.SyrupTop; break;
+                case 4: pic = LUSprites.Box(2); break;
+                case 5: pic = LUSprites.Piece(3); top = LUSprites.Jar; break;
+                case 7: pic = LUSprites.Package; break;
+                case 8: pic = LUSprites.Honey; break;
+            }
+            Hud.ShowTip(LULoc.T(tip), pic, top);
+        }
     }
 
     static bool HasGoal(LULevelDef d, LUGoalKind k) { foreach (var g in d.goals) if (g.kind == k) return true; return false; }

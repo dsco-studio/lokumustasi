@@ -47,7 +47,7 @@ public class LUBoardView : MonoBehaviour
     }
 
     // sirala: kucuk sayi altta
-    const int OTile = 0, OSyrup = 1, OOven = 2, OPastry = 3, OPiece = 10, OMark = 11, OBox = 12, OJar = 13, OSelect = 14, OFx = 20;
+    const int OTile = 0, OSyrup = 1, OOven = 2, OPastry = 3, OPiece = 10, OMark = 11, OSyrupTop = 12, OBox = 13, OJar = 14, OSelect = 15, OFx = 20;
 
     public void Init(Camera c)
     {
@@ -263,9 +263,15 @@ public class LUBoardView : MonoBehaviour
         var cl = B.c[x, y];
         var p = Pos(x, y);
         SetStatic(K("s", x, y), cl.syrup > 0, floorRoot, LUSprites.Syrup, OSyrup, p, cell * 0.98f);
+        var top = LUSprites.SyrupTop;
+        if (top != null) SetStatic(K("S", x, y), cl.syrup > 0 && cl.box == 0, overRoot, top, OSyrupTop, p, cell * 0.98f);
         SetStatic(K("o", x, y), cl.oven, floorRoot, LUSprites.Oven, OOven, p, cell * 0.98f);
-        SetStatic(K("d", x, y), cl.oven && cl.ovenStage > 0, floorRoot, cl.ovenStage > 0 ? LUSprites.Pastry(cl.ovenStage) : null, OPastry,
-                  p + new Vector3(cell * 0.26f, -cell * 0.26f), cell * 0.42f);
+        var otop = LUSprites.OvenTop;
+        if (otop != null) SetStatic(K("O", x, y), cl.oven && cl.box == 0, overRoot, otop, OSyrupTop, p, cell * 0.98f);
+        // pisme asamasi: tasin ustunde sag alt kosede rozet (bos ocakta soluk hamur)
+        SetStatic(K("d", x, y), cl.oven && cl.box == 0, overRoot, LUSprites.Pastry(Mathf.Max(1, cl.ovenStage)), OSyrupTop + 1,
+                  p + new Vector3(cell * 0.27f, -cell * 0.27f), cell * 0.46f);
+        if (statics.TryGetValue(K("d", x, y), out var dsr) && dsr != null) dsr.color = new Color(1, 1, 1, cl.ovenStage > 0 ? 1f : 0.55f);
         SetStatic(K("b", x, y), cl.box > 0, overRoot, cl.box > 0 ? (cl.honey ? LUSprites.Honey : LUSprites.Box(cl.box)) : null, OBox, p, cell * 0.98f);
         SetStatic(K("j", x, y), cl.jar, overRoot, LUSprites.Jar, OJar, p, cell);
     }

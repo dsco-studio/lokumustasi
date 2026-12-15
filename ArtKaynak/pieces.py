@@ -114,8 +114,8 @@ def akide_nane():
 
 # 5) Cezerye: dikey cubuk, turuncu-kahve, hindistan cevizi kaplamali
 def cezerye():
-    d = sd_box(u, v, 0.5, 0.86, 0.34)
-    base, light, dark = hexc("E8782A"), hexc("FFC27A"), hexc("7A3410")
+    d = sd_box(u, v, 0.6, 0.86, 0.36)
+    base, light, dark = hexc("FF8E2E"), hexc("FFD08A"), hexc("9A3E0C")
     img = shade(d, PX, base, light, dark, bw=0.3, gloss=0.35, spec_pow=14, dome=0.2, u=u, v=v)
     # hindistan cevizi lifleri
     rng = np.random.default_rng(11)
@@ -131,7 +131,7 @@ def cezerye():
     dens = 0.55 + 0.45 * smooth(-0.5, 0.7, v)
     lit = smooth(-0.6, 0.8, v * 0.6 - u * 0.4)
     fcol = mix(np.array([0.9, 0.8, 0.68], np.float32), np.array([1, 0.98, 0.94], np.float32), lit)
-    img[..., :3] = mix(img[..., :3], fcol, clamp01(flakes) * inside * 0.85 * dens)
+    img[..., :3] = mix(img[..., :3], fcol, clamp01(flakes) * inside * 0.55 * dens)
     # cevizli kesit: ustte kucuk kahve noktalar
     return finish(img, "cezerye")
 

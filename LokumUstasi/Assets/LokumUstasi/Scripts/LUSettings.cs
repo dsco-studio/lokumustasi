@@ -38,7 +38,7 @@ public class LUSettings : LUScreen
 
         list = LUUI.Node(card, "Liste");
         list.anchorMin = Vector2.zero; list.anchorMax = Vector2.one;
-        list.offsetMin = new Vector2(50, 70); list.offsetMax = new Vector2(-50, -150);
+        list.offsetMin = new Vector2(50, 96); list.offsetMax = new Vector2(-50, -150);
         var v = list.gameObject.AddComponent<VerticalLayoutGroup>();
         v.spacing = 22;
         v.childControlWidth = true; v.childControlHeight = true;
@@ -78,7 +78,7 @@ public class LUSettings : LUScreen
         resetBtn.label.fontStyle = FontStyle.Normal;
 
         version = LUUI.Txt(card, "Surum", "", 26, LUUI.InkSoft);
-        LUUI.Place(version.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(880, 40), new Vector2(0.5f, 0));
+        LUUI.Place(version.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 38), new Vector2(820, 40), new Vector2(0.5f, 0));
         version.resizeTextForBestFit = true; version.resizeTextMinSize = 16; version.resizeTextMaxSize = 26;
     }
 
@@ -209,7 +209,7 @@ public class LUSettings : LUScreen
             var le = ch.GetComponent<LayoutElement>();
             h += le != null ? le.preferredHeight : 0f; n++;
         }
-        card.sizeDelta = new Vector2(960, h + Mathf.Max(0, n - 1) * 22f + 150f + 70f + 20f);
+        card.sizeDelta = new Vector2(960, h + Mathf.Max(0, n - 1) * 22f + 150f + 96f + 20f);
     }
 
     void OnReset()

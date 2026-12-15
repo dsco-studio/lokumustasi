@@ -22,6 +22,22 @@ public static class LUSprites
 
     public static readonly string[] PieceArt = { "lokum_gul", "lokum_fistik", "akide_limon", "akide_nane", "cezerye", "pismaniye" };
 
+    // ---------- cizimler (Resources/Art) ----------
+    public static bool HasArt => LUArt.Exists("Pieces/lokum_gul");
+
+    // Resources/Art altindaki cizimi dunya sprite'i olarak (1 birim genislik) verir; yoksa null
+    static Sprite ArtOr(string path)
+    {
+        if (cache.TryGetValue("art:" + path, out var s)) return s;
+        s = LUArt.Exists(path) ? LUArt.World(path, 1f, new Vector2(0.5f, 0.5f)) : null;
+        cache["art:" + path] = s;
+        return s;
+    }
+
+    public static Sprite TileArt(bool odd) => ArtOr(odd ? "Board/karo_b" : "Board/karo_a");
+    public static Sprite WinEmblem => ArtOr("UI/kazandi") ?? Pastry(3);
+    public static Sprite Select => ArtOr("Board/secim") ?? Ring;
+
     // ---------- yardimcilar ----------
 
     static Sprite Make(string key, Func<float, float, Color> shader, int size = S)
@@ -125,8 +141,8 @@ public static class LUSprites
     public static Sprite Piece(int color)
     {
         if (color < 0) return Rainbow;
-        string art = "Pieces/" + PieceArt[color];
-        if (LUArt.Exists(art)) return LUArt.World(art, 1f, new Vector2(0.5f, 0.5f));
+        var art = ArtOr("Pieces/" + PieceArt[color]);
+        if (art != null) return art;
         var pal = Palette[color];
         return Make("piece" + color, (u, v) =>
         {
@@ -146,7 +162,7 @@ public static class LUSprites
     }
 
     // Serbet Surahisi: renk carki kure
-    public static Sprite Rainbow => Make("rainbow", (u, v) =>
+    public static Sprite Rainbow => ArtOr("Pieces/surahi") ?? Make("rainbow", (u, v) =>
     {
         float d = Circle(u, v, 0, 0, 0.82f);
         float a = Cover(d);
@@ -163,7 +179,7 @@ public static class LUSprites
     });
 
     // cizgili tas uzerindeki serit (yatay); dikey icin 90 derece dondurulur
-    public static Sprite Stripes => Make("stripes", (u, v) =>
+    public static Sprite Stripes => ArtOr("Pieces/ozel_cizgi") ?? Make("stripes", (u, v) =>
     {
         float band = Mathf.Min(Mathf.Abs(v - 0.2f), Mathf.Abs(v + 0.2f)) - 0.07f;
         float d = Mathf.Max(band, Mathf.Abs(u) - 0.62f);
@@ -179,7 +195,7 @@ public static class LUSprites
     });
 
     // bomba: beyaz halka + ortada yildiz
-    public static Sprite BombMark => Make("bomb", (u, v) =>
+    public static Sprite BombMark => ArtOr("Pieces/ozel_bomba") ?? Make("bomb", (u, v) =>
     {
         float r = Mathf.Sqrt(u * u + v * v);
         float ring = Mathf.Abs(r - 0.58f) - 0.075f;
@@ -194,7 +210,7 @@ public static class LUSprites
     });
 
     // kasik isareti
-    public static Sprite SpoonMark => Make("spoon", (u, v) =>
+    public static Sprite SpoonMark => ArtOr("Pieces/ozel_kasik") ?? Make("spoon", (u, v) =>
     {
         float ru = (u + v) * 0.7071f, rv = (v - u) * 0.7071f;
         float bowl = Mathf.Sqrt((ru / 0.26f) * (ru / 0.26f) + ((rv - 0.3f) / 0.34f) * ((rv - 0.3f) / 0.34f)) - 1f;
@@ -213,6 +229,8 @@ public static class LUSprites
     public static Sprite Box(int layers)
     {
         layers = Mathf.Clamp(layers, 1, 3);
+        var art = ArtOr("Board/kutu" + layers);
+        if (art != null) return art;
         return Make("box" + layers, (u, v) =>
         {
             float d = RoundBox(u, v, 0.9f, 0.9f, 0.16f);
@@ -227,7 +245,7 @@ public static class LUSprites
         });
     }
 
-    public static Sprite Jar => Make("jar", (u, v) =>
+    public static Sprite Jar => ArtOr("Board/kavanoz") ?? Make("jar", (u, v) =>
     {
         float d = RoundBox(u, v * 0.95f, 0.86f, 0.9f, 0.3f);
         float edge = Mathf.Abs(d + 0.05f) - 0.05f;
@@ -242,7 +260,7 @@ public static class LUSprites
         return c;
     });
 
-    public static Sprite Syrup => Make("syrup", (u, v) =>
+    public static Sprite Syrup => ArtOr("Board/serbet") ?? Make("syrup", (u, v) =>
     {
         float d = RoundBox(u, v, 0.94f, 0.94f, 0.22f);
         d += Mathf.Sin(u * 9f) * 0.015f + Mathf.Cos(v * 7f) * 0.015f;
@@ -255,7 +273,7 @@ public static class LUSprites
         return c;
     });
 
-    public static Sprite Oven => Make("oven", (u, v) =>
+    public static Sprite Oven => ArtOr("Board/ocak") ?? Make("oven", (u, v) =>
     {
         float r = Mathf.Sqrt(u * u + v * v);
         float d = r - 0.94f;
@@ -273,6 +291,8 @@ public static class LUSprites
     public static Sprite Pastry(int stage)
     {
         stage = Mathf.Clamp(stage, 1, 3);
+        var art = ArtOr(stage == 1 ? "Board/hamur" : stage == 2 ? "Board/yufka" : "Board/baklava");
+        if (art != null) return art;
         return Make("pastry" + stage, (u, v) =>
         {
             if (stage == 1)
@@ -302,7 +322,7 @@ public static class LUSprites
     }
 
     // siparis paketi: kurdeleli pembe-beyaz tatli kutusu
-    public static Sprite Package => Make("package", (u, v) =>
+    public static Sprite Package => ArtOr("Pieces/paket") ?? Make("package", (u, v) =>
     {
         float d = RoundBox(u, v + 0.06f, 0.78f, 0.66f, 0.14f);
         // kapak
@@ -321,7 +341,7 @@ public static class LUSprites
     });
 
     // bal: parlak, damlayan altin renk
-    public static Sprite Honey => Make("honey", (u, v) =>
+    public static Sprite Honey => ArtOr("Board/bal") ?? Make("honey", (u, v) =>
     {
         float d = RoundBox(u, v, 0.92f, 0.9f, 0.3f);
         d = SMin(d, Circle(u, v, -0.45f, -0.95f, 0.14f), 0.12f);
@@ -357,7 +377,7 @@ public static class LUSprites
     });
 
     // onay isareti (hedef tamam)
-    public static Sprite Check => Make("check", (u, v) =>
+    public static Sprite Check => (LUArt.Exists("Icons/ikon_tik") ? LUArt.Get("Icons/ikon_tik") : null) ?? Make("check", (u, v) =>
     {
         float d1 = SegDist(u, v, -0.55f, 0.0f, -0.15f, -0.4f);
         float d2 = SegDist(u, v, -0.15f, -0.4f, 0.6f, 0.45f);

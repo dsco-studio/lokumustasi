@@ -15,12 +15,13 @@ public class LUCarsi : LUScreen
 
     protected override void Build()
     {
-        var bg = LUUI.Img(transform, "Zemin", null, LUUI.Hex("4A2536"), true);
-        LUUI.Stretch(bg.rectTransform);
+        LUUI.Backdrop(transform, "Backgrounds/arka_ana", LUUI.Hex("4A2536"));
         var safe = SafeArea();
 
-        var back = LUUI.Btn(safe, "Geri", "<", LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, 70, Close, 30, 8);
-        LUUI.Place(back.root, new Vector2(0, 1), new Vector2(30, -30), new Vector2(120, 120), new Vector2(0, 1));
+        var back = LUSkin.Icon("ikon_geri") != null
+            ? LUUI.IconBtn(safe, "Geri", LUSkin.Icon("ikon_geri"), LUUI.WalnutPanel, LUUI.DarkPill, Close, 0.62f)
+            : LUUI.Btn(safe, "Geri", "<", LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, 70, Close, 30, 8);
+        LUUI.Place(back.root, new Vector2(0, 1), new Vector2(30, -30), new Vector2(130, 130), new Vector2(0, 1));
         var title = LUUI.Txt(safe, "Baslik", LULoc.T("shop.title"), 84, LUUI.Gold, true);
         LUUI.Place(title.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(560, 110), new Vector2(0.5f, 1));
         LUUI.Outline(title, LUUI.CopperDark, 5f);
@@ -42,7 +43,7 @@ public class LUCarsi : LUScreen
         content.offsetMin = content.offsetMax = Vector2.zero;
         var vl = content.gameObject.AddComponent<VerticalLayoutGroup>();
         vl.spacing = 24;
-        vl.padding = new RectOffset(40, 40, 10, 60);
+        vl.padding = new RectOffset(40, 40, 10, 160);
         vl.childControlWidth = true; vl.childControlHeight = true;
         vl.childForceExpandWidth = true; vl.childForceExpandHeight = false;
         content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -70,10 +71,14 @@ public class LUCarsi : LUScreen
             {
                 if (LUIAP.RemoveAdsOwnedSkip(it)) continue;
                 bool owned = LUIAP.Owned(it);
-                var icon = it.coins > 0 && !it.removesAds ? LUSprites.Pastry(3) : (it.removesAds && it.coins > 0 ? LUSprites.Package : LUSprites.Jar);
+                Sprite icon = it.removesAds && it.coins > 0 ? LUSprites.Package
+                            : it.removesAds ? LUSkin.Icon("magaza_reklamsiz", LUSprites.Jar)
+                            : it.coins >= 9000 ? LUSkin.Icon("magaza_hazine", LUSprites.Pastry(3))
+                            : it.coins >= 3000 ? LUSkin.Icon("magaza_sandik", LUSprites.Pastry(3))
+                            : LUSkin.Icon("magaza_kese", LUSprites.Pastry(3));
                 string desc = it.descKey == "iap.coins.desc" ? LULoc.F(it.descKey, it.coins.ToString("N0")) : LULoc.T(it.descKey);
                 var item = it;
-                Card(icon, LULoc.T(it.nameKey), desc, owned ? LULoc.T("shop.owned") : LUIAP.Price(it), !owned,
+                Card(icon, null, false, LULoc.T(it.nameKey), desc, owned ? LULoc.T("shop.owned") : LUIAP.Price(it), !owned,
                      it.id == "lu_master_pack" ? LUUI.Rose : LUUI.Green, () => LUIAP.Buy(item));
             }
         }
@@ -83,10 +88,11 @@ public class LUCarsi : LUScreen
         for (int i = 0; i < BoosterSlot.Length; i++)
         {
             int k = i;
-            Sprite icon = i == 0 ? LUSprites.BombMark : i == 1 ? LUSprites.Stripes : i == 2 ? LUSprites.Ring
-                        : i == 3 ? LUSprites.Stripes : i == 4 ? LUSprites.BombMark : LUSprites.Rainbow;
+            Sprite icon = i == 0 ? LUSkin.Icon("ikon_merdane", LUSprites.BombMark) : i == 1 ? LUSkin.Icon("ikon_kepce", LUSprites.Stripes)
+                        : i == 2 ? LUSkin.Icon("ikon_karistir", LUSprites.Ring) : i == 5 ? LUSprites.Rainbow : LUSprites.Piece(0);
+            Sprite over = i == 3 ? LUSprites.Stripes : i == 4 ? LUSprites.BombMark : null;
             string desc = LULoc.F("shop.have", LUSave.boosters[BoosterSlot[i]]);
-            Card(icon, "3 × " + LULoc.T(BoosterKey[i]), desc, LUUI_Coins(BoosterPrice[i]), true, LUUI.Copper, () => BuyBooster(k), true);
+            Card(icon, over, i <= 2, "3 × " + LULoc.T(BoosterKey[i]), desc, LUUI_Coins(BoosterPrice[i]), true, LUUI.Copper, () => BuyBooster(k), true);
         }
 
         if (LUIAP.Available)
@@ -104,27 +110,27 @@ public class LUCarsi : LUScreen
         t.gameObject.AddComponent<LayoutElement>().preferredHeight = 80;
     }
 
-    void Card(Sprite icon, string name, string desc, string price, bool enabled, Color btnColor, UnityEngine.Events.UnityAction onBuy, bool coinPrice = false)
+    void Card(Sprite icon, Sprite overlay, bool darkBg, string name, string desc, string price, bool enabled, Color btnColor, UnityEngine.Events.UnityAction onBuy, bool coinPrice = false)
     {
         var card = LUUI.Panel(content, "Kart", LUUI.Cream, 36f).rectTransform;
-        card.gameObject.AddComponent<LayoutElement>().preferredHeight = 200;
-        var ib = LUUI.Panel(card, "IkonZemin", LUUI.CreamDark, 30f).rectTransform;
-        LUUI.Place(ib, new Vector2(0, 0.5f), new Vector2(24, 0), new Vector2(156, 156), new Vector2(0, 0.5f));
-        var bgPiece = LUUI.Img(ib, "Tas", LUSprites.Piece(1), Color.white);
-        LUUI.Stretch(bgPiece.rectTransform, 18, 18, 18, 18);
-        if (icon != LUSprites.Pastry(3) && icon != LUSprites.Package && icon != LUSprites.Jar && icon != LUSprites.Rainbow)
+        card.gameObject.AddComponent<LayoutElement>().preferredHeight = 220;
+        var ib = LUUI.Panel(card, "IkonZemin", darkBg ? LUUI.WalnutPanel : LUUI.CreamDark, 30f).rectTransform;
+        LUUI.Place(ib, new Vector2(0, 0.5f), new Vector2(24, 0), new Vector2(168, 168), new Vector2(0, 0.5f));
+        var ic0 = LUUI.Img(ib, "Ikon", icon, Color.white);
+        ic0.preserveAspect = true;
+        LUUI.Stretch(ic0.rectTransform, darkBg ? 26 : 10, darkBg ? 26 : 10, darkBg ? 26 : 10, darkBg ? 26 : 10);
+        if (overlay != null)
         {
-            var ic = LUUI.Img(bgPiece.rectTransform, "Isaret", icon, Color.white);
+            var ic = LUUI.Img(ic0.rectTransform, "Isaret", overlay, Color.white);
             LUUI.Stretch(ic.rectTransform);
         }
-        else bgPiece.sprite = icon;
 
         var n = LUUI.Txt(card, "Ad", name, 44, LUUI.Ink, true, TextAnchor.LowerLeft);
-        LUUI.Stretch(n.rectTransform, 200, 100, 330, 26);
+        LUUI.Stretch(n.rectTransform, 214, 112, 326, 22);
         n.resizeTextForBestFit = true; n.resizeTextMinSize = 28; n.resizeTextMaxSize = 44;
         var d = LUUI.Txt(card, "Aciklama", desc, 30, LUUI.InkSoft, false, TextAnchor.UpperLeft);
-        LUUI.Stretch(d.rectTransform, 200, 16, 330, 106);
-        d.resizeTextForBestFit = true; d.resizeTextMinSize = 20; d.resizeTextMaxSize = 30;
+        LUUI.Stretch(d.rectTransform, 214, 14, 326, 112);
+        d.resizeTextForBestFit = true; d.resizeTextMinSize = 18; d.resizeTextMaxSize = 28;
 
         var b = LUUI.Btn(card, "Al", price, enabled ? btnColor : LUUI.Disabled, LUUI.A(Color.black, 0.25f), Color.white, 40, onBuy, 30f, 8f);
         b.root.anchorMin = b.root.anchorMax = new Vector2(1, 0.5f);
@@ -134,7 +140,7 @@ public class LUCarsi : LUScreen
         b.button.interactable = enabled;
         if (coinPrice)
         {
-            var coin = LUUI.Img(b.face.rectTransform, "Altin", LUUI.Circle, LUUI.Gold);
+            var coin = LUUI.Img(b.face.rectTransform, "Altin", LUSkin.Icon("ikon_coin", LUUI.Circle), LUSkin.Icon("ikon_coin") != null ? Color.white : LUUI.Gold);
             LUUI.Place(coin.rectTransform, new Vector2(0, 0.5f), new Vector2(24, 4), new Vector2(46, 46), new Vector2(0, 0.5f));
             b.label.rectTransform.offsetMin = new Vector2(60, b.label.rectTransform.offsetMin.y);
         }

@@ -25,14 +25,20 @@ public class LUSettings : LUScreen
         LUUI.Place(card, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 1640));
         LUUI.DropShadow(c, LUUI.CreamShadow, 12);
 
-        title = LUUI.Txt(card, "Baslik", "", 72, LUUI.Ink, true);
-        LUUI.Place(title.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(700, 96), new Vector2(0.5f, 1));
-        var close = LUUI.Btn(card, "Kapat", "X", LUUI.Copper, LUUI.CopperDark, Color.white, 54, Close, 30, 8);
-        LUUI.Place(close.root, new Vector2(1, 1), new Vector2(-28, -28), new Vector2(110, 110));
+        var ribbon = LUUI.Panel(card, "Serit", LUUI.Rose, 40f).rectTransform;
+        LUUI.Ribbon(ribbon.GetComponent<Image>());
+        LUUI.Place(ribbon, new Vector2(0.5f, 1f), new Vector2(0, 70), new Vector2(760, 180), new Vector2(0.5f, 1f));
+        title = LUUI.Txt(ribbon, "Baslik", "", 64, Color.white, true);
+        LUUI.Stretch(title.rectTransform, 150, 30, 150, 14);
+        LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 5f);
+        var close = LUSkin.Icon("ikon_kapat") != null
+            ? LUUI.IconBtn(card, "Kapat", LUSkin.Icon("ikon_kapat"), LUUI.Rose, LUUI.RoseDark, Close, 0.55f)
+            : LUUI.Btn(card, "Kapat", "X", LUUI.Copper, LUUI.CopperDark, Color.white, 54, Close, 30, 8);
+        LUUI.Place(close.root, new Vector2(1, 1), new Vector2(20, 20), new Vector2(120, 120));
 
         list = LUUI.Node(card, "Liste");
         list.anchorMin = Vector2.zero; list.anchorMax = Vector2.one;
-        list.offsetMin = new Vector2(50, 40); list.offsetMax = new Vector2(-50, -160);
+        list.offsetMin = new Vector2(50, 70); list.offsetMax = new Vector2(-50, -150);
         var v = list.gameObject.AddComponent<VerticalLayoutGroup>();
         v.spacing = 22;
         v.childControlWidth = true; v.childControlHeight = true;
@@ -94,21 +100,25 @@ public class LUSettings : LUScreen
         var root = LUUI.Node(row, "Kaydirici");
         root.anchorMin = new Vector2(0.47f, 0.5f); root.anchorMax = new Vector2(1f, 0.5f);
         root.sizeDelta = new Vector2(0, 70); root.anchoredPosition = Vector2.zero;
-        var bg = LUUI.Panel(root, "Yol", LUUI.Hex("DCC9A6"), 18);
+        var bg = LUUI.Panel(root, "Yol", LUUI.DarkPill, 22);
         bg.rectTransform.anchorMin = new Vector2(0, 0.5f); bg.rectTransform.anchorMax = new Vector2(1, 0.5f);
-        bg.rectTransform.sizeDelta = new Vector2(0, 26);
+        bg.rectTransform.sizeDelta = new Vector2(0, 40);
         var fillArea = LUUI.Node(root, "DoluAlan");
         fillArea.anchorMin = new Vector2(0, 0.5f); fillArea.anchorMax = new Vector2(1, 0.5f);
-        fillArea.sizeDelta = new Vector2(-40, 26);
-        var fill = LUUI.Panel(fillArea, "Dolu", LUUI.Copper, 18);
+        fillArea.sizeDelta = new Vector2(-40, 28);
+        var fill = LUUI.Panel(fillArea, "Dolu", LUUI.Gold, 14);
         fill.rectTransform.sizeDelta = new Vector2(40, 0);
         var handleArea = LUUI.Node(root, "TutamakAlani");
         handleArea.anchorMin = Vector2.zero; handleArea.anchorMax = Vector2.one;
         handleArea.offsetMin = new Vector2(30, 0); handleArea.offsetMax = new Vector2(-30, 0);
-        var handle = LUUI.Img(handleArea, "Tutamak", LUUI.Circle, LUUI.CopperDark, true);
-        handle.rectTransform.sizeDelta = new Vector2(64, 64);
-        var inner = LUUI.Img(handle.rectTransform, "Ic", LUUI.Circle, LUUI.Gold);
-        LUUI.Stretch(inner.rectTransform, 10, 10, 10, 10);
+        var knob = LUSkin.Art("UI/topuz");
+        var handle = LUUI.Img(handleArea, "Tutamak", knob != null ? knob : LUUI.Circle, knob != null ? Color.white : LUUI.CopperDark, true);
+        handle.rectTransform.sizeDelta = new Vector2(84, 84);
+        if (knob == null)
+        {
+            var inner = LUUI.Img(handle.rectTransform, "Ic", LUUI.Circle, LUUI.Gold);
+            LUUI.Stretch(inner.rectTransform, 10, 10, 10, 10);
+        }
 
         var s = root.gameObject.AddComponent<Slider>();
         s.fillRect = fill.rectTransform;
@@ -148,6 +158,7 @@ public class LUSettings : LUScreen
         b.label.text = on ? onText : offText;
         b.face.color = on ? LUUI.Green : LUUI.Disabled;
         b.shadow.color = on ? LUUI.GreenDark : LUUI.Hex("A88B5C");
+        LUUI.Recolor(b, on ? LUUI.Green : LUUI.Disabled);
     }
 
     // ---------- Acma, kapama ----------
@@ -190,6 +201,15 @@ public class LUSettings : LUScreen
         resetBtn.root.gameObject.SetActive(!fromGame);
         string id = LUCloud.PlayerId;
         version.text = "Lokum Ustası " + Application.version + (string.IsNullOrEmpty(id) ? "" : "  ·  ID: " + id);
+        // kart yuksekligini icerige gore ayarla (bos alan kalmasin)
+        float h = 0f; int n = 0;
+        foreach (RectTransform ch in list)
+        {
+            if (!ch.gameObject.activeSelf) continue;
+            var le = ch.GetComponent<LayoutElement>();
+            h += le != null ? le.preferredHeight : 0f; n++;
+        }
+        card.sizeDelta = new Vector2(960, h + Mathf.Max(0, n - 1) * 22f + 150f + 70f + 20f);
     }
 
     void OnReset()

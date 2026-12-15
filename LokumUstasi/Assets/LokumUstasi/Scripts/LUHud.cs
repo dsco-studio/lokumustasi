@@ -46,21 +46,23 @@ public class LUHud : LUScreen
         levelText = LUUI.Txt(top, "Bolum", "", 34, LUUI.Gold, true, TextAnchor.MiddleRight);
         LUUI.Place(levelText.rectTransform, new Vector2(1, 1), new Vector2(-24, -30), new Vector2(240, 60), new Vector2(1, 1));
         levelText.horizontalOverflow = HorizontalWrapMode.Overflow;
-        var gear = LUUI.IconBtn(top, "Ayarlar", LUUI.Gear, LUUI.Rose, LUUI.RoseDark, OpenSettings, 0.68f);
+        var gear = LUUI.IconBtn(top, "Ayarlar", LUSkin.Icon("ikon_disli", LUUI.Gear), LUUI.WalnutPanel, LUUI.DarkPill, OpenSettings, 0.62f);
         LUUI.Place(gear.root, new Vector2(1, 0), new Vector2(-30, 36), new Vector2(108, 108), new Vector2(1, 0));
 
         // ---------- alt cubuk ----------
         var bar = LUUI.Node(safe, "AltCubuk");
         LUUI.Band(bar, 0f, 24f, 250f, 20f, 0f);
 
-        undoBtn = SmallBtn(bar, "GeriAl", LULoc.T("hud.undo"), 0.09f, LUUI.Green, LUUI.GreenDark, OnUndo);
-        undoSub = LUUI.Txt(undoBtn.face.rectTransform, "Alt", "", 28, LUUI.A(Color.white, 0.85f), false);
-        LUUI.Place(undoSub.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 14), new Vector2(180, 40), new Vector2(0.5f, 0f));
-        undoBtn.label.rectTransform.offsetMin = new Vector2(8, 30);
+        undoBtn = SmallBtn(bar, "GeriAl", LULoc.T("hud.undo"), 0.09f, LUUI.Green, LUUI.GreenDark, OnUndo, "ikon_geri_al");
+        // ustte kucuk etiket: Bedava / Reklam
+        var ub = LUUI.Panel(undoBtn.root, "Etiket", LUUI.Rose, 30f).rectTransform;
+        LUUI.Place(ub, new Vector2(0.5f, 1f), new Vector2(0, 22), new Vector2(150, 54), new Vector2(0.5f, 1f));
+        undoSub = LUUI.Txt(ub, "Alt", "", 26, Color.white, true);
+        LUUI.Stretch(undoSub.rectTransform, 6, 2, 6, 2);
 
-        boosterBtns[0] = SmallBtn(bar, "Merdane", LULoc.T("hud.hammer"), 0.28f, LUUI.Copper, LUUI.CopperDark, () => OnBooster(0));
-        boosterBtns[1] = SmallBtn(bar, "Kepce", LULoc.T("hud.ladle"), 0.72f, LUUI.Copper, LUUI.CopperDark, () => OnBooster(1));
-        boosterBtns[2] = SmallBtn(bar, "Karistir", LULoc.T("hud.shuffle"), 0.91f, LUUI.Copper, LUUI.CopperDark, () => OnBooster(2));
+        boosterBtns[0] = SmallBtn(bar, "Merdane", LULoc.T("hud.hammer"), 0.28f, LUUI.Copper, LUUI.CopperDark, () => OnBooster(0), "ikon_merdane");
+        boosterBtns[1] = SmallBtn(bar, "Kepce", LULoc.T("hud.ladle"), 0.72f, LUUI.Copper, LUUI.CopperDark, () => OnBooster(1), "ikon_kepce");
+        boosterBtns[2] = SmallBtn(bar, "Karistir", LULoc.T("hud.shuffle"), 0.91f, LUUI.Copper, LUUI.CopperDark, () => OnBooster(2), "ikon_karistir");
         for (int i = 0; i < 3; i++)
         {
             var badge = LUUI.Panel(boosterBtns[i].root, "Sayac", LUUI.Rose, 30f).rectTransform;
@@ -74,7 +76,10 @@ public class LUHud : LUScreen
         LUUI.Place(rotateBtn.root, new Vector2(0.5f, 0.5f), new Vector2(0, 6), new Vector2(214, 230));
         rotateLabel = rotateBtn.label;
         rotateLabel.text = LULoc.T("hud.rotate");
-        rotateLabel.rectTransform.offsetMin = new Vector2(12, 60);
+        var rIcon = LUUI.AddIcon(rotateBtn, LUSkin.Icon("ikon_cevir_sag"), 84, 0.78f);
+        if (rIcon != null) { rotateLabel.alignment = TextAnchor.MiddleCenter; }
+        rotateLabel.rectTransform.offsetMin = new Vector2(12, 62);
+        if (rIcon != null) { rotateLabel.rectTransform.offsetMax = new Vector2(-12, -122); rotateLabel.fontSize = 36; }
         var meterBg = LUUI.Panel(rotateBtn.face.rectTransform, "Gosterge", LUUI.A(LUUI.Ink, 0.5f), 20f).rectTransform;
         LUUI.Place(meterBg, new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(170, 40), new Vector2(0.5f, 0f));
         meterFill = LUUI.Panel(meterBg, "Dolgu", LUUI.Rose, 20f).rectTransform;
@@ -84,21 +89,26 @@ public class LUHud : LUScreen
         // yon secimi
         rotatePopup = LUUI.Node(bar, "YonSecimi");
         LUUI.Place(rotatePopup, new Vector2(0.5f, 1f), new Vector2(0, 30), new Vector2(560, 150), new Vector2(0.5f, 0f));
-        var left = LUUI.Btn(rotatePopup, "Sola", "<  " + LULoc.T("hud.rotateLeft"), LUUI.Gold, LUUI.GoldDark, LUUI.Ink, 46, () => DoRotate(false), 40f, 10f);
+        var left = LUUI.Btn(rotatePopup, "Sola", "     " + LULoc.T("hud.rotateLeft"), LUUI.Gold, LUUI.GoldDark, LUUI.Ink, 46, () => DoRotate(false), 40f, 10f);
         LUUI.Place(left.root, new Vector2(0, 0.5f), Vector2.zero, new Vector2(270, 140), new Vector2(0, 0.5f));
-        var right = LUUI.Btn(rotatePopup, "Saga", LULoc.T("hud.rotateRight") + "  >", LUUI.Gold, LUUI.GoldDark, LUUI.Ink, 46, () => DoRotate(true), 40f, 10f);
+        var right = LUUI.Btn(rotatePopup, "Saga", LULoc.T("hud.rotateRight") + "     ", LUUI.Gold, LUUI.GoldDark, LUUI.Ink, 46, () => DoRotate(true), 40f, 10f);
         LUUI.Place(right.root, new Vector2(1, 0.5f), Vector2.zero, new Vector2(270, 140), new Vector2(1, 0.5f));
+        var li = LUUI.Img(left.face.rectTransform, "Ikon", LUSkin.Icon("ikon_cevir_sol", LUUI.Circle), Color.white);
+        LUUI.Place(li.rectTransform, new Vector2(0, 0.55f), new Vector2(18, 0), new Vector2(80, 80), new Vector2(0, 0.5f));
+        var ri = LUUI.Img(right.face.rectTransform, "Ikon", LUSkin.Icon("ikon_cevir_sag", LUUI.Circle), Color.white);
+        LUUI.Place(ri.rectTransform, new Vector2(1, 0.55f), new Vector2(-18, 0), new Vector2(80, 80), new Vector2(1, 0.5f));
         rotatePopup.gameObject.SetActive(false);
 
         BuildTip(safe);
         BuildQuit();
     }
 
-    LUUI.ButtonParts SmallBtn(RectTransform parent, string name, string label, float ax, Color face, Color shadow, UnityEngine.Events.UnityAction onClick)
+    LUUI.ButtonParts SmallBtn(RectTransform parent, string name, string label, float ax, Color face, Color shadow, UnityEngine.Events.UnityAction onClick, string icon = null)
     {
         var b = LUUI.Btn(parent, name, label, face, shadow, Color.white, 30, onClick, 36f, 10f);
-        LUUI.Place(b.root, new Vector2(ax, 0.5f), new Vector2(0, -10), new Vector2(160, 170));
+        LUUI.Place(b.root, new Vector2(ax, 0.5f), new Vector2(0, -10), new Vector2(170, 180));
         LUUI.DropShadow(b.label, LUUI.A(Color.black, 0.35f), 3f);
+        if (icon != null) LUUI.AddIcon(b, LUSkin.Icon(icon), 92, 0.64f, 26);
         return b;
     }
 
@@ -232,14 +242,14 @@ public class LUHud : LUScreen
         {
             boosterCounts[i].text = LUSave.boosters[i] > 0 ? LUSave.boosters[i].ToString() : "+";
             bool armed = (i == 0 && V.PendingTool == LUBoardView.Tool.Hammer) || (i == 1 && V.PendingTool == LUBoardView.Tool.Ladle);
-            boosterBtns[i].face.color = armed ? LUUI.Rose : LUUI.Copper;
+            LUUI.Recolor(boosterBtns[i], armed ? LUUI.Rose : LUUI.Copper);
         }
         int used = V.UndosUsed;
         undoSub.text = used < LUBoardView.FreeUndos ? LULoc.T("hud.free") : (used < LUBoardView.MaxUndos ? LULoc.T("hud.ad") : "-");
-        undoBtn.face.color = V.CanUndo && used < LUBoardView.MaxUndos ? LUUI.Green : LUUI.Disabled;
+        LUUI.Recolor(undoBtn, V.CanUndo && used < LUBoardView.MaxUndos ? LUUI.Green : LUUI.Disabled);
         if (b.rotateMax > 0)
         {
-            rotateBtn.face.color = b.CanRotate ? LUUI.Gold : LUUI.Disabled;
+            LUUI.Recolor(rotateBtn, b.CanRotate ? LUUI.Gold : LUUI.Disabled);
             if (b.CanRotate && !rotateTipShown && !LUSave.TipSeen(1) && !V.Busy)
             {
                 rotateTipShown = true;

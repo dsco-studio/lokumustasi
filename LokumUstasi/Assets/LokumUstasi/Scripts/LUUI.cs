@@ -277,6 +277,7 @@ public static class LUUI
         img.type = Image.Type.Sliced;
         img.pixelsPerUnitMultiplier = 48f / Mathf.Max(1f, radius);
         img.preserveAspect = false;
+        LUSkin.ApplyPanel(img, color);   // cizim varsa 9 dilimli gorsel
         return img;
     }
 
@@ -301,6 +302,7 @@ public static class LUUI
 
     public static void Outline(Graphic g, Color c, float dist = 3f)
     {
+        if (g.GetComponent<LUSkinFit>() != null) return;   // cizimin kendi kenari var
         var o = g.gameObject.AddComponent<Outline>();
         o.effectColor = c;
         o.effectDistance = new Vector2(dist, -dist);
@@ -363,7 +365,64 @@ public static class LUUI
         var press = p.root.gameObject.AddComponent<LUPress>();
         press.face = p.face.rectTransform;
         press.depth = depth;
+        // cizim varsa: parlak 3B dugme gorseli (golge ve dudak icinde)
+        if (LUSkin.ApplyButton(p.face, face))
+        {
+            p.shadow.enabled = false;
+            p.label.rectTransform.offsetMin = new Vector2(p.label.rectTransform.offsetMin.x, 14);
+            p.label.rectTransform.offsetMax = new Vector2(p.label.rectTransform.offsetMax.x, 2);
+            var sh = p.label.gameObject.AddComponent<Shadow>();
+            sh.effectColor = A(Color.black, 0.35f);
+            sh.effectDistance = new Vector2(0, -3);
+        }
         return p;
+    }
+
+    // baslik seridi (cizim varsa)
+    public static void Ribbon(Image img)
+    {
+        var s = LUSkin.Sliced("UI/serit", new Vector4(176, 44, 176, 44));
+        if (s == null) return;
+        img.sprite = s; img.type = Image.Type.Sliced; img.color = Color.white;
+        var fit = img.GetComponent<LUSkinFit>() ?? img.gameObject.AddComponent<LUSkinFit>();
+        fit.border = new Vector4(176, 44, 176, 44);
+        fit.Fit();
+    }
+
+    // dugmeye ust tarafta ikon ekler, yaziyi alta kaydirir
+    public static Image AddIcon(ButtonParts p, Sprite icon, float size, float y = 0.62f, float labelSize = -1)
+    {
+        if (icon == null) return null;
+        var img = Img(p.face.rectTransform, "Ikon", icon, Color.white);
+        img.preserveAspect = true;
+        Place(img.rectTransform, new Vector2(0.5f, y), Vector2.zero, new Vector2(size, size));
+        if (labelSize > 0)
+        {
+            p.label.fontSize = (int)labelSize;
+            p.label.alignment = TextAnchor.LowerCenter;
+            p.label.rectTransform.offsetMin = new Vector2(4, 22);
+        }
+        return img;
+    }
+
+    // tam ekran arka plan cizimi ya da duz renk
+    public static Image Backdrop(Transform parent, string art, Color fallback)
+    {
+        if (LUArt.Exists(art))
+        {
+            var c = Cover(parent, "Zemin", LUArt.Get(art));
+            c.raycastTarget = true;
+            return c;
+        }
+        var bg = Img(parent, "Zemin", null, fallback, true);
+        Stretch(bg.rectTransform);
+        return bg;
+    }
+
+    // dugmenin rengini degistir (cizim varsa gorselini)
+    public static void Recolor(ButtonParts p, Color c)
+    {
+        if (!LUSkin.ApplyButton(p.face, c)) p.face.color = c;
     }
 
     // ikonlu kucuk kare buton (dukkan dugmesi vb.)

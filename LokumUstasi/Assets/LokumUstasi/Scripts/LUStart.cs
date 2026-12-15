@@ -32,11 +32,13 @@ public class LUStart : LUScreen
 
         var ribbon = LUUI.Panel(panel, "Serit", LUUI.Rose, 40f).rectTransform;
         LUUI.Place(ribbon, new Vector2(0.5f, 1f), new Vector2(0, 50), new Vector2(720, 150), new Vector2(0.5f, 1f));
-        title = LUUI.Txt(ribbon, "Baslik", "", 72, Color.white, true);
-        LUUI.Stretch(title.rectTransform);
+        LUUI.Ribbon(ribbon.GetComponent<Image>());
+        LUUI.Place(ribbon, new Vector2(0.5f, 1f), new Vector2(0, 70), new Vector2(820, 190), new Vector2(0.5f, 1f));
+        title = LUUI.Txt(ribbon, "Baslik", "", 68, Color.white, true);
+        LUUI.Stretch(title.rectTransform, 150, 30, 150, 14);
         LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 5f);
 
-        var close = LUUI.Btn(panel, "Kapat", "X", LUUI.WalnutPanel, LUUI.DarkPill, Color.white, 50, Close, 34f, 8f);
+        var close = LUUI.IconBtn(panel, "Kapat", LUSkin.Icon("ikon_kapat", LUUI.Circle), LUUI.Rose, LUUI.RoseDark, Close, 0.55f);
         LUUI.Place(close.root, new Vector2(1, 1), new Vector2(30, 30), new Vector2(100, 100), new Vector2(1, 1));
 
         tierText = LUUI.Txt(panel, "Zorluk", "", 44, LUUI.Rose, true);
@@ -115,7 +117,7 @@ public class LUStart : LUScreen
             int have = LUSave.boosters[Slots[i]];
             counts[i].text = have > 0 ? have.ToString() : "+";
             checks[i].gameObject.SetActive(picked[i]);
-            btns[i].face.color = picked[i] ? LUUI.Green : LUUI.Copper;
+            LUUI.Recolor(btns[i], picked[i] ? LUUI.Green : LUUI.Copper);
         }
     }
 

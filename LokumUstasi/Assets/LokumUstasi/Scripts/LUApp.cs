@@ -189,7 +189,7 @@ public class LUApp : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    // Test kisayollari (sadece Editor): F1 +1000 altin · F2 bolumu kazan · F3 gostergeyi doldur · F4 sonraki bolume atla
+    // Test kisayollari (sadece Editor): F1 +1000 altin · F2 bolumu kazan · F3 gostergeyi doldur · F4 sonraki bolume atla · F5 bolumu kaybet
     void DebugKeys()
     {
         var k = UnityEngine.InputSystem.Keyboard.current;
@@ -202,6 +202,7 @@ public class LUApp : MonoBehaviour
             OnLevelEnded(true);
         }
         if (k.f3Key.wasPressedThisFrame && Board.Active) { Board.B.rotateMeter = Board.B.rotateMax; Hud.Refresh(); Toast("Gösterge dolu (test)"); }
+        if (k.f5Key.wasPressedThisFrame && Board.Active && !Board.Busy) { Board.B.moves = 0; Board.InputEnabled = false; OnLevelEnded(false); }
         if (k.f4Key.wasPressedThisFrame) { LUSave.level++; LUSave.Save(); Menu.Refresh(); Toast("Bölüm " + (LUSave.level + 1) + " (test)"); }
     }
 #endif

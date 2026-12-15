@@ -25,6 +25,8 @@ public class LUBoardView : MonoBehaviour
 
     Camera cam;
     float cell = 1f;
+    float PS => cell * (LUSprites.HasArt ? 1.1f : 0.86f);   // tas boyu (cizimlerin kendi payi var)
+    SpriteRenderer bg, tray;
     Transform root, tilesRoot, floorRoot, pieceRoot, overRoot, fxRoot;
     SpriteMask mask;
     readonly Dictionary<int, PieceView> views = new Dictionary<int, PieceView>();
@@ -64,7 +66,20 @@ public class LUBoardView : MonoBehaviour
         var sel = new GameObject("Secim");
         sel.transform.SetParent(root, false);
         selectRing = sel.AddComponent<SpriteRenderer>();
-        selectRing.sprite = LUSprites.Ring;
+        selectRing.sprite = LUSprites.Select;
+
+        // oyun arka plani (kameraya bagli)
+        var bgo = new GameObject("ArkaPlan");
+        bgo.transform.SetParent(transform, false);
+        bg = bgo.AddComponent<SpriteRenderer>();
+        bg.sortingOrder = -100;
+        if (LUArt.Exists("Backgrounds/arka_oyun")) bg.sprite = LUArt.World("Backgrounds/arka_oyun", 1f, new Vector2(0.5f, 0.5f));
+        // bakir tepsi cercevesi
+        var tg = new GameObject("TepsiCerceve");
+        tg.transform.SetParent(root, false);
+        tray = tg.AddComponent<SpriteRenderer>();
+        tray.sortingOrder = OTile - 3;
+        tray.drawMode = SpriteDrawMode.Sliced;
         selectRing.color = new Color(1f, 0.95f, 0.7f, 0.9f);
         selectRing.sortingOrder = OSelect;
         selectRing.enabled = false;
@@ -124,6 +139,25 @@ public class LUBoardView : MonoBehaviour
         root.localRotation = Quaternion.identity;
         root.localScale = Vector3.one;
         mask.transform.localScale = new Vector3(n * cell, n * cell, 1);
+        // arka plan ekrani kaplasin
+        if (bg.sprite != null)
+        {
+            float bw = bg.sprite.bounds.size.x, bh = bg.sprite.bounds.size.y;
+            float k = Mathf.Max(w / bw, h / bh);
+            bg.transform.localScale = new Vector3(k, k, 1);
+            bg.transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y, 5f);
+        }
+        // tepsi: kenar kalinligi ~0.5 hucre
+        if (LUArt.Exists("Board/tepsi"))
+        {
+            var t = LUArt.Tex("Board/tepsi");
+            const float border = 118f;
+            float ppu = border / (0.5f * cell);
+            tray.sprite = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
+            float side = n * cell + cell * 0.62f;
+            tray.size = new Vector2(side, side);
+            tray.transform.localPosition = new Vector3(0, -cell * 0.03f, 0.01f);
+        }
         selectRing.transform.localScale = Vector3.one * cell * 1.05f;
     }
 
@@ -207,6 +241,14 @@ public class LUBoardView : MonoBehaviour
                 if (!cl.on) continue;
                 var p = Pos(x, y);
                 // cerceve hissi icin biraz buyuk koyu karo, ustune acik karo
+                var art = LUSprites.TileArt((x + y) % 2 == 1);
+                if (art != null)
+                {
+                    Sr(tilesRoot, "Kenar", LUSprites.Tile, OTile - 1, p, cell * 1.08f, LUUI.Hex("2A0E1E"));
+                    Sr(tilesRoot, "Karo", art, OTile, p + new Vector3(0, 0, -0.001f), cell * 1.0f);
+                    UpdateStatic(x, y);
+                    continue;
+                }
                 Sr(tilesRoot, "Kenar", LUSprites.Tile, OTile - 1, p, cell * 1.1f, frame);
                 Sr(tilesRoot, "Karo", LUSprites.Tile, OTile, p + new Vector3(0, 0, -0.001f), cell * 0.98f,
                    (x + y) % 2 == 0 ? LUUI.Hex("5A2E44") : LUUI.Hex("663650")).sortingOrder = OTile + 0;
@@ -257,7 +299,7 @@ public class LUBoardView : MonoBehaviour
         v.mark = mk.AddComponent<SpriteRenderer>();
         v.mark.sortingOrder = OMark;
         v.mark.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
-        go.transform.localScale = Vector3.one * cell * 0.86f;
+        go.transform.localScale = Vector3.one * PS;
         views[p.id] = v;
         Refresh(v);
         return v;
@@ -297,7 +339,7 @@ public class LUBoardView : MonoBehaviour
                 if (!views.TryGetValue(cl.p.id, out var v)) v = MakeView(cl.p, x, y);
                 v.p = cl.p;
                 v.t.localPosition = Pos(x, y);
-                v.t.localScale = Vector3.one * cell * 0.86f;
+                v.t.localScale = Vector3.one * PS;
                 Refresh(v);
             }
         var dead = new List<int>();
@@ -482,7 +524,7 @@ public class LUBoardView : MonoBehaviour
 
     IEnumerator ScaleAll(float k, float dur)
     {
-        float s = cell * 0.86f;
+        float s = PS;
         var from = new Dictionary<PieceView, float>();
         foreach (var v in views.Values) from[v] = v.t.localScale.x;
         for (float t = 0; t < dur; t += Time.deltaTime)
@@ -753,11 +795,11 @@ public class LUBoardView : MonoBehaviour
                 // inince kucuk ezilme
                 float after = (t - it.delay - it.dur);
                 float sq = after > 0 && after < 0.08f ? Mathf.Sin(after / 0.08f * Mathf.PI) * 0.08f : 0f;
-                it.v.t.localScale = new Vector3(cell * 0.86f * (1f + sq), cell * 0.86f * (1f - sq), 1);
+                it.v.t.localScale = new Vector3(PS * (1f + sq), PS * (1f - sq), 1);
             }
             yield return null;
         }
-        foreach (var it in list) if (it.v.t != null) { it.v.t.localPosition = it.to; it.v.t.localScale = Vector3.one * cell * 0.86f; }
+        foreach (var it in list) if (it.v.t != null) { it.v.t.localPosition = it.to; it.v.t.localScale = Vector3.one * PS; }
     }
 
     // ---------- Kucuk animasyonlar ----------
@@ -813,7 +855,7 @@ public class LUBoardView : MonoBehaviour
 
     IEnumerator PopIn(Transform t)
     {
-        float s = cell * 0.86f;
+        float s = PS;
         const float dur = 0.25f;
         for (float e = 0; e < dur; e += Time.deltaTime)
         {
@@ -826,7 +868,7 @@ public class LUBoardView : MonoBehaviour
 
     IEnumerator Punch(Transform t)
     {
-        float s = cell * 0.86f;
+        float s = PS;
         const float dur = 0.22f;
         for (float e = 0; e < dur; e += Time.deltaTime)
         {

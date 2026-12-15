@@ -72,7 +72,60 @@ public static class LUDukkanData
 public class LUDukkan : LUScreen
 {
     Text areaTitle, areaSub, starsText, coinText;
-    RectTransform list, progressFill, scene;
+    RectTransform list, progressFill, scene, sceneLayer;
+    int builtArea = -2;
+    float pulse;
+
+    // bolge 1 esyalari: sahne pikselinde (sol-ust) konum; cizim sirasi arkadan one
+    static readonly string[] ItemArt = { "t1_tezgah", "t2_terazi", "t3_kasa", "t4_tepsiler", "t5_kepceler", "t6_tabela" };
+    static readonly Vector2[] ItemPos = { new Vector2(180, 290), new Vector2(200, 142), new Vector2(620, 150), new Vector2(380, 150), new Vector2(20, 110), new Vector2(310, 0) };
+    static readonly int[] DrawOrder = { 4, 3, 2, 1, 0, 5 };
+
+    void BuildSceneItems(int area)
+    {
+        if (builtArea == area) return;
+        builtArea = area;
+        bool art = area == 0 && LUSkin.Art("Dukkan/" + ItemArt[0]) != null;
+        for (int k = 0; k < LUDukkanData.TasksPerArea; k++)
+        {
+            int i = DrawOrder[k];
+            var img = sceneParts[i];
+            img.transform.SetSiblingIndex(k);
+            var rt = img.rectTransform;
+            if (art)
+            {
+                var sp = LUSkin.Art("Dukkan/" + ItemArt[i]);
+                img.sprite = sp;
+                rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                Vector2 size = sp.rect.size * (100f / sp.pixelsPerUnit);
+                rt.sizeDelta = size;
+                rt.anchoredPosition = new Vector2(ItemPos[i].x + size.x / 2, -ItemPos[i].y - size.y / 2);
+            }
+            else
+            {
+                // cizimi olmayan bolgeler: altin yildiz madalyonlari dizisi
+                img.sprite = LUSkin.Icon("ikon_yildiz", LUUI.Circle);
+                rt.anchorMin = rt.anchorMax = new Vector2((i + 0.5f) / LUDukkanData.TasksPerArea, 0.42f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(130, 130);
+                rt.anchoredPosition = Vector2.zero;
+            }
+            img.preserveAspect = true;
+        }
+    }
+
+    void Update()
+    {
+        int next = LUDukkanData.TaskInArea;
+        if (LUDukkanData.AllDone || next >= LUDukkanData.TasksPerArea) return;
+        pulse += Time.unscaledDeltaTime;
+        var c = Undone;
+        c.a = Mathf.Lerp(0.35f, 0.75f, 0.5f + 0.5f * Mathf.Sin(pulse * 3.2f));
+        sceneParts[next].color = c;
+    }
+
+    static readonly Color Undone = new Color(0.22f, 0.1f, 0.16f, 0.4f);
     readonly Text[] taskNames = new Text[LUDukkanData.TasksPerArea];
     readonly LUUI.ButtonParts[] taskBtns = new LUUI.ButtonParts[LUDukkanData.TasksPerArea];
     readonly Image[] taskChecks = new Image[LUDukkanData.TasksPerArea];
@@ -80,18 +133,20 @@ public class LUDukkan : LUScreen
 
     protected override void Build()
     {
-        var bg = LUUI.Img(transform, "Zemin", null, LUUI.Hex("4A2536"), true);
-        LUUI.Stretch(bg.rectTransform);
+        LUUI.Backdrop(transform, "Backgrounds/arka_ana", LUUI.Hex("4A2536"));
         var safe = SafeArea();
 
-        var back = LUUI.Btn(safe, "Geri", "<", LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, 70, Close, 30, 8);
-        LUUI.Place(back.root, new Vector2(0, 1), new Vector2(30, -30), new Vector2(120, 120), new Vector2(0, 1));
+        var back = LUSkin.Icon("ikon_geri") != null
+            ? LUUI.IconBtn(safe, "Geri", LUSkin.Icon("ikon_geri"), LUUI.WalnutPanel, LUUI.DarkPill, Close, 0.62f)
+            : LUUI.Btn(safe, "Geri", "<", LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, 70, Close, 30, 8);
+        LUUI.Place(back.root, new Vector2(0, 1), new Vector2(30, -30), new Vector2(130, 130), new Vector2(0, 1));
         coinText = LUUI.CoinPill(safe, new Vector2(1, 1), new Vector2(-30, -40), out var coinRoot);
         coinRoot.pivot = new Vector2(1, 1);
         var star = LUUI.Panel(safe, "Yildiz", LUUI.DarkPill, 60f).rectTransform;
         LUUI.Place(star, new Vector2(1, 1), new Vector2(-30, -150), new Vector2(300, 90), new Vector2(1, 1));
         starsText = LUUI.Txt(star, "Sayi", "", 42, LUUI.Gold, true);
         LUUI.Stretch(starsText.rectTransform, 10, 0, 10, 0);
+        LUMenu.StarIcon(star, starsText);
 
         areaTitle = LUUI.Txt(safe, "Bolge", "", 84, LUUI.Gold, true);
         LUUI.Place(areaTitle.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(1000, 110), new Vector2(0.5f, 1));
@@ -99,17 +154,30 @@ public class LUDukkan : LUScreen
         areaSub = LUUI.Txt(safe, "Alt", "", 40, LUUI.Cream, true);
         LUUI.Place(areaSub.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -360), new Vector2(1000, 60), new Vector2(0.5f, 1));
 
-        // bolge sahnesi (gercek cizimler gelene kadar: her gorev bir parca olarak yanar)
-        scene = LUUI.Panel(safe, "Sahne", LUUI.A(LUUI.Cream, 0.12f), 40f).rectTransform;
+        // bolge sahnesi: dukkan ici cizimi + her gorevde yerine gelen esya
+        scene = LUUI.Node(safe, "Sahne");
         LUUI.Place(scene, new Vector2(0.5f, 1), new Vector2(0, -440), new Vector2(980, 440), new Vector2(0.5f, 1));
-        LUUI.Outline(scene.GetComponent<Image>(), LUUI.Copper, 4f);
+        var sbg = LUSkin.Art("Dukkan/sahne");
+        if (sbg != null)
+        {
+            var frame = LUUI.Panel(scene, "Cerceve", LUUI.Copper, 48f).rectTransform;
+            LUUI.Stretch(frame, -14, -14, -14, -14);
+            var bgi = LUUI.Img(scene, "Arka", sbg, Color.white);
+            LUUI.Stretch(bgi.rectTransform);
+        }
+        else
+        {
+            var p0 = LUUI.Panel(scene, "Arka", LUUI.A(LUUI.Cream, 0.12f), 40f);
+            LUUI.Stretch(p0.rectTransform);
+        }
+        sceneLayer = LUUI.Node(scene, "Esyalar");
+        LUUI.Stretch(sceneLayer);
         for (int i = 0; i < LUDukkanData.TasksPerArea; i++)
         {
-            int col = i % 3, row = i / 3;
-            var part = LUUI.Panel(scene, "Parca" + i, LUUI.A(Color.white, 0.08f), 28f);
-            LUUI.Place(part.rectTransform, new Vector2((col + 0.5f) / 3f, row == 0 ? 0.72f : 0.28f), Vector2.zero, new Vector2(290, 180));
+            var part = LUUI.Img(sceneLayer, "Parca" + i, null, Color.white);
             sceneParts[i] = part;
         }
+        BuildSceneItems(-1);
 
         var bar = LUUI.Panel(safe, "Ilerleme", LUUI.DarkPill, 24f).rectTransform;
         LUUI.Place(bar, new Vector2(0.5f, 1), new Vector2(0, -905), new Vector2(900, 48), new Vector2(0.5f, 1));
@@ -156,6 +224,7 @@ public class LUDukkan : LUScreen
         starsText.text = LULoc.F("menu.stars", LUSave.stars);
         int a = LUDukkanData.Area;
         int done = LUDukkanData.TaskInArea;
+        BuildSceneItems(a);
         areaTitle.text = LUDukkanData.AreaName(a);
         areaSub.text = LUDukkanData.AllDone ? LULoc.T("shop.allDone") : LULoc.F("shop.areaOf", a + 1, LUDukkanData.AreaCount);
         progressFill.anchorMax = new Vector2(done / (float)LUDukkanData.TasksPerArea, 1);
@@ -169,9 +238,9 @@ public class LUDukkan : LUScreen
             taskBtns[i].root.gameObject.SetActive(!isDone);
             taskBtns[i].label.text = LULoc.F("shop.cost", LUDukkanData.Cost[i]);
             bool can = isNext && LUSave.stars >= LUDukkanData.Cost[i];
-            taskBtns[i].face.color = can ? LUUI.Green : (isNext ? LUUI.Copper : LUUI.Disabled);
+            LUUI.Recolor(taskBtns[i], can ? LUUI.Green : (isNext ? LUUI.Copper : LUUI.Disabled));
             taskBtns[i].button.interactable = isNext;
-            sceneParts[i].color = isDone ? LUUI.A(LUUI.Gold, 0.85f) : LUUI.A(Color.white, 0.08f);
+            sceneParts[i].color = isDone ? Color.white : Undone;
         }
     }
 

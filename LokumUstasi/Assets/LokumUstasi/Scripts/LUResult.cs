@@ -22,14 +22,17 @@ public class LUResult : LUScreen
 
         var ribbon = LUUI.Panel(panel, "Serit", LUUI.Rose, 40f).rectTransform;
         LUUI.Place(ribbon, new Vector2(0.5f, 1f), new Vector2(0, 50), new Vector2(760, 150), new Vector2(0.5f, 1f));
-        title = LUUI.Txt(ribbon, "Baslik", "", 72, Color.white, true);
-        LUUI.Stretch(title.rectTransform);
+        LUUI.Ribbon(ribbon.GetComponent<Image>());
+        LUUI.Place(ribbon, new Vector2(0.5f, 1f), new Vector2(0, 70), new Vector2(860, 190), new Vector2(0.5f, 1f));
+        title = LUUI.Txt(ribbon, "Baslik", "", 68, Color.white, true);
+        LUUI.Stretch(title.rectTransform, 150, 30, 150, 14);
         LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 5f);
 
         // ---- kazandi ----
         winBox = LUUI.Stretch(LUUI.Node(panel, "Kazandi"), 40, 40, 40, 160);
-        var bak = LUUI.Img(winBox, "Baklava", LUSprites.Pastry(3), Color.white);
-        LUUI.Place(bak.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -20), new Vector2(300, 300), new Vector2(0.5f, 1f));
+        var bak = LUUI.Img(winBox, "Yildiz", LUSprites.WinEmblem, Color.white);
+        LUUI.Place(bak.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, 0), new Vector2(400, 400), new Vector2(0.5f, 1f));
+        emblem = bak.rectTransform;
         rewardText = LUUI.Txt(winBox, "Odul", "", 56, LUUI.Ink, true);
         LUUI.Place(rewardText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(820, 90));
         bonusText = LUUI.Txt(winBox, "Bonus", "", 40, LUUI.InkSoft, false);
@@ -66,6 +69,21 @@ public class LUResult : LUScreen
         loseBox.gameObject.SetActive(false);
         Show(0.3f);
         StartCoroutine(LUUI.Pop(panel, 0.5f, 0.5f));
+        StartCoroutine(EmblemSpin());
+    }
+
+    RectTransform emblem;
+    System.Collections.IEnumerator EmblemSpin()
+    {
+        float t = 0f;
+        while (winBox.gameObject.activeInHierarchy && t < 60f)
+        {
+            t += Time.unscaledDeltaTime;
+            float pop = t < 0.6f ? Mathf.Sin(Mathf.Clamp01(t / 0.6f) * Mathf.PI) * 0.18f : 0f;
+            emblem.localScale = Vector3.one * (Mathf.Min(1f, t / 0.35f) + pop + Mathf.Sin(t * 2.4f) * 0.025f);
+            emblem.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.3f) * 4f);
+            yield return null;
+        }
     }
 
     public void OpenLose()
@@ -77,13 +95,15 @@ public class LUResult : LUScreen
         loseBox.gameObject.SetActive(true);
         foreach (Transform t in goalsRow) Destroy(t.gameObject);
         var goals = LUApp.I.Board.B.goals;
-        int shown = 0;
+        int shown = 0, total = 0;
+        foreach (var g in goals) if (!g.Met) total++;
         foreach (var g in goals)
         {
             if (g.Met) continue;
             var slot = LUUI.Node(goalsRow, "Kalan");
-            LUUI.Place(slot, new Vector2(0.5f, 0.5f), new Vector2((shown - 1) * 230, 0), new Vector2(200, 180));
+            LUUI.Place(slot, new Vector2(0.5f, 0.5f), new Vector2((shown - (total - 1) * 0.5f) * 230, 0), new Vector2(200, 180));
             var ic = LUUI.Img(slot, "Ikon", LUHud.GoalSprite(g), Color.white);
+            ic.preserveAspect = true;
             LUUI.Place(ic.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(120, 120), new Vector2(0.5f, 1f));
             var tx = LUUI.Txt(slot, "Sayi", g.Left.ToString(), 50, LUUI.Rose, true);
             LUUI.Place(tx.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(200, 60), new Vector2(0.5f, 0f));

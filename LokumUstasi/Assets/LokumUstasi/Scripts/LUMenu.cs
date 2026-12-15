@@ -9,8 +9,7 @@ public class LUMenu : LUScreen
 
     protected override void Build()
     {
-        var bg = LUUI.Img(transform, "Zemin", null, LUUI.Hex("5A2342"), true);
-        LUUI.Stretch(bg.rectTransform);
+        LUUI.Backdrop(transform, "Backgrounds/arka_ana", LUUI.Hex("5A2342"));
         var safe = SafeArea();
 
         coinText = LUUI.CoinPill(safe, new Vector2(0, 1), new Vector2(30, -30), out var coinRoot);
@@ -19,12 +18,24 @@ public class LUMenu : LUScreen
         LUUI.Place(star, new Vector2(1, 1), new Vector2(-30, -30), new Vector2(300, 96), new Vector2(1, 1));
         starsText = LUUI.Txt(star, "Sayi", "", 44, LUUI.Gold, true);
         LUUI.Stretch(starsText.rectTransform, 12, 0, 12, 0);
+        StarIcon(star, starsText);
 
-        var title = LUUI.Txt(safe, "Baslik", LULoc.T("game.title"), 140, LUUI.Gold, true);
-        LUUI.Place(title.rectTransform, new Vector2(0.5f, 0.84f), Vector2.zero, new Vector2(1000, 220));
-        LUUI.Outline(title, LUUI.CopperDark, 6f);
-        LUUI.DropShadow(title, LUUI.A(Color.black, 0.5f), 10f);
-        var sub = LUUI.Txt(safe, "AltBaslik", LULoc.T("game.subtitle"), 60, LUUI.Cream, true);
+        var logo = LUSkin.Art(LULoc.English ? "UI/logo_en" : "UI/logo_tr");
+        if (logo != null)
+        {
+            var li = LUUI.Img(safe, "Logo", logo, Color.white);
+            li.preserveAspect = true;
+            LUUI.Place(li.rectTransform, new Vector2(0.5f, 0.84f), new Vector2(0, 10), new Vector2(1020, 300));
+        }
+        else
+        {
+            var title = LUUI.Txt(safe, "Baslik", LULoc.T("game.title"), 140, LUUI.Gold, true);
+            LUUI.Place(title.rectTransform, new Vector2(0.5f, 0.84f), Vector2.zero, new Vector2(1000, 220));
+            LUUI.Outline(title, LUUI.CopperDark, 6f);
+            LUUI.DropShadow(title, LUUI.A(Color.black, 0.5f), 10f);
+        }
+        var sub = LUUI.Txt(safe, "AltBaslik", LULoc.T("game.subtitle"), 56, LUUI.Cream, true);
+        LUUI.DropShadow(sub, LUUI.A(Color.black, 0.5f), 4f);
         LUUI.Place(sub.rectTransform, new Vector2(0.5f, 0.84f), new Vector2(0, -140), new Vector2(900, 90));
 
         sweets = LUUI.Node(safe, "Tatlilar");
@@ -68,13 +79,29 @@ public class LUMenu : LUScreen
 
         // alt sira: carsi ve ayarlar
         var shop = LUUI.Btn(safe, "Carsi", LULoc.T("menu.shop"), LUUI.Copper, LUUI.CopperDark, Color.white, 46, () => LUApp.I.Carsi.Show(0.2f), 40f, 10f);
-        LUUI.Place(shop.root, new Vector2(0, 0), new Vector2(40, 50), new Vector2(330, 140), new Vector2(0, 0));
-        var gear = LUUI.IconBtn(safe, "Ayarlar", LUUI.Gear, LUUI.WalnutPanel, LUUI.DarkPill, () => LUApp.I.Settings.Open(false), 0.7f);
+        LUUI.Place(shop.root, new Vector2(0, 0), new Vector2(40, 50), new Vector2(340, 150), new Vector2(0, 0));
+        var shopIcon = LUUI.AddIcon(shop, LUSkin.Icon("ikon_carsi"), 96, 0.55f);
+        if (shopIcon != null)
+        {
+            LUUI.Place(shopIcon.rectTransform, new Vector2(0, 0.55f), new Vector2(26, 0), new Vector2(96, 96), new Vector2(0, 0.5f));
+            shop.label.rectTransform.offsetMin = new Vector2(110, shop.label.rectTransform.offsetMin.y);
+        }
+        var gear = LUUI.IconBtn(safe, "Ayarlar", LUSkin.Icon("ikon_disli", LUUI.Gear), LUUI.WalnutPanel, LUUI.DarkPill, () => LUApp.I.Settings.Open(false), 0.7f);
         LUUI.Place(gear.root, new Vector2(1, 0), new Vector2(-40, 50), new Vector2(140, 140), new Vector2(1, 0));
-        gear.icon.color = LUUI.Cream;
+        if (gear.icon.sprite == LUUI.Gear) gear.icon.color = LUUI.Cream;
     }
 
     void OpenDukkan() => LUApp.I.Dukkan.Show(0.2f);
+
+    // yildiz kapsulune ikon
+    public static void StarIcon(RectTransform pill, Text t)
+    {
+        var s = LUSkin.Icon("ikon_yildiz");
+        if (s == null) return;
+        var i = LUUI.Img(pill, "Yildiz", s, Color.white);
+        LUUI.Place(i.rectTransform, new Vector2(0, 0.5f), new Vector2(4, 0), new Vector2(92, 92), new Vector2(0, 0.5f));
+        t.rectTransform.offsetMin = new Vector2(96, t.rectTransform.offsetMin.y);
+    }
 
     protected override void OnShow() => Refresh();
 

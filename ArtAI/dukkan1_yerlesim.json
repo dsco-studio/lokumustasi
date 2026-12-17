@@ -1,1 +1,7 @@
-{"t1_tezgah":[560,230,210,192],"t2_terazi":[150,150,250,62],"t3_kasa":[140,140,590,70],"t4_tepsiler":[200,160,22,150],"t5_kepceler":[160,190,800,60],"t6_tabela":[320,112,330,0]}
+{"order":["t5_kepceler","t4_tepsiler","t6_tabela","t1_tezgah","t2_terazi","t3_kasa"],
+ "t1_tezgah":[470,232,325,190,"floor"],
+ "t2_terazi":[150,150,368,90,"top"],
+ "t3_kasa":[136,136,622,105,"top"],
+ "t4_tepsiler":[150,140,208,140,"wall"],
+ "t5_kepceler":[120,135,222,0,"hang"],
+ "t6_tabela":[300,112,340,0,"hang"]}

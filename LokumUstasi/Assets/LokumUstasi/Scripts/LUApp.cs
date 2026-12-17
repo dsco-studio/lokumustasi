@@ -227,6 +227,7 @@ public class LUApp : MonoBehaviour
         StartPanel.Open(LUSave.level + 1); yield return Shot("02_baslangic"); StartPanel.Hide(0);
         Carsi.Show(0); yield return Shot("03_carsi"); Carsi.Hide(0);
         Dukkan.Show(0); yield return Shot("04_dukkan"); Dukkan.Hide(0);
+        { int td = LUSave.tasksDone; LUSave.tasksDone = 5; Dukkan.Show(0); yield return Shot("04b_dukkan_dolu"); Dukkan.Hide(0); LUSave.tasksDone = td; }
         Settings.Open(false); yield return Shot("05_ayarlar"); Settings.Hide(0);
         int[] levels = { 1, 3, 4, 5, 6, 8, 12, 15, 25, 40, 77 };
         LUSave.tipsSeen = 0;

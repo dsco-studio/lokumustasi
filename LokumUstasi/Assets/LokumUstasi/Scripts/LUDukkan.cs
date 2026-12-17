@@ -78,8 +78,8 @@ public class LUDukkan : LUScreen
 
     // bolge 1 esyalari: sahne pikselinde (sol-ust) konum; cizim sirasi arkadan one
     static readonly string[] ItemArt = { "t1_tezgah", "t2_terazi", "t3_kasa", "t4_tepsiler", "t5_kepceler", "t6_tabela" };
-    static readonly Vector2[] ItemPos = { new Vector2(210, 192), new Vector2(250, 62), new Vector2(590, 70), new Vector2(22, 150), new Vector2(800, 60), new Vector2(330, 0) };
-    static readonly int[] DrawOrder = { 4, 3, 2, 1, 0, 5 };
+    static readonly Vector2[] ItemPos = { new Vector2(325, 190), new Vector2(368, 90), new Vector2(622, 105), new Vector2(208, 140), new Vector2(222, 0), new Vector2(340, 0) };
+    static readonly int[] DrawOrder = { 4, 3, 5, 0, 1, 2 };  // duvar/asili once, tezgah, sonra tezgah ustundekiler
 
     void BuildSceneItems(int area)
     {
@@ -98,7 +98,7 @@ public class LUDukkan : LUScreen
                 img.sprite = sp;
                 rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
                 rt.pivot = new Vector2(0.5f, 0.5f);
-                Vector2 size = sp.rect.size * (100f / sp.pixelsPerUnit);
+                Vector2 size = sp.rect.size * (100f / sp.pixelsPerUnit) * 0.5f;  // esyalar 2x cozunurlukte
                 rt.sizeDelta = size;
                 rt.anchoredPosition = new Vector2(ItemPos[i].x + size.x / 2, -ItemPos[i].y - size.y / 2);
             }

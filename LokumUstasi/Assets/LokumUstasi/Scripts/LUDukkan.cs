@@ -76,10 +76,11 @@ public class LUDukkan : LUScreen
     int builtArea = -2;
     float pulse;
 
-    // bolge 1 esyalari: sahne pikselinde (sol-ust) konum; cizim sirasi arkadan one
+    // bolge 1: bos oda + dolu oda farkindan cikarilan yamalar (ArtAI/isle_dukkan_maske.py)
+    // konum: sahne biriminde (980 x 553) sol-ust; cizim sirasi arkadan one
     static readonly string[] ItemArt = { "t1_tezgah", "t2_terazi", "t3_kasa", "t4_tepsiler", "t5_kepceler", "t6_tabela" };
-    static readonly Vector2[] ItemPos = { new Vector2(325, 190), new Vector2(368, 90), new Vector2(622, 105), new Vector2(208, 140), new Vector2(222, 0), new Vector2(340, 0) };
-    static readonly int[] DrawOrder = { 4, 3, 5, 0, 1, 2 };  // duvar/asili once, tezgah, sonra tezgah ustundekiler
+    static readonly Vector2[] ItemPos = { new Vector2(146.3f, 304.4f), new Vector2(329.7f, 194.2f), new Vector2(538.6f, 219.1f), new Vector2(192.8f, 199.6f), new Vector2(659.3f, 184.5f), new Vector2(353.4f, 0.0f) };
+    static readonly int[] DrawOrder = { 3, 4, 5, 0, 2, 1 };  // arkadan one: raf, kepce, tabela, tezgah, kasa, terazi
 
     void BuildSceneItems(int area)
     {
@@ -121,11 +122,11 @@ public class LUDukkan : LUScreen
         if (LUDukkanData.AllDone || next >= LUDukkanData.TasksPerArea) return;
         pulse += Time.unscaledDeltaTime;
         var c = Undone;
-        c.a = Mathf.Lerp(0.35f, 0.75f, 0.5f + 0.5f * Mathf.Sin(pulse * 3.2f));
+        c.a = Mathf.Lerp(0.15f, 0.42f, 0.5f + 0.5f * Mathf.Sin(pulse * 2.6f));
         sceneParts[next].color = c;
     }
 
-    static readonly Color Undone = new Color(0.22f, 0.1f, 0.16f, 0.4f);
+    static readonly Color Undone = new Color(1f, 1f, 1f, 0f);  // yapilmamis esya gorunmez; siradaki soluk onizleme olarak nefes alir
     readonly Text[] taskNames = new Text[LUDukkanData.TasksPerArea];
     readonly LUUI.ButtonParts[] taskBtns = new LUUI.ButtonParts[LUDukkanData.TasksPerArea];
     readonly Image[] taskChecks = new Image[LUDukkanData.TasksPerArea];
@@ -156,7 +157,7 @@ public class LUDukkan : LUScreen
 
         // bolge sahnesi: dukkan ici cizimi + her gorevde yerine gelen esya
         scene = LUUI.Node(safe, "Sahne");
-        LUUI.Place(scene, new Vector2(0.5f, 1), new Vector2(0, -440), new Vector2(980, 440), new Vector2(0.5f, 1));
+        LUUI.Place(scene, new Vector2(0.5f, 1), new Vector2(0, -440), new Vector2(980, 553), new Vector2(0.5f, 1));
         var sbg = LUSkin.Art("Dukkan/sahne");
         if (sbg != null)
         {
@@ -180,14 +181,14 @@ public class LUDukkan : LUScreen
         BuildSceneItems(-1);
 
         var bar = LUUI.Panel(safe, "Ilerleme", LUUI.DarkPill, 24f).rectTransform;
-        LUUI.Place(bar, new Vector2(0.5f, 1), new Vector2(0, -905), new Vector2(900, 48), new Vector2(0.5f, 1));
+        LUUI.Place(bar, new Vector2(0.5f, 1), new Vector2(0, -1018), new Vector2(900, 48), new Vector2(0.5f, 1));
         progressFill = LUUI.Panel(bar, "Dolu", LUUI.Gold, 24f).rectTransform;
         progressFill.anchorMin = Vector2.zero; progressFill.anchorMax = new Vector2(0, 1);
         progressFill.offsetMin = new Vector2(5, 5); progressFill.offsetMax = new Vector2(-5, -5);
 
         list = LUUI.Node(safe, "Gorevler");
         list.anchorMin = new Vector2(0, 0); list.anchorMax = new Vector2(1, 1);
-        list.offsetMin = new Vector2(50, 40); list.offsetMax = new Vector2(-50, -980);
+        list.offsetMin = new Vector2(50, 40); list.offsetMax = new Vector2(-50, -1093);
         var vl = list.gameObject.AddComponent<VerticalLayoutGroup>();
         vl.spacing = 18;
         vl.childControlWidth = true; vl.childControlHeight = true;

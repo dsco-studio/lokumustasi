@@ -221,6 +221,7 @@ public class LUApp : MonoBehaviour
     IEnumerator Tour()
     {
         touring = true;
+        LUSave.Save(); LUSave.Frozen = true;
         int saveLevel = LUSave.level, saveTips = LUSave.tipsSeen, saveCoins = LUSave.coins, saveStars = LUSave.stars, saveTasks = LUSave.tasksDone, saveStreak = LUSave.winStreak;
         string lang = LUSave.lang;
         yield return Shot("01_menu");
@@ -255,6 +256,7 @@ public class LUApp : MonoBehaviour
         Dukkan.Show(0); yield return Shot("93_dukkan_en"); Dukkan.Hide(0);
         LUSave.lang = lang; RebuildScreens();
         LUSave.level = saveLevel; LUSave.tipsSeen = saveTips; LUSave.coins = saveCoins; LUSave.stars = saveStars; LUSave.tasksDone = saveTasks; LUSave.winStreak = saveStreak;
+        LUSave.Frozen = false;
         LUSave.Save(); Menu.Refresh();
         touring = false;
         Toast("Tur bitti");

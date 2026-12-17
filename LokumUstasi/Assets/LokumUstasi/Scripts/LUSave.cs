@@ -43,8 +43,14 @@ public static class LUSave
         levelsSinceAd = PlayerPrefs.GetInt(P + "sinceAd", 0);
     }
 
+    // Editor ekran turu sirasinda kayit yazilmaz (tur yarida kesilirse test ilerlemesi bozulmasin)
+    public static bool Frozen;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetFrozen() { Frozen = false; }
+
     public static void Save()
     {
+        if (Frozen) return;
         PlayerPrefs.SetInt(P + "level", level);
         PlayerPrefs.SetInt(P + "coins", coins);
         PlayerPrefs.SetInt(P + "stars", stars);

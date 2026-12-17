@@ -1,0 +1,81 @@
+{
+ "bos": "d5_bos.png",
+ "dolu": "d5_dolu.png",
+ "temas_izni": [],
+ "esyalar": [
+  {
+   "ad": "c4_kilim",
+   "kutu": [
+    1385,
+    1270,
+    2465,
+    1536
+   ],
+   "kapat": 21,
+   "pay": 31
+  },
+  {
+   "ad": "c2_sandiklar",
+   "kutu": [
+    750,
+    1075,
+    1310,
+    1370
+   ],
+   "kapat": 21,
+   "pay": 41
+  },
+  {
+   "ad": "c5_tarifler",
+   "kutu": [
+    2175,
+    960,
+    2555,
+    1330
+   ],
+   "kapat": 21,
+   "pay": 41
+  },
+  {
+   "ad": "c1_merdiven",
+   "kutu": [
+    0,
+    260,
+    870,
+    1430
+   ],
+   "kapat": 21,
+   "pay": 31
+  },
+  {
+   "ad": "c3_pencere",
+   "kutu": [
+    1175,
+    650,
+    1545,
+    890
+   ],
+   "kapat": 15,
+   "pay": 15
+  },
+  {
+   "ad": "c6_cati",
+   "kutu": [
+    1960,
+    0,
+    2560,
+    420
+   ],
+   "kapat": 15,
+   "pay": 9
+  }
+ ],
+ "sahne_px": [
+  1960,
+  1106
+ ],
+ "sahne_ad": "sahne5",
+ "cikti": "dukkan5_konum.json",
+ "esik": 30,
+ "golge": 201
+}

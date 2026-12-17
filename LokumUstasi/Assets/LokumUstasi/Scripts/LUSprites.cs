@@ -359,6 +359,28 @@ public static class LUSprites
         return c;
     });
 
+    // yeni engeller (ArtAI/engel.py)
+    public static Sprite Obs(LUObs k, int hp, int tint, int timer)
+    {
+        switch (k)
+        {
+            case LUObs.Chest: return ArtOr(hp >= timer ? "Board/sandik2" : "Board/sandik1") ?? Box(2);
+            case LUObs.Fabric: return ArtOr("Board/kumas" + tint) ?? Piece(tint);
+            case LUObs.Samovar: return ArtOr(timer <= 2 ? "Board/semaver_kizgin" : "Board/semaver") ?? Box(3);
+            case LUObs.Mill: return ArtOr(hp <= 2 ? "Board/degirmen_catlak" : "Board/degirmen") ?? Box(3);
+            default: return ArtOr("Board/cekirdek") ?? Box(1);
+        }
+    }
+    public static Sprite Chest => Obs(LUObs.Chest, 2, 0, 0);
+    public static Sprite Bird => ArtOr("Board/guvercin") ?? Soft;
+    public static Sprite BirdFly => ArtOr("Board/guvercin_ucan") ?? Bird;
+    public static Sprite Fog => ArtOr("Board/buhar") ?? Soft;
+    public static Sprite Belt => ArtOr("Board/bant") ?? Tile;
+    public static Sprite BeltArrow => ArtOr("Board/bant_ok") ?? Soft;
+    public static Sprite Gate(int i) => ArtOr(i == 1 ? "Board/kapi_mavi" : "Board/kapi_turuncu") ?? Ring;
+    // oynanmayan kareler: mermer taslar
+    public static Sprite Marble(bool rose) => ArtOr(rose ? "Board/dolgu_mermer1" : "Board/dolgu_mermer2");
+
     // tahta karosu (rengi gorunumde verilir)
     public static Sprite Tile => Make("tile", (u, v) =>
     {
@@ -366,14 +388,14 @@ public static class LUSprites
         return new Color(1, 1, 1, Cover(d));
     });
 
-    public static Sprite Soft => Make("soft", (u, v) =>
+    public static Sprite Soft => ArtOr("Pieces/isilti") ?? Make("soft", (u, v) =>
     {
         float r = Mathf.Sqrt(u * u + v * v);
         float a = Mathf.Pow(Mathf.Clamp01(1f - r), 2f);
         return new Color(1, 1, 1, a);
     }, 64);
 
-    public static Sprite Ring => Make("ring", (u, v) =>
+    public static Sprite Ring => ArtOr("Pieces/halka") ?? Make("ring", (u, v) =>
     {
         float r = Mathf.Sqrt(u * u + v * v);
         float a = Cover(Mathf.Abs(r - 0.85f) - 0.08f);

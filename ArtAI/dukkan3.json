@@ -1,0 +1,94 @@
+{
+ "bos": "d3_bos.png",
+ "dolu": "d3_dolu.png",
+ "temas_izni": [
+  [
+   "m4_firin",
+   "m6_tezgah"
+  ]
+ ],
+ "esyalar": [
+  {
+   "ad": "m6_tezgah",
+   "kutu": [
+    1210,
+    930,
+    1690,
+    1390
+   ],
+   "kapat": 31,
+   "pay": 41
+  },
+  {
+   "ad": "m3_cuvallar",
+   "kutu": [
+    2090,
+    970,
+    2670,
+    1460
+   ],
+   "kapat": 31,
+   "pay": 41
+  },
+  {
+   "ad": "m4_firin",
+   "kutu": [
+    1590,
+    650,
+    2070,
+    1140
+   ],
+   "kapat": 31,
+   "pay": 31
+  },
+  {
+   "ad": "m1_ocak",
+   "kutu": [
+    600,
+    730,
+    1130,
+    1140
+   ],
+   "kapat": 31,
+   "pay": 31
+  },
+  {
+   "ad": "m2_kazanlar",
+   "kutu": [
+    1540,
+    340,
+    1920,
+    630
+   ],
+   "kapat": 15,
+   "pay": 21
+  },
+  {
+   "ad": "m5_baharat",
+   "kutu": [
+    840,
+    370,
+    1160,
+    600
+   ],
+   "kapat": 15,
+   "pay": 21
+  }
+ ],
+ "sahne_px": [
+  1960,
+  1106
+ ],
+ "sahne_ad": "sahne3",
+ "cikti": "dukkan3_konum.json",
+ "esik": 30,
+ "golge": 201,
+ "golge_sil": [
+  [
+   1000,
+   1180,
+   2250,
+   1536
+  ]
+ ]
+}

@@ -1,0 +1,9 @@
+Bölüm tahtaları nasıl değiştirilir
+1) d/bolumler.txt içinde bölümün satırını değiştir: "numara TÜR Ad|hedefler|satırlar"
+   TÜR: F tam tahta · M sol yarı (sağa aynalanır) · R üst yarı (180 derece döner) · Q çeyrek · V üst yarı (aşağı aynalanır)
+   Hedefler: c0,3 renkler · b6 baklava sayısı · k6 altı tatlı · -s o engel hedef olmasın. En çok 3 hedef.
+   Harfler: LULevelDef (LULevels.cs) başında.
+2) python3 yap.py  -> denetler, LULevelMaps.cs yazar (Scripts'e kopyala)
+3) Zorluk botunu değişen bölümler için çalıştır (Araclar/bot/OKU.txt), çıktıyı bir dosyaya al
+4) python3 tablo.py son.txt yeni.txt -> LULevelTable.cs (Scripts'e kopyala)
+5) python3 pafta_bolum.py -> Build/pafta/bolum_XX.jpg

@@ -1,0 +1,5 @@
+Zorluk botunu Unity'siz calistirir (Unity icinde 1,5 saat suren olcum burada ~7 dk).
+1) Bu klasore Scripts/LUBoard.cs, LULevels.cs, LULevelTable.cs ve Editor/LUBot.cs dosyalarini kopyala, "Build" klasoru ac
+2) dotnet build -c Release -o out   (.NET SDK 8)
+3) dotnet out/bot.dll 1 500 200 > son_olcum.txt
+4) Build/LULevelTable.cs dosyasini Assets/LokumUstasi/Scripts icine kopyala, Unity'de Ctrl+R

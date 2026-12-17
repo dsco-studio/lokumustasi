@@ -1,0 +1,6 @@
+Lokum Ustası sesleri (17.12.2026, ElevenLabs: Sound Effects v3 + Music v2.5, akış 7qFFWUMhDnaY9nVYV6D8)
+ham.zip     ElevenLabs'tan gelen özgün dosyalar (ham/ klasörüne aç)
+master.py   ham -> son: kırpma, alçak uğultu kesme, seviye eşitleme, müzik döngüsü (python3, numpy, scipy, ffmpeg)
+son/        oyuna giden dosyalar (Resources/Audio)
+yedek/      müziklerin ikinci seçenekleri (_b); beğenilirse son/ içindekiyle değiştir
+uygula.py   ilk bağlama betiği (bir kez çalışır)

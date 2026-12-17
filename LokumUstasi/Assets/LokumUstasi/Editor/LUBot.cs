@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 
@@ -34,8 +35,8 @@ public static class LUBot
         EditorApplication.update += Tick;
     }
 
-    [MenuItem("Lokum Ustasi/Zorluk Botu (1-150, 30 oyun)")]
-    static void MenuRun() => Begin(1, LULevels.Count, 30);
+    [MenuItem("Lokum Ustasi/Zorluk Botu (1-500, 60 oyun)")]
+    static void MenuRun() => Begin(1, LULevels.Total, 60);
 
     [MenuItem("Lokum Ustasi/Zorluk Botu Durdur")]
     static void MenuStop() { running = false; Status("Durduruldu."); }
@@ -45,8 +46,8 @@ public static class LUBot
         from = Mathf.Max(1, a); to = Mathf.Max(from, b); games = Mathf.Clamp(g, 4, 400);
         current = from;
         rows.Clear();
-        tuned.Clear();
-        rows.Add("bolum\tzorluk\thedefler\tsimdiki_hamle\tsimdiki_kazanma\tmedyan\thedef_oran\toneri\tnot");
+        tuned.Clear(); loads.Clear();
+        rows.Add("bolum\tzorluk\thedefler\thamle\tkazanma\tmedyan\thedef_oran\tyuk\tnot");
         watch = Stopwatch.StartNew();
         running = true;
         Status("Basladi: " + from + "-" + to + ", bolum basina " + games + " oyun");
@@ -64,7 +65,7 @@ public static class LUBot
             string txt = File.ReadAllText(req).Trim();
             try { File.Delete(req); } catch { }
             var parts = txt.Split(new[] { ' ', '\t', '-', ',' }, StringSplitOptions.RemoveEmptyEntries);
-            int a = 1, b = LULevels.Count, g = 30;
+            int a = 1, b = LULevels.Total, g = 30;
             if (parts.Length > 0) int.TryParse(parts[0], out a);
             if (parts.Length > 1) int.TryParse(parts[1], out b);
             if (parts.Length > 2) int.TryParse(parts[2], out g);
@@ -84,44 +85,56 @@ public static class LUBot
         if (running) Status("Calisiyor: bolum " + current + " / " + to + "  (" + (int)watch.Elapsed.TotalSeconds + " sn)");
     }
 
-    public static float TargetRate(LULevelDef d)
+    static readonly SortedDictionary<int, float> loads = new SortedDictionary<int, float>();
+
+    // bolumu g kez oynar (cok cekirdekli); kazanan oyunlarin hamle sayilari, sirali
+    static List<int> Play(int number, float want, int g, int salt)
     {
-        if (d.number <= 10) return 0.95f;
-        if (d.tier >= 2) return 0.35f;
-        if (d.tier == 1) return 0.5f;
-        if (d.number <= 30) return 0.85f;
-        return 0.72f;
+        var res = new int[g];
+        Parallel.For(0, g, gi =>
+        {
+            var d = LULevels.Get(number, want);
+            d.moves = MaxMoves;
+            var b = new LUBoard(d, (uint)(number * 1000003 + (gi + salt) * 7919 + 1));
+            res[gi] = PlayGame(b, MaxMoves, (uint)((gi + salt) * 31 + number));
+        });
+        var used = new List<int>();
+        foreach (int n in res) if (n >= 0) used.Add(n);
+        used.Sort();
+        return used;
     }
+    const int MaxMoves = 70;
 
     static void RunLevel(int number)
     {
-        var def = LULevels.Get(number);
-        int realMoves = def.moves;
-        var used = new List<int>();
-        int capped = 0;
-        for (int gi = 0; gi < games; gi++)
+        int tier = LULevels.TierOf(number);
+        float target = LULevels.TargetRate(number), want = 26f, best = 26f, bestErr = 1e9f;
+        bool hand = LULevels.IsHand(number);
+        if (!hand && LULevels.HasColorGoal(number))
         {
-            var d = LULevels.Get(number);
-            d.moves = 99;
-            var b = new LUBoard(d, (uint)(number * 1000003 + gi * 7919 + 1));
-            traceOn = verbose && gi == 0;
-            if (traceOn) trace.AppendLine("=== Bolum " + number + " hedef " + GoalsText(d) + " cevir " + d.rotateMax);
-            int n = PlayGame(b, 99, (uint)(gi * 31 + number));
-            traceOn = false;
-            if (n < 0) capped++; else used.Add(n);
+            // renk hedefi: ortanca oyun 21-30 hamle surecek kadar (kisa bolum sansa, uzun bolum sikintiya doner)
+            float goal = 21f + Mathf.Min(5f, number / 60f) + tier * 1.5f, lo = 8f, hi = 110f;
+            want = 34f;
+            for (int it = 0; it < 7; it++)
+            {
+                want = Mathf.RoundToInt(want);
+                var t = Play(number, want, 32, 1000 * (it + 1));
+                int m = Quantile(t, 32, 0.5f);
+                float med = m < 0 ? MaxMoves : m, err = Mathf.Abs(med - goal);
+                if (err < bestErr) { bestErr = err; best = want; }
+                if (err <= 1.5f) break;
+                if (med > goal) hi = want; else lo = want;
+                if (hi - lo < 2f) break;
+                want = Mathf.Clamp(want * Mathf.Clamp(goal / med, 0.6f, 1.6f), lo + 1f, hi - 1f);
+            }
         }
-        used.Sort();
-        float target = TargetRate(def);
-        int need = Quantile(used, games, target);
-        int winAtReal = 0;
-        foreach (int u in used) if (u <= realMoves) winAtReal++;
-        int median = Quantile(used, games, 0.5f);
-        string note = need < 0 ? "BOT YETISEMEDI (" + capped + "/" + games + ")" : "";
-        int rec = need < 0 ? 0 : Mathf.Clamp(need, 15, 50);
-        if (need > 50) note = "COK AGIR (" + need + ")";
-        if (rec > 0) tuned[number] = rec;
-        rows.Add(number + "\t" + def.tier + "\t" + GoalsText(def) + "\t" + realMoves + "\t" +
-                 Mathf.RoundToInt(winAtReal * 100f / games) + "%\t" + median + "\t" + Mathf.RoundToInt(target * 100) + "%\t" + rec + "\t" + note);
+        var used = Play(number, best, games, 0);
+        int need = Quantile(used, games, target), median = Quantile(used, games, 0.5f);
+        int rec = need < 0 ? 45 : Mathf.Clamp(need, number <= 5 ? 8 : 12, 45);
+        int win = 0; foreach (int u in used) if (u <= rec) win++;
+        string note = need < 0 ? "BOT YETISEMEDI" : need > 45 ? "COK AGIR (" + need + ")" : need < 12 ? "KISA (" + need + ")" : "";
+        tuned[number] = rec; loads[number] = best;
+        rows.Add(number + "\t" + tier + "\t" + GoalsText(LULevels.Get(number, best)) + "\t" + rec + "\t" + Mathf.RoundToInt(win * 100f / games) + "%\t" + median + "\t" + Mathf.RoundToInt(target * 100) + "%\t" + best.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "\t" + note);
     }
 
     static int Quantile(List<int> sortedWins, int total, float rate)
@@ -171,6 +184,9 @@ public static class LUBot
                 continue;
             }
             stalls = 0;
+            // buharin altindaki tasi insan goremez: bot da o hamleleri bilmez (baska hamle varsa)
+            var seen = moves.FindAll(m => !b.c[m.a.x, m.a.y].fog && !b.c[m.b.x, m.b.y].fog);
+            if (seen.Count > 0) moves = seen;
             // hiz icin en fazla 24 aday
             while (moves.Count > 24) moves.RemoveAt(rng.Range(0, moves.Count));
             float best = float.MinValue;
@@ -215,8 +231,24 @@ public static class LUBot
         int specials = 0;
         foreach (var cell in b.c)
             if (cell.on && cell.box == 0 && cell.p != null && cell.p.sp != LUSpecial.None) specials++;
-        s += specials * 12f;
+        bool chest = false;
+        foreach (var g in b.goals) if (g.kind == LUGoalKind.Chest && !g.Met) chest = true;
+        s += specials * (chest ? 30f : 12f);
         s += b.rotateMeter * 4f;
+        // kumas: yanina kendi renginden tas toplamak ise yarar (insan da boyle hazirlar)
+        for (int y = 0; y < b.N; y++)
+            for (int x = 0; x < b.N; x++)
+            {
+                var cl = b.c[x, y];
+                if (cl.box == 0 || cl.obs != LUObs.Fabric) continue;
+                for (int dy = -2; dy <= 2; dy++)
+                    for (int dx = -2; dx <= 2; dx++)
+                    {
+                        int man = Mathf.Abs(dx) + Mathf.Abs(dy);
+                        var q = man == 1 || man == 2 ? b.At(x + dx, y + dy) : null;
+                        if (q != null && q.on && q.box == 0 && q.p != null && q.p.color == cl.tint) s += man == 1 ? 12f : 6f;
+                    }
+            }
         // paketler: en alta yakinlik
         foreach (var g in b.goals)
             if (g.kind == LUGoalKind.Package && !g.Met)
@@ -232,10 +264,17 @@ public static class LUBot
         Directory.CreateDirectory(Dir);
         File.WriteAllText(Path.Combine(Dir, "bot_sonuc.txt"), string.Join("\n", rows) + "\n", Encoding.UTF8);
         if (verbose) File.WriteAllText(Path.Combine(Dir, "bot_iz.txt"), trace.ToString(), Encoding.UTF8);
-        var sb = new StringBuilder();
-        sb.AppendLine("// " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + " LUBot, bolum basina " + games + " oyun");
-        foreach (var kv in tuned) sb.AppendLine(kv.Key + "=" + kv.Value);
-        File.WriteAllText(Path.Combine(Dir, "bot_tablo.txt"), sb.ToString(), Encoding.UTF8);
+        if (from == 1 && to == LULevels.Total)
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var sb = new StringBuilder("// LUBot yazdi (" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ", bolum basina " + games + " oyun). Elle degistirme: LULevels.TargetRate'i degistirip botu calistir.\n");
+            sb.Append("public static class LULevelTable\n{\n    public static readonly int[] Moves =\n    {\n        0,");
+            foreach (var kv in tuned) sb.Append(kv.Key % 12 == 1 ? "\n        " : " ").Append(kv.Value).Append(',');
+            sb.Append("\n    };\n\n    // ureticinin hedef yuku\n    public static readonly float[] Load =\n    {\n        0,");
+            foreach (var kv in loads) sb.Append(kv.Key % 12 == 1 ? "\n        " : " ").Append(kv.Value.ToString("0.0", inv)).Append("f,");
+            sb.Append("\n    };\n}\n");
+            File.WriteAllText(Path.Combine(Dir, "LULevelTable.cs"), sb.ToString());
+        }
         Status("Bitti: " + from + "-" + to + " (" + (int)watch.Elapsed.TotalSeconds + " sn)");
         UnityEngine.Debug.Log("Lokum Ustasi bot bitti: Build/bot_sonuc.txt");
     }

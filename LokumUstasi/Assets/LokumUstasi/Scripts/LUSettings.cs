@@ -9,7 +9,7 @@ public class LUSettings : LUScreen
 
     Text title, musicLabel, sfxLabel, vibLabel, langLabel, analyticsLabel, analyticsHint, version;
     Slider music, sfx;
-    LUUI.ButtonParts vibBtn, langBtn, analyticsBtn, restoreBtn, privacyBtn, consentBtn, menuBtn, resetBtn;
+    LUUI.ButtonParts guideBtn, vibBtn, langBtn, analyticsBtn, restoreBtn, privacyBtn, consentBtn, menuBtn, resetBtn;
     RectTransform card, list;
     bool fromGame;
     float resetArmedUntil;
@@ -28,8 +28,8 @@ public class LUSettings : LUScreen
         var ribbon = LUUI.Panel(card, "Serit", LUUI.Rose, 40f).rectTransform;
         LUUI.Ribbon(ribbon.GetComponent<Image>());
         LUUI.Place(ribbon, new Vector2(0.5f, 1f), new Vector2(0, 70), new Vector2(760, 180), new Vector2(0.5f, 1f));
-        title = LUUI.Txt(ribbon, "Baslik", "", 64, Color.white, true);
-        LUUI.Stretch(title.rectTransform, 150, 30, 150, 14);
+        title = LUUI.Fancy(LUUI.Txt(ribbon, "Baslik", "", 68, Color.white, true));
+        LUUI.Stretch(title.rectTransform, 150, 54, 150, 0);
         LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 5f);
         var close = LUSkin.Icon("ikon_kapat") != null
             ? LUUI.IconBtn(card, "Kapat", LUSkin.Icon("ikon_kapat"), LUUI.Rose, LUUI.RoseDark, Close, 0.55f)
@@ -38,7 +38,7 @@ public class LUSettings : LUScreen
 
         list = LUUI.Node(card, "Liste");
         list.anchorMin = Vector2.zero; list.anchorMax = Vector2.one;
-        list.offsetMin = new Vector2(50, 96); list.offsetMax = new Vector2(-50, -150);
+        list.offsetMin = new Vector2(96, 120); list.offsetMax = new Vector2(-96, -160);
         var v = list.gameObject.AddComponent<VerticalLayoutGroup>();
         v.spacing = 22;
         v.childControlWidth = true; v.childControlHeight = true;
@@ -70,6 +70,7 @@ public class LUSettings : LUScreen
 #endif
 
         // dugmeler
+        guideBtn = ListButton(LUUI.Green, LUUI.GreenDark, Color.white, () => { Hide(0.1f); LUApp.I.Guide.Show(0.2f); });
         restoreBtn = ListButton(LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, () => LUIAP.Restore());
         privacyBtn = ListButton(LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, () => Application.OpenURL(PrivacyUrl + "?lang=" + LUSave.lang));
         consentBtn = ListButton(LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, () => LUAds.ShowPrivacyOptions());
@@ -78,7 +79,7 @@ public class LUSettings : LUScreen
         resetBtn.label.fontStyle = FontStyle.Normal;
 
         version = LUUI.Txt(card, "Surum", "", 26, LUUI.InkSoft);
-        LUUI.Place(version.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 38), new Vector2(820, 40), new Vector2(0.5f, 0));
+        LUUI.Place(version.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 78), new Vector2(760, 40), new Vector2(0.5f, 0));
         version.resizeTextForBestFit = true; version.resizeTextMinSize = 16; version.resizeTextMaxSize = 26;
     }
 
@@ -190,6 +191,7 @@ public class LUSettings : LUScreen
         SetToggle(vibBtn, LUSave.vibrateOn, LULoc.T("set.on"), LULoc.T("set.off"));
         SetToggle(analyticsBtn, LUSave.analyticsOn, LULoc.T("set.on"), LULoc.T("set.off"));
         langBtn.label.text = LUSave.lang == "tr" ? "Türkçe" : "English";
+        guideBtn.label.text = LULoc.T("guide.title");
         restoreBtn.label.text = LULoc.T("set.restore");
         privacyBtn.label.text = LULoc.T("set.privacy");
         consentBtn.label.text = LULoc.T("set.consent");
@@ -209,7 +211,7 @@ public class LUSettings : LUScreen
             var le = ch.GetComponent<LayoutElement>();
             h += le != null ? le.preferredHeight : 0f; n++;
         }
-        card.sizeDelta = new Vector2(960, h + Mathf.Max(0, n - 1) * 22f + 150f + 96f + 20f);
+        card.sizeDelta = new Vector2(960, h + Mathf.Max(0, n - 1) * 22f + 160f + 120f + 20f);
     }
 
     void OnReset()

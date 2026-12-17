@@ -14,7 +14,7 @@ public static class LUIAP
 {
     public class Item
     {
-        public string id, nameKey, descKey, icon, fallbackPrice;
+        public string id, nameKey, descKey, icon, fallbackPrice, priceTR;   // magazadan fiyat gelmezse gosterilir
         public bool consumable;
         public int coins;
         public bool removesAds;
@@ -22,11 +22,11 @@ public static class LUIAP
 
     public static readonly Item[] Items =
     {
-        new Item { id = "lu_remove_ads", nameKey = "iap.noads", descKey = "iap.noads.desc", icon = "Icons/ikon_vitrin", fallbackPrice = "$2.99", removesAds = true },
-        new Item { id = "lu_master_pack", nameKey = "iap.master", descKey = "iap.master.desc", icon = "Icons/ikon_anahtar", fallbackPrice = "$4.99", removesAds = true, coins = 5000 },
-        new Item { id = "lu_coins_small", nameKey = "iap.coinsS", descKey = "iap.coins.desc", icon = "Icons/ikon_coin", fallbackPrice = "$0.99", consumable = true, coins = 1000 },
-        new Item { id = "lu_coins_medium", nameKey = "iap.coinsM", descKey = "iap.coins.desc", icon = "Icons/ikon_coin_yigin", fallbackPrice = "$2.99", consumable = true, coins = 3500 },
-        new Item { id = "lu_coins_large", nameKey = "iap.coinsL", descKey = "iap.coins.desc", icon = "Icons/ikon_coin_yigin", fallbackPrice = "$6.99", consumable = true, coins = 9000 },
+        new Item { id = "lu_remove_ads", nameKey = "iap.noads", descKey = "iap.noads.desc", icon = "Icons/ikon_vitrin", fallbackPrice = "$2.99", priceTR = "₺199,99", removesAds = true },
+        new Item { id = "lu_master_pack", nameKey = "iap.master", descKey = "iap.master.desc", icon = "Icons/ikon_anahtar", fallbackPrice = "$4.99", priceTR = "₺299,99", removesAds = true, coins = LUEkonomi.MasterCoins },
+        new Item { id = "lu_coins_small", nameKey = "iap.coinsS", descKey = "iap.coins.desc", icon = "Icons/ikon_coin", fallbackPrice = "$0.99", priceTR = "₺59,99", consumable = true, coins = LUEkonomi.PackSmall },
+        new Item { id = "lu_coins_medium", nameKey = "iap.coinsM", descKey = "iap.coins.desc", icon = "Icons/ikon_coin_yigin", fallbackPrice = "$2.99", priceTR = "₺199,99", consumable = true, coins = LUEkonomi.PackMedium },
+        new Item { id = "lu_coins_large", nameKey = "iap.coinsL", descKey = "iap.coins.desc", icon = "Icons/ikon_coin_yigin", fallbackPrice = "$6.99", priceTR = "₺399,99", consumable = true, coins = LUEkonomi.PackLarge },
     };
 
     public static event Action Changed;   // dukkan kendini yenilesin
@@ -52,13 +52,14 @@ public static class LUIAP
 
     public static string Price(Item it)
     {
-        if (Application.isEditor) return it.fallbackPrice;   // editorde sahte magaza $0.01 gosterir; ekran goruntusu icin gercek fiyat
+        if (Application.isEditor) return Fallback(it);   // editorde sahte magaza $0.01 gosterir; ekran goruntusu icin gercek fiyat
 #if LU_IAP
         var p = controller?.GetProductById(it.id);
         if (p != null && p.metadata != null && !string.IsNullOrEmpty(p.metadata.localizedPriceString)) return p.metadata.localizedPriceString;
 #endif
-        return it.fallbackPrice;
+        return Fallback(it);
     }
+    static string Fallback(Item it) => LUSave.lang == "tr" ? it.priceTR : it.fallbackPrice;
 
     public static void Buy(Item it)
     {

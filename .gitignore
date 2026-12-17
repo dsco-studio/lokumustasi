@@ -55,3 +55,9 @@ LokumUstasi/Build/
 # Yapay zekâ ham çıktıları (büyük dosyalar)
 ArtAI/ham/
 ArtAI/indir.sh
+
+# Eski sürümler, vazgeçilen görseller, sohbet çıktıları
+ArtAI/kullanilmayan/
+ArtAI/__pycache__/
+__pycache__/
+Claude outputs/

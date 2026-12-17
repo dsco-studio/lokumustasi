@@ -1,0 +1,7 @@
+Altin dengesi hesabi (18.12.2026)
+dag.txt : bolum, zorluk, hamle, baslangictaki ozel tas (0/3), 100 oyunda kac hamlede bitti (-1 = bitmedi). Araclar/bot ile ayni oynayis.
+sim.py  : 500 bolumu bastan sona oynayan oyuncu (altin girisi, devam harcamasi). ESKI = 17.12 rakamlari.
+son.py  : eski ve yeni rakamlari dort oyuncu tipiyle karsilastirir:  python3 son.py
+olc.py  : +5 hamle ve baslangic taslarinin kazanma sansina etkisi
+Oyundaki rakamlar: Scripts/LUEkonomi.cs
+Bolumler ya da hamleler degisirse dag.txt yeniden olculmeli (Araclar/bot).

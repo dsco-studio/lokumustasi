@@ -24,6 +24,7 @@ public static class LUUI
     public static readonly Color GoldDark = Hex("C98A16");
     public static readonly Color Green = Hex("3FB8A8");
     public static readonly Color GreenDark = Hex("23857A");
+    public static readonly Color Emerald = Hex("2E9A3A");   // satin alma / onay
     public static readonly Color Ink = Hex("3A1F2B");
     public static readonly Color InkSoft = Hex("6E5060");
     public static readonly Color Muted = Hex("D8BFA8");
@@ -40,18 +41,54 @@ public static class LUUI
     public static Color A(Color c, float a) { c.a = a; return c; }
 
     // ---------- Yazi tipleri ----------
-    static Font titleFont, bodyFont;
+    static Font titleFont, bodyFont, fancyFont;
 
-    // Assets/DedeminDeposu/Resources/Fonts/ altina Baloo2-ExtraBold.ttf ve Nunito-Bold.ttf
+    // Resources/Fonts/ altina Caladea-Bold.ttf (Osmanli havasinda kalem serifli) ve Nunito-Bold.ttf
     // konursa onlar kullanilir; yoksa Unity'nin yerlesik yazi tipine duser.
     public static Font TitleFont
     {
         get
         {
             if (titleFont == null)
-                titleFont = Resources.Load<Font>("Fonts/Baloo2-ExtraBold") ?? Builtin();
+                titleFont = Resources.Load<Font>("Fonts/Sansita-ExtraBold") ?? Builtin();
             return titleFont;
         }
+    }
+
+    // sancak basliklari ve buyuk oyna dugmesi: logodaki gibi kivrimli
+    public static Text Fancy(Text t)
+    {
+        if (fancyFont == null) fancyFont = Resources.Load<Font>("Fonts/SansitaSwashed-ExtraBold") ?? TitleFont;
+        t.font = fancyFont;
+        // sancaklarda kutu payi elle ayarli; dugmelerde genel ortalama gecerli
+        if (t.transform.parent == null || t.transform.parent.name != "Yuz") t.GetComponent<LUOptical>().enabled = false;
+        return t;
+    }
+
+    // dikey kaydirilan liste (Carsi, rehber)
+    public static RectTransform ScrollList(RectTransform safe, float top, out ScrollRect scroll)
+    {
+        var view = Node(safe, "Liste");
+        view.anchorMin = Vector2.zero; view.anchorMax = Vector2.one;
+        view.offsetMin = new Vector2(0, 20); view.offsetMax = new Vector2(0, -top);
+        view.gameObject.AddComponent<RectMask2D>();
+        view.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, 0);
+        scroll = view.gameObject.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.scrollSensitivity = 30;
+        var content = Node(view, "Icerik");
+        content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1);
+        content.pivot = new Vector2(0.5f, 1);
+        content.offsetMin = content.offsetMax = Vector2.zero;
+        var vl = content.gameObject.AddComponent<VerticalLayoutGroup>();
+        vl.spacing = 12;
+        vl.padding = new RectOffset(18, 18, 10, 160);
+        vl.childControlWidth = true; vl.childControlHeight = true;
+        vl.childForceExpandWidth = true; vl.childForceExpandHeight = false;
+        content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        scroll.content = content;
+        scroll.viewport = view;
+        return content;
     }
 
     public static Font BodyFont
@@ -59,7 +96,7 @@ public static class LUUI
         get
         {
             if (bodyFont == null)
-                bodyFont = Resources.Load<Font>("Fonts/Nunito-Bold") ?? Builtin();
+                bodyFont = Resources.Load<Font>("Fonts/Sansita-Bold") ?? Builtin();
             return bodyFont;
         }
     }
@@ -296,7 +333,7 @@ public static class LUUI
         t.horizontalOverflow = HorizontalWrapMode.Wrap;
         t.verticalOverflow = VerticalWrapMode.Overflow;
         t.lineSpacing = 1.05f;
-        if (title) t.fontStyle = FontStyle.Bold;
+        rt.gameObject.AddComponent<LUOptical>();   // golge/kenar eklenmeden once: onlar da kayar
         return t;
     }
 
@@ -369,8 +406,6 @@ public static class LUUI
         if (LUSkin.ApplyButton(p.face, face))
         {
             p.shadow.enabled = false;
-            p.label.rectTransform.offsetMin = new Vector2(p.label.rectTransform.offsetMin.x, 10);
-            p.label.rectTransform.offsetMax = new Vector2(p.label.rectTransform.offsetMax.x, -2);
             bool light = textColor.r * 0.3f + textColor.g * 0.59f + textColor.b * 0.11f > 0.6f;
             if (light)
             {
@@ -385,15 +420,21 @@ public static class LUUI
         return p;
     }
 
-    // baslik seridi (cizim varsa)
-    public static void Ribbon(Image img)
+    // baslik sancagi: kavisli ipek serit (dilimlenmez, kutuya oturur; en/boy ~4.3)
+    public static void Ribbon(Image img, bool blue = false)
     {
-        var s = LUSkin.Sliced("UI/serit", new Vector4(176, 44, 176, 44));
+        var s = LUSkin.Art(blue ? "UI/sancak_mavi" : "UI/sancak_pembe");
         if (s == null) return;
-        img.sprite = s; img.type = Image.Type.Sliced; img.color = Color.white;
-        var fit = img.GetComponent<LUSkinFit>() ?? img.gameObject.AddComponent<LUSkinFit>();
-        fit.border = new Vector4(176, 44, 176, 44);
-        fit.Fit();
+        var fit = img.GetComponent<LUSkinFit>();
+        if (fit != null) fit.off = true;
+        img.sprite = s; img.type = Image.Type.Simple; img.color = Color.white; img.preserveAspect = true;
+    }
+
+    // yesil cini madalyon icinde tik
+    public static Image CheckMark(Transform parent, string name)
+    {
+        var s = LUSkin.Art("UI/onay");
+        return Img(parent, name, s != null ? s : Circle, s != null ? Color.white : Green);
     }
 
     // dugmeye ust tarafta ikon ekler, yaziyi alta kaydirir
@@ -445,26 +486,41 @@ public static class LUUI
         return p;
     }
 
+    // yuvarlak pembe rozet: sayi, "+" ya da "!" tam ortada (cizimin altindaki golge payi dusulur)
+    public static Text Badge(Transform parent, string name, string text, int size, float box, out RectTransform root)
+    {
+        root = Panel(parent, name, Rose, 36f).rectTransform;
+        root.sizeDelta = new Vector2(box, box);
+        var t = OneLine(Txt(root, "Sayi", text, size, Color.white, true), 16);
+        Stretch(t.rectTransform, box * 0.12f, box * 0.07f, box * 0.12f, box * 0.03f);
+        return t;
+    }
+
     // ---------- Coin gostergesi ----------
 
-    public static Text CoinPill(Transform parent, Vector2 anchor, Vector2 pos, out RectTransform root)
+    // tek satirlik yazi: sigmazsa kuculur, ikinci satira gecmez ve tasmaz (kutu yuksekligi tek satirlik olmali)
+    public static Text OneLine(Text t, int min = 20)
     {
-        var bg = Panel(parent, "CoinKutusu", DarkPill, 60f);
+        t.resizeTextForBestFit = true; t.resizeTextMinSize = min; t.resizeTextMaxSize = t.fontSize;
+        t.verticalOverflow = VerticalWrapMode.Truncate;
+        return t;
+    }
+
+    // para / yildiz kutusu (butun ekranlarda ayni): solda ikon, sayi kalan boslugun tam ortasinda
+    public static Text StatPill(Transform parent, string icon, Vector2 anchor, Vector2 pos, float width, out RectTransform root, float rightPad = 34f)
+    {
+        var bg = Img(parent, icon == "ikon_yildiz" ? "YildizKutusu" : "AltinKutusu", null, Color.white);
+        LUSkin.Use(bg, "UI/kapsul_sade", new Vector4(66, 59, 66, 59));
         root = bg.rectTransform;
-        Place(root, anchor, pos, new Vector2(270, 96));
-        var border = bg.gameObject.AddComponent<Outline>();
-        border.effectColor = PillBorder;
-        border.effectDistance = new Vector2(3, -3);
-
-        var coinSprite = LUArt.Exists("Icons/ikon_coin") ? LUArt.Get("Icons/ikon_coin") : Circle;
-        var icon = Img(root, "Coin", coinSprite, coinSprite == Circle ? Gold : Color.white);
-        Place(icon.rectTransform, new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(82, 82), new Vector2(0, 0.5f));
-
-        var t = Txt(root, "Sayi", "0", 52, Cream, true, TextAnchor.MiddleLeft);
-        t.rectTransform.anchorMin = new Vector2(0, 0);
-        t.rectTransform.anchorMax = new Vector2(1, 1);
-        t.rectTransform.offsetMin = new Vector2(108, 0);
-        t.rectTransform.offsetMax = new Vector2(-16, 0);
+        Place(root, anchor, pos, new Vector2(width, 92));
+        var ic = Img(root, "Ikon", LUSkin.Icon(icon, Circle), Color.white);
+        Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(-4, 2), new Vector2(96, 96), new Vector2(0, 0.5f));
+        var t = OneLine(Txt(root, "Sayi", "0", 46, Cream, true), 24);
+        Stretch(t.rectTransform, 92, 15, rightPad, 15);
+        var st = root.gameObject.AddComponent<LUStat>();
+        st.label = t; st.icon = ic.rectTransform;
+        if (icon == "ikon_yildiz") st.get = () => LUSave.stars; else st.get = () => LUSave.coins;
+        st.Snap();
         return t;
     }
 

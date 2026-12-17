@@ -67,6 +67,7 @@ for idx,it in enumerate(items):
     if fill.sum()>0: print(it['ad'],'orttulen kisim dolduruldu:',int(fill.sum()),'px')
 # taban = bos oda + dolu odanin isik farki (esya alanlari disindan yumusakca tasinir; esya bicimi tasinmaz)
 hole=cv2.dilate((owner>=0).astype(np.uint8),np.ones((int(cfg.get('golge',81)),int(cfg.get('golge',81))),np.uint8))
+for x0,y0,x1,y1 in cfg.get('golge_sil',[]): hole[y0:y1,x0:x1]=1   # esyanin zemine dusen golgesi tabana tasinmasin
 delta=np.clip(F-E+128,0,255).astype(np.uint8)
 sm=cv2.resize(delta,(w//4,h//4),interpolation=cv2.INTER_AREA); hm=cv2.resize(hole*255,(w//4,h//4),interpolation=cv2.INTER_NEAREST)
 sm=cv2.inpaint(sm,hm,15,cv2.INPAINT_TELEA)

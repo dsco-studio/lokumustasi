@@ -8,6 +8,8 @@ public static class LUSprites
 {
     const int S = 128;
     static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetCache() { cache.Clear(); }
 
     // tatli renkleri: govde, acik, koyu
     public static readonly Color[][] Palette =

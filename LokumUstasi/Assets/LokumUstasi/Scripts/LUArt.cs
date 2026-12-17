@@ -24,6 +24,11 @@ public static class LUArt
 
     // gorsel projede var mi (uyari yazmadan)
     static readonly Dictionary<string, bool> exists = new Dictionary<string, bool>();
+
+    // Editorde "alan yeniden yuklemesi" kapali: Play'ler arasinda onbellek kalmasin
+    // (yeni ice aktarilan gorsel eski "yok" kaydi yuzunden gorunmez olmasin)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetCache() { sprites.Clear(); textures.Clear(); exists.Clear(); }
     public static bool Exists(string path)
     {
         if (exists.TryGetValue(path, out bool e)) return e;

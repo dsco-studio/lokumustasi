@@ -9,6 +9,8 @@ public static class LUSkin
     struct Def { public string path; public Vector4 border; }   // border: sol, alt, sag, ust (piksel)
 
     static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetCache() { cache.Clear(); }
 
     static bool Same(Color a, Color b) => Mathf.Abs(a.r - b.r) < 0.02f && Mathf.Abs(a.g - b.g) < 0.02f && Mathf.Abs(a.b - b.b) < 0.02f;
 

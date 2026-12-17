@@ -48,6 +48,9 @@ Fu=F.astype(np.uint8)
 out={}
 for idx,it in enumerate(items):
     own=(owner==idx).astype(np.uint8)
+    pay=int(it.get('pay',0))
+    if pay>0:   # golgesini de al: esyanin cevresinden yumusak pay (komsu esyaya girmez)
+        own=cv2.dilate(own,np.ones((pay,pay),np.uint8))&((owner<0)|(owner==idx)).astype(np.uint8)
     occ=((owner>=0)&(owner<idx)).astype(np.uint8)          # ondeki esyalar
     ys,xs=np.where(own>0); bx0,bx1,by0,by1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
     near=cv2.dilate(own,np.ones((31,31),np.uint8)); box=np.zeros_like(own); box[by0:by1,bx0:bx1]=1
@@ -55,7 +58,7 @@ for idx,it in enumerate(items):
     img=Fu.copy()
     if fill.sum()>0:
         img=cv2.inpaint(Fu,(fill*255).astype(np.uint8),9,cv2.INPAINT_TELEA)
-    a=cv2.GaussianBlur(((own|fill)*255).astype(np.uint8),(0,0),2.5)
+    a=cv2.GaussianBlur(((own|fill)*255).astype(np.uint8),(0,0),max(2.5,pay/3))
     ys,xs=np.where(a>8); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
     patch=Image.fromarray(img[y0:y1,x0:x1]).convert('RGBA'); patch.putalpha(Image.fromarray(a[y0:y1,x0:x1]))
     pw,ph=max(1,round((x1-x0)*sx)),max(1,round((y1-y0)*sx))
@@ -72,7 +75,7 @@ dsm=cv2.resize(sm,(w,h),interpolation=cv2.INTER_CUBIC)-128
 base=np.clip(E+dsm,0,255).astype(np.uint8)
 bos=Image.fromarray(base).resize((SW,SH),Image.LANCZOS).convert('RGBA')
 rm=Image.new('L',(SW,SH),0); ImageDraw.Draw(rm).rounded_rectangle((0,0,SW-1,SH-1),radius=80,fill=255); bos.putalpha(rm)
-bos.save(O+'sahne.png')
+bos.save(O+cfg.get('sahne_ad','sahne')+'.png')
 json.dump(out,open('ArtAI/'+cfg['cikti'],'w'),indent=1)
 print(out)
 # onizlemeler: her esya TEK BASINA (arka planda) + hepsi

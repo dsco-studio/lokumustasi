@@ -76,32 +76,52 @@ public class LUDukkan : LUScreen
     int builtArea = -2;
     float pulse;
 
-    // bolge 1: bos oda + dolu oda farkindan cikarilan yamalar (ArtAI/isle_dukkan_maske.py)
+    // bolge cizimleri: bos oda + dolu oda farkindan cikarilan yamalar (ArtAI/isle_dukkan_maske.py)
     // konum: sahne biriminde (980 x 553) sol-ust; cizim sirasi arkadan one
-    static readonly string[] ItemArt = { "t1_tezgah", "t2_terazi", "t3_kasa", "t4_tepsiler", "t5_kepceler", "t6_tabela" };
-    static readonly Vector2[] ItemPos = { new Vector2(200.0f, 326.8f), new Vector2(261.2f, 209.0f), new Vector2(578.3f, 243.2f), new Vector2(220.9f, 119.3f), new Vector2(641.3f, 166.8f), new Vector2(359.6f, 0.0f) };
-    static readonly int[] DrawOrder = { 3, 4, 5, 0, 2, 1 };  // arkadan one: raf, kepce, tabela, tezgah, kasa, terazi
+    static readonly string[] AreaBg = { "sahne", "sahne2" };
+    static readonly string[][] AreaArt =
+    {
+        new[] { "t1_tezgah", "t2_terazi", "t3_kasa", "t4_tepsiler", "t5_kepceler", "t6_tabela" },
+        new[] { "v1_cam", "v2_raflar", "v3_isiklar", "v4_kutular", "v5_cini", "v6_sus" },
+    };
+    static readonly Vector2[][] AreaPos =
+    {
+        new[] { new Vector2(200.0f, 326.8f), new Vector2(261.2f, 209.0f), new Vector2(578.3f, 243.2f), new Vector2(220.9f, 119.3f), new Vector2(641.3f, 166.8f), new Vector2(359.6f, 0.0f) },
+        new[] { new Vector2(333.3f, 320.7f), new Vector2(99.4f, 197.1f), new Vector2(177.6f, 0.0f), new Vector2(713.4f, 372.5f), new Vector2(697.5f, 171.9f), new Vector2(318.9f, 49.4f) },
+    };
+    static readonly int[][] AreaOrder =
+    {
+        new[] { 3, 4, 5, 0, 2, 1 },  // raf, kepce, tabela, tezgah, kasa, terazi
+        new[] { 5, 2, 4, 1, 0, 3 },  // sus, isiklar, cini, raflar, vitrin cami, kutular
+    };
+    Image sceneBg;
 
     void BuildSceneItems(int area)
     {
         if (builtArea == area) return;
         builtArea = area;
-        bool art = area == 0 && LUSkin.Art("Dukkan/" + ItemArt[0]) != null;
+        bool art = area >= 0 && area < AreaArt.Length && LUSkin.Art("Dukkan/" + AreaArt[area][0]) != null;
+        if (sceneBg != null)
+        {
+            var bg = art ? LUSkin.Art("Dukkan/" + AreaBg[area]) : null;
+            sceneBg.sprite = bg != null ? bg : LUSkin.Art("Dukkan/sahne");
+        }
         for (int k = 0; k < LUDukkanData.TasksPerArea; k++)
         {
-            int i = DrawOrder[k];
+            int i = art ? AreaOrder[area][k] : k;
             var img = sceneParts[i];
             img.transform.SetSiblingIndex(k);
             var rt = img.rectTransform;
             if (art)
             {
-                var sp = LUSkin.Art("Dukkan/" + ItemArt[i]);
+                var sp = LUSkin.Art("Dukkan/" + AreaArt[area][i]);
                 img.sprite = sp;
                 rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
                 rt.pivot = new Vector2(0.5f, 0.5f);
                 Vector2 size = sp.rect.size * (100f / sp.pixelsPerUnit) * 0.5f;  // esyalar 2x cozunurlukte
                 rt.sizeDelta = size;
-                rt.anchoredPosition = new Vector2(ItemPos[i].x + size.x / 2, -ItemPos[i].y - size.y / 2);
+                var pos = AreaPos[area][i];
+                rt.anchoredPosition = new Vector2(pos.x + size.x / 2, -pos.y - size.y / 2);
             }
             else
             {
@@ -166,6 +186,7 @@ public class LUDukkan : LUScreen
             LUUI.Stretch(frame, -14, -14, -14, -14);
             var bgi = LUUI.Img(scene, "Arka", sbg, Color.white);
             LUUI.Stretch(bgi.rectTransform);
+            sceneBg = bgi;
         }
         else
         {

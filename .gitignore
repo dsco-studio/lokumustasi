@@ -51,3 +51,7 @@ Desktop.ini
 ios-ci/
 LokumUstasi/Screenshots/
 LokumUstasi/Build/
+
+# Yapay zekâ ham çıktıları (büyük dosyalar)
+ArtAI/ham/
+ArtAI/indir.sh

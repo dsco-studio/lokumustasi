@@ -78,7 +78,7 @@ public class LUDukkan : LUScreen
 
     // bolge 1 esyalari: sahne pikselinde (sol-ust) konum; cizim sirasi arkadan one
     static readonly string[] ItemArt = { "t1_tezgah", "t2_terazi", "t3_kasa", "t4_tepsiler", "t5_kepceler", "t6_tabela" };
-    static readonly Vector2[] ItemPos = { new Vector2(180, 290), new Vector2(200, 142), new Vector2(620, 150), new Vector2(380, 150), new Vector2(20, 110), new Vector2(310, 0) };
+    static readonly Vector2[] ItemPos = { new Vector2(210, 192), new Vector2(250, 62), new Vector2(590, 70), new Vector2(22, 150), new Vector2(800, 60), new Vector2(330, 0) };
     static readonly int[] DrawOrder = { 4, 3, 2, 1, 0, 5 };
 
     void BuildSceneItems(int area)

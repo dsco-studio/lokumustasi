@@ -164,7 +164,7 @@ Renk körlüğü için siluetler zorunlu.
 - [ ] Google Play Console: uygulama oluştur
 
 ### D. Git
-- [ ] `.gitignore`, `README.md`, ilk commit → `dsco-studio/lokumustasi` (gizli) → kullanıcı push
+- [x] `.gitignore`, `README.md`, ilk commit → `dsco-studio/lokumustasi` (gizli) → kullanıcı push
 - [ ] `ios-ci\` → `dsco-studio/lokumustasi-ios` (gizli), iş akışı `dedemindeposu-ios`'tan (**runs-on: macos-15-intel**)
 - [ ] iOS-CI Secrets → **kullanıcı** girer
 
@@ -173,6 +173,7 @@ Renk körlüğü için siluetler zorunlu.
 
 ## Değişiklik günlüğü
 
+- **18.12.2026 00:40** — **Proje GitHub'da:** `dsco-studio/lokumustasi` (gizli), bütün geçmişiyle. Depoya girmeyenler: `ArtAI/ham` (ElevenLabs ham görselleri), `ArtAI/kullanilmayan`, `Claude outputs`, `Build`, `gizli`.
 - **18.12.2026 00:25** — **Altın ekonomisi baştan dengelendi** (Serkan: "1 kere ek hak alacak diye 100 TL yatırmamalı"; kredi yok). 500 bölüm × 200 bot oyunu + oyuncu benzetimi (`Araclar/ekonomi/`). Eski düzende 1 ek hak ~54 TL'ydi, şimdi ~10 TL. **Bütün rakamlar `LUEkonomi.cs`'te.** +5 hamle 900 → 500 (aynı denemede 700, 900); paketler 1.000/3.500/9.000 → 3.000/12.000/28.000, usta paketi 5.000 → 8.000 (TL fiyatları aynı); güçlendirici 3'lüleri 900–1.800 → 240–750 (ölçülen etkiye göre); bölüm 20+3/hamle → 25/40/60+5/hamle; reklamla altın 100 → 150. Hediye, dükkân, sandık aynı. Ayrıca biten güçlendiricide reklam hakkı da yoksa Çarşı açılır (`LUBonus.BoosterShop`), altın yetiyorsa güçlendiriciler bölümüne iner. Eski kod: `ArtAI/kullanilmayan/kod_yedek/ekonomi_oncesi/`.
 - **18.12.2026 00:00** — **"Hamlen bitti"den Çarşı'ya geçiş** (Serkan istedi). Altın 900'den azsa karttaki yeşil artı / karta dokunmak Çarşı'yı pencerenin üstünde açar (`LUCarsi.OpenOver`), eksik altın yazılır; kapanınca aynı pencereye dönülür ve altın yettiyse +5 hamle alınabilir. Ölçüm: `shop_from_lose`.
 - **17.12.2026 23:45** — **Bölüm sonu baştan: şölen, yeni "Hamlen bitti" ekranı, Lokum sandığı** (Serkan istedi ve görsel üretimine izin verdi; ElevenLabs **1.140 kredi**, 8 resim, 4'ü kullanıldı). (1) `LUBoardView.Finale`: kalan **her** hamle sayaçtan bir taşa uçar, oklava/bomba/kaşık olur (8+ hamlede sonuncusu sürahi), sonra tahtadaki bütün özel taşlar hızlanarak patlar; dokununca hızlanır (`Time.timeScale`, `EndFinale` geri alır). (2) `LUResult`: kaybedince akşam dükkânı manzarası, hedef kutuları, seri uyarısı, iki çini kartta "+5 hamle" (reklam / 900 altın), yanda ana sayfa düğmesi; kazanınca sabah dükkânı. (3) `LUChest.cs`: kazanılan bölüm sandığa 1, zor 2, çok zor 3 puan; 6 puanda açılır: 100 altın + rastgele 1 güçlendirici (12 bölümde ~2,7 sandık). `LUSave.chest`. Başlangıç penceresinde kaç puan vereceği yazar, rehberde anlatılır. Görseller `Resources/Art/Sonuc/`, ham `ArtAI/ham/sonuc/`, işleme `ArtAI/sonuc.py`. Editör: **F2** artık gerçek bitişi (şölenle) oynatır; **K** = bölüm sonu turu (kayıt yazmaz, `Build/ekranlar/k*.png`). Eski kod: `ArtAI/kullanilmayan/kod_yedek/bolumsonu_oncesi/`.

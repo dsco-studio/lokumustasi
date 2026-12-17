@@ -9,7 +9,7 @@
 - İletişim **Türkçe**.
 - **Kredi harcayan hiçbir görseli onay almadan üretme.** Önce maliyeti (kaç kredi) söyle, onay bekle.
 - Maliyet/kredi/büyük karar içeren her şeyde önce sor.
-- Git commit'lerini Claude hazırlar, **push'u kullanıcı yapar** (`GONDER.bat`). GitHub reposu henüz kullanıcı tarafından oluşturulup push edilmedi.
+- **Git (18.12.2026'dan beri):** commit'i de GitHub'a göndermeyi de Claude yapar (Serkan istedi: "tüm işlemi sen halledemiyor musun"). Depo: `dsco-studio/lokumustasi` (gizli), dal `main`. Yol: cihazda `.git` kopyasıyla commit (`GIT_DIR=$HOME/lg`, kilit dosyası silinemediği için), `git bundle` → buluta al → `add_repo` (push) → `git push`. `GONDER.bat` yedek yol olarak duruyor.
 - İmza anahtarı ve şifreler `gizli\` klasöründe; asla GitHub'a gitmez.
 - Dosya değiştirmeden önce Unity **Play modu kapalı** olmalı. Değişiklikten sonra Unity'de **Ctrl+R**, ardından `Build/derleme.txt` içinde `HATA: 0` kontrol et.
 - Bilgisayarın sesini asla açma.

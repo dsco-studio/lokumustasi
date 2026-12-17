@@ -79,7 +79,7 @@ public class LUDukkan : LUScreen
     // bolge 1: bos oda + dolu oda farkindan cikarilan yamalar (ArtAI/isle_dukkan_maske.py)
     // konum: sahne biriminde (980 x 553) sol-ust; cizim sirasi arkadan one
     static readonly string[] ItemArt = { "t1_tezgah", "t2_terazi", "t3_kasa", "t4_tepsiler", "t5_kepceler", "t6_tabela" };
-    static readonly Vector2[] ItemPos = { new Vector2(146.3f, 304.4f), new Vector2(329.7f, 194.2f), new Vector2(538.6f, 219.1f), new Vector2(192.8f, 199.6f), new Vector2(659.3f, 184.5f), new Vector2(353.4f, 0.0f) };
+    static readonly Vector2[] ItemPos = { new Vector2(200.0f, 326.8f), new Vector2(261.2f, 209.0f), new Vector2(578.3f, 243.2f), new Vector2(220.9f, 119.3f), new Vector2(641.3f, 166.8f), new Vector2(359.6f, 0.0f) };
     static readonly int[] DrawOrder = { 3, 4, 5, 0, 2, 1 };  // arkadan one: raf, kepce, tabela, tezgah, kasa, terazi
 
     void BuildSceneItems(int area)
@@ -120,6 +120,7 @@ public class LUDukkan : LUScreen
     {
         int next = LUDukkanData.TaskInArea;
         if (LUDukkanData.AllDone || next >= LUDukkanData.TasksPerArea) return;
+        if (sceneParts[next] == null) return;   // ekran henuz kurulmadi
         pulse += Time.unscaledDeltaTime;
         var c = Undone;
         c.a = Mathf.Lerp(0.15f, 0.42f, 0.5f + 0.5f * Mathf.Sin(pulse * 2.6f));

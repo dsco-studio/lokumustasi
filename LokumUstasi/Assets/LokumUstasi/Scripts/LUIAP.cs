@@ -116,6 +116,7 @@ public static class LUIAP
             controller.OnProductsFetched += products => { ready = true; controller.FetchPurchases(); Changed?.Invoke(); };
             controller.OnProductsFetchFailed += f => Debug.LogWarning("Lokum Ustasi: urunler alinamadi: " + f.FailureReason);
             controller.OnPurchasesFetched += OnPurchasesFetched;
+            controller.OnPurchasesFetchFailed += f => Debug.LogWarning("Lokum Ustasi: onceki satin almalar alinamadi: " + f.failureReason + " " + f.message);
             controller.OnPurchaseFailed += f => LUApp.I.Toast(LULoc.T("iap.failed"));
             controller.OnStoreDisconnected += d => { ready = false; Debug.LogWarning("Lokum Ustasi: magaza baglantisi koptu"); };
             await controller.Connect();

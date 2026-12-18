@@ -1,5 +1,6 @@
 // Lokum Ustasi: Apple App Tracking Transparency (ATT) izni.
-// Oyun ilk acilista izni dogrudan ister; AdMob'un IDFA aciklayici mesajina bagli kalmaz.
+// Normalde AdMob'un IDFA aciklayici mesaji (UMP) izni sorar; o sormadiysa LUAds.AfterConsent buradan sorar,
+// boylece App Store incelemesinde izin penceresi her durumda gorunur.
 #import <Foundation/Foundation.h>
 #import <AppTrackingTransparency/AppTrackingTransparency.h>
 

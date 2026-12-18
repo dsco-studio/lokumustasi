@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 #if LU_ADMOB
 using GoogleMobileAds.Api;
+using GoogleMobileAds.Common;
 using GoogleMobileAds.Ump.Api;
 #endif
 
@@ -64,13 +65,35 @@ public static class LUAds
     [System.Runtime.InteropServices.DllImport("__Internal")] static extern void LU_ATTRequest();
 #endif
 
-    // iOS: once Apple izleme izni (ATT) sorulur, yanit gelince reklam izni + SDK baslar.
-    // Diger platformlarda dogrudan Init().
+    // Sira: once Google izin akisi (UMP). iOS'ta AdMob'daki "IDFA aciklayici" mesaji once kisa bir aciklama,
+    // ardindan Apple izleme iznini (ATT) gosterir. Akis bir sebeple ATT'yi sormadiysa (internet yok, form hatasi)
+    // oyun izni kendisi sorar: App Store incelemesinde pencere her zaman gorunur. SDK, ATT yaniti gelmeden baslamaz.
     public static IEnumerator InitRoutine()
     {
 #if UNITY_IOS && !UNITY_EDITOR
         // uygulama tam acilip etkin olsun (iOS etkin olmayan uygulamada pencereyi gostermez)
         yield return new WaitForSecondsRealtime(1.5f);
+#endif
+        Init();
+        yield break;
+    }
+
+    static bool AttPending
+    {
+        get
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            return LU_ATTStatus() == 0;
+#else
+            return false;
+#endif
+        }
+    }
+
+    // UMP bittiginde: ATT hala sorulmadiysa sor, yanit gelince (ya da 2 dk sonra) reklam SDK'sini baslat
+    static IEnumerator AfterConsent()
+    {
+#if UNITY_IOS && !UNITY_EDITOR
         if (LU_ATTStatus() == 0)
         {
             LU_ATTRequest();
@@ -82,7 +105,9 @@ public static class LUAds
             }
         }
 #endif
-        Init();
+#if LU_ADMOB
+        if (ConsentInformation.CanRequestAds()) StartSdk();
+#endif
         yield break;
     }
 
@@ -90,19 +115,19 @@ public static class LUAds
     {
         sessionStart = Time.realtimeSinceStartup;
 #if LU_ADMOB
-        MobileAds.RaiseAdEventsOnUnityMainThread = true;
-        // once izin (GDPR / KVKK), sonra reklam SDK'si
+        // once izin (GDPR / KVKK + iOS'ta IDFA aciklamasi ve ATT), sonra reklam SDK'si
         var request = new ConsentRequestParameters();
-        ConsentInformation.Update(request, (FormError updateError) =>
+        ConsentInformation.Update(request, (FormError updateError) => Main(() =>
         {
             if (updateError != null) Debug.LogWarning("Lokum Ustasi: izin bilgisi alinamadi: " + updateError.Message);
-            ConsentForm.LoadAndShowConsentFormIfRequired((FormError formError) =>
+            ConsentForm.LoadAndShowConsentFormIfRequired((FormError formError) => Main(() =>
             {
                 if (formError != null) Debug.LogWarning("Lokum Ustasi: izin formu: " + formError.Message);
-                if (ConsentInformation.CanRequestAds()) StartSdk();
-            });
-        });
-        if (ConsentInformation.CanRequestAds()) StartSdk();
+                LUApp.I.StartCoroutine(AfterConsent());
+            }));
+        }));
+        // daha once izin verilmis ve ATT cevaplanmissa beklemeden basla
+        if (ConsentInformation.CanRequestAds() && !AttPending) StartSdk();
 #endif
     }
 
@@ -122,7 +147,7 @@ public static class LUAds
     public static void ShowPrivacyOptions()
     {
 #if LU_ADMOB
-        ConsentForm.ShowPrivacyOptionsForm((FormError e) => { if (e != null) Debug.LogWarning(e.Message); });
+        ConsentForm.ShowPrivacyOptionsForm((FormError e) => Main(() => { if (e != null) Debug.LogWarning(e.Message); }));
 #endif
     }
 
@@ -159,9 +184,9 @@ public static class LUAds
         bool earned = false;
         var ad = rewarded;
         rewarded = null;
-        ad.OnAdFullScreenContentClosed += () => { ad.Destroy(); finish(earned); LoadRewarded(); };
-        ad.OnAdFullScreenContentFailed += (AdError e) => { ad.Destroy(); finish(false); LoadRewarded(); };
-        ad.Show((Reward r) => earned = true);
+        ad.OnAdFullScreenContentClosed += () => Main(() => { ad.Destroy(); finish(earned); LoadRewarded(); });
+        ad.OnAdFullScreenContentFailed += (AdError e) => Main(() => { ad.Destroy(); finish(false); LoadRewarded(); });
+        ad.Show((Reward r) => Main(() => earned = true));
 #else
         LUApp.I.StartCoroutine(FakeAd(true, finish));
 #endif
@@ -196,8 +221,8 @@ public static class LUAds
         LUAnalytics.Event("ad_interstitial", "level", LUSave.level);
         var ad = interstitial;
         interstitial = null;
-        ad.OnAdFullScreenContentClosed += () => { ad.Destroy(); finish(); LoadInterstitial(); };
-        ad.OnAdFullScreenContentFailed += (AdError e) => { ad.Destroy(); finish(); LoadInterstitial(); };
+        ad.OnAdFullScreenContentClosed += () => Main(() => { ad.Destroy(); finish(); LoadInterstitial(); });
+        ad.OnAdFullScreenContentFailed += (AdError e) => Main(() => { ad.Destroy(); finish(); LoadInterstitial(); });
         ad.Show();
 #else
         Busy = true;
@@ -220,35 +245,38 @@ public static class LUAds
     static InterstitialAd interstitial;
     static bool started;
 
+    // reklam olaylari Unity'nin ana is parcaciginda calissin (eski RaiseAdEventsOnUnityMainThread'in yerine)
+    static void Main(Action a) => MobileAdsEventExecutor.ExecuteInUpdate(a);
+
     static void StartSdk()
     {
         if (started) return;
         started = true;
-        MobileAds.Initialize(status =>
+        MobileAds.Initialize(status => Main(() =>
         {
             LoadRewarded();
             if (!RemoveAds) LoadInterstitial();
-        });
+        }));
     }
 
     static void LoadRewarded()
     {
         if (!started || rewarded != null) return;
-        RewardedAd.Load(RewardedId, new AdRequest(), (RewardedAd ad, LoadAdError error) =>
+        RewardedAd.Load(RewardedId, new AdRequest(), (RewardedAd ad, LoadAdError error) => Main(() =>
         {
             if (error != null || ad == null) { LUApp.I.StartCoroutine(Retry(LoadRewarded)); return; }
             rewarded = ad;
-        });
+        }));
     }
 
     static void LoadInterstitial()
     {
         if (!started || interstitial != null || RemoveAds) return;
-        InterstitialAd.Load(InterstitialId, new AdRequest(), (InterstitialAd ad, LoadAdError error) =>
+        InterstitialAd.Load(InterstitialId, new AdRequest(), (InterstitialAd ad, LoadAdError error) => Main(() =>
         {
             if (error != null || ad == null) { LUApp.I.StartCoroutine(Retry(LoadInterstitial)); return; }
             interstitial = ad;
-        });
+        }));
     }
 
     static IEnumerator Retry(Action load)

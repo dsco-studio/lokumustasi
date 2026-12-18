@@ -173,6 +173,8 @@ Renk körlüğü için siluetler zorunlu.
 
 ## Değişiklik günlüğü
 
+- **18.12.2026 11:35** — **Reklam izin sırası ve uyarı temizliği** (Serkan onayladı; kredi yok). `LUAds`: önce Google izin akışı (UMP); iOS'ta AdMob'daki IDFA açıklayıcı mesajı önce kısa açıklamayı, sonra Apple izleme iznini (ATT) gösterir. UMP sormadıysa (internet yok, form hatası) oyun ATT'yi kendisi sorar (`AfterConsent`, `Plugins/iOS/LUTracking.mm`), inceleme sırasında pencere her durumda çıkar; reklam SDK'si ATT yanıtından önce başlamaz. Eskimiş `RaiseAdEventsOnUnityMainThread` yerine bütün AdMob/UMP geri çağrıları `MobileAdsEventExecutor.ExecuteInUpdate` ile ana iş parçacığında. `LUIAP`: `OnPurchasesFetchFailed` dinleniyor (Play'deki uyarı gitti). Derleme HATA 0, UYARI 0; Play'de konsol temiz.
+
 - **18.12.2026 10:40** — **Yayın öncesi eksikler tamamlandı** (Serkan 10 maddelik listeyi onayladı; ElevenLabs **984 kredi**: logo 656 + açılış arka planı 328).
   1. **Yeni D&S Co. logosu:** sekiz köşeli Selçuklu yıldızı, kobalt İznik zemin, "D&S CO." ve bordo "GAME STUDIO" şeridi. Set `C:\DSCo\DSCo_Logo\` (amblem 512/1024/2048, avatar, yatay açık/koyu, favicon, apple-touch); eskiler `DSCo_Logo\eski\`. Üretim: `ArtAI` dışı, bulutta `marka.py` (Cinzel yazı tipi).
   2. **Açılış ekranı:** Unity logosu kapalı, lacivert zemin + İznik çinisi arka plan (`Marka/acilis_arka.png`) + amblem (`Marka/dsco_amblem.png`), 2,2 sn. `Editor/LUIcon.cs` ayarlıyor.

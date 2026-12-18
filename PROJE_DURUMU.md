@@ -173,6 +173,8 @@ Renk körlüğü için siluetler zorunlu.
 
 ## Değişiklik günlüğü
 
+- **18.12.2026 18:15** — **Play: tanıtım videoları eklendi ve incelemede.** EN `youtube.com/watch?v=zDKS6awguss`, TR `youtube.com/watch?v=3AGNY8ogT9w` (YouTube D&S Co. kanalındaki Shorts). Serkan AI beyanını yaptı ve 2 değişikliği incelemeye gönderdi. Önceki 17 değişiklik (kapalı test + mağaza girişi) 18.12'de yayınlanmış görünüyor. Dosyalar: PROJE_DURUMU.md.
+
 - **18.12.2026 18:05** — **App Store'a gönderildi:** Serkan "Submit for Review" bastı; 1.0.0 (14) + 5 IAP "Waiting for Review". Onaylanınca otomatik yayın. Site: `lokumustasi/kur/` (test IPA kurulum sayfası) silindi. Dosyalar: PROJE_DURUMU.md, DEVIR_NOTU.md, site `lokumustasi/kur/`.
 
 - **18.12.2026 17:55** — **App Store: incelemeye hazır (Serkan "Submit for Review" basacak).** Ekran görüntüleri artık 6,3" boyutta isteniyor: `magaza/ios_en_6.3`, `ios_tr_6.3` (1206×2622) yüklendi + önizleme videoları + kapak (Header, `kapak_3840x1646`, EN+TR); arama görseli bilerek boş (oynanış görünsün). İnceleme eki `inceleme_kaydi_ios.mp4`. Gizlilik yayınlandı (Serkan). Çin anakarası satıştan çıkarıldı (güvenlik raporu + AIGC beyanı istiyordu; 174 ülke). **Game Center yetkisi derlemede yoktu** (arşiv imzasız alındığı için .entitlements uygulamaya girmiyordu): `lokumustasi-ios/codemagic.yaml`a "Yetkileri (Game Center) arşive işle" adımı (temiz entitlements + ad-hoc codesign) ve IPA denetimi eklendi; 13 bu adımda düştü (Unity'nin `<true />` biçimi), 14 geçti ve TestFlight'a yüklendi. Sürüm sayfasında derleme 14; taslak gönderimde sürüm + 5 IAP var. Dosyalar: PROJE_DURUMU.md, DEVIR_NOTU.md, lokumustasi-ios/codemagic.yaml.

@@ -65,3 +65,6 @@ Claude outputs/
 # Unity sahne kurtarma yedekleri
 LokumUstasi/Assets/_Recovery/
 LokumUstasi/Assets/_Recovery.meta
+
+# Mağaza videoları (büyük, yeniden üretilebilir)
+magaza/video/

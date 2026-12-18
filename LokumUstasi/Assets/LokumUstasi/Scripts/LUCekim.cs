@@ -183,7 +183,11 @@ public class LUCekim : MonoBehaviour
         LUAudio.Heard += Heard; StartCoroutine(Recorder());
         string home = LUSave.lang;
         const LUSpecial LH = LUSpecial.LineH, LV = LUSpecial.LineV, BO = LUSpecial.Bomb, SP = LUSpecial.Spoon, RA = LUSpecial.Rainbow;
-        foreach (var l in new[] { "tr", "en" })
+        // Build/cekim/diller.txt varsa yalniz oradaki diller cekilir (or. "en"); yoksa tr ve en
+        string[] langs = { "tr", "en" };
+        string dl = Path.Combine(Root, "diller.txt");
+        if (File.Exists(dl)) langs = File.ReadAllText(dl).Split(new[] { ',', ' ', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+        foreach (var l in langs)
         {
             lang = l;
             if (LUSave.lang != l) { LUSave.lang = l; A.RebuildScreens(); yield return new WaitForSecondsRealtime(1.5f); }

@@ -216,6 +216,7 @@ public class LUApp : MonoBehaviour
     void Update()
     {
         LUCloud.Tick();
+        LUAds.Pump();
 #if UNITY_EDITOR
         DebugKeys();
 #endif

@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.UI;
 #if LU_ADMOB
 using GoogleMobileAds.Api;
-using GoogleMobileAds.Common;
 using GoogleMobileAds.Ump.Api;
 #endif
 
@@ -57,7 +56,9 @@ public static class LUAds
 #endif
         }
     }
+#if UNITY_IOS && !UNITY_EDITOR && !LU_ADS_TEST
     static int adHoc = -1;
+#endif
     static string RewardedId => UseTestAds ? TestRewarded : RealRewarded;
     static string InterstitialId => UseTestAds ? TestInterstitial : RealInterstitial;
 
@@ -68,6 +69,28 @@ public static class LUAds
     const float SessionGraceSeconds = 120f;      // oyun acildiktan sonraki ilk 2 dakika yok
 
     public static bool Busy { get; private set; }
+
+    // AdMob/UMP geri cagrilari baska is parcaciginda gelebilir; Unity islerini ana is parcacigina tasiriz.
+    // (Google'in MobileAdsEventExecutor'u reklam SDK'si baslamadan calismiyor; UMP ondan once geldigi icin
+    // izin cevabi kuyrukta kaliyor ve SDK hic baslamiyordu. 18.12, iPhone testinde bulundu.)
+    static readonly System.Collections.Generic.List<Action> mainQueue = new System.Collections.Generic.List<Action>();
+    static void Main(Action a) { lock (mainQueue) mainQueue.Add(a); }
+
+    // LUApp.Update her kare cagirir
+    public static void Pump()
+    {
+        Action[] run;
+        lock (mainQueue)
+        {
+            if (mainQueue.Count == 0) return;
+            run = mainQueue.ToArray();
+            mainQueue.Clear();
+        }
+        foreach (var a in run)
+        {
+            try { a(); } catch (Exception e) { Debug.LogWarning("Lokum Ustasi: reklam olayi: " + e.Message); }
+        }
+    }
     public static bool RemoveAds => LUSave.noAds || LUSave.masterPack;
     static float sessionStart;
 
@@ -256,8 +279,6 @@ public static class LUAds
     static InterstitialAd interstitial;
     static bool started;
 
-    // reklam olaylari Unity'nin ana is parcaciginda calissin (eski RaiseAdEventsOnUnityMainThread'in yerine)
-    static void Main(Action a) => MobileAdsEventExecutor.ExecuteInUpdate(a);
 
     static void StartSdk()
     {

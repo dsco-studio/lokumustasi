@@ -22,11 +22,11 @@ public static class LUIAP
 
     public static readonly Item[] Items =
     {
-        new Item { id = "lu_remove_ads", nameKey = "iap.noads", descKey = "iap.noads.desc", icon = "Icons/ikon_vitrin", fallbackPrice = "$2.99", priceTR = "₺199,99", removesAds = true },
-        new Item { id = "lu_master_pack", nameKey = "iap.master", descKey = "iap.master.desc", icon = "Icons/ikon_anahtar", fallbackPrice = "$4.99", priceTR = "₺299,99", removesAds = true, coins = LUEkonomi.MasterCoins },
-        new Item { id = "lu_coins_small", nameKey = "iap.coinsS", descKey = "iap.coins.desc", icon = "Icons/ikon_coin", fallbackPrice = "$0.99", priceTR = "₺59,99", consumable = true, coins = LUEkonomi.PackSmall },
-        new Item { id = "lu_coins_medium", nameKey = "iap.coinsM", descKey = "iap.coins.desc", icon = "Icons/ikon_coin_yigin", fallbackPrice = "$2.99", priceTR = "₺199,99", consumable = true, coins = LUEkonomi.PackMedium },
-        new Item { id = "lu_coins_large", nameKey = "iap.coinsL", descKey = "iap.coins.desc", icon = "Icons/ikon_coin_yigin", fallbackPrice = "$6.99", priceTR = "₺399,99", consumable = true, coins = LUEkonomi.PackLarge },
+        new Item { id = "lu_remove_ads", nameKey = "iap.noads", descKey = "iap.noads.desc", icon = "Icons/ikon_vitrin", fallbackPrice = "$2.99", priceTR = "₺99,99", removesAds = true },
+        new Item { id = "lu_master_pack", nameKey = "iap.master", descKey = "iap.master.desc", icon = "Icons/ikon_anahtar", fallbackPrice = "$4.99", priceTR = "₺149,99", removesAds = true, coins = LUEkonomi.MasterCoins },
+        new Item { id = "lu_coins_small", nameKey = "iap.coinsS", descKey = "iap.coins.desc", icon = "Icons/ikon_coin", fallbackPrice = "$0.99", priceTR = "₺29,99", consumable = true, coins = LUEkonomi.PackSmall },
+        new Item { id = "lu_coins_medium", nameKey = "iap.coinsM", descKey = "iap.coins.desc", icon = "Icons/ikon_coin_yigin", fallbackPrice = "$2.99", priceTR = "₺79,99", consumable = true, coins = LUEkonomi.PackMedium },
+        new Item { id = "lu_coins_large", nameKey = "iap.coinsL", descKey = "iap.coins.desc", icon = "Icons/ikon_coin_yigin", fallbackPrice = "$6.99", priceTR = "₺199,99", consumable = true, coins = LUEkonomi.PackLarge },
     };
 
     public static event Action Changed;   // dukkan kendini yenilesin

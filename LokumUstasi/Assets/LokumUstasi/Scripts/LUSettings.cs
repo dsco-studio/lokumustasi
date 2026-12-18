@@ -5,11 +5,11 @@ using UnityEngine.UI;
 public class LUSettings : LUScreen
 {
     // Gizlilik politikasi sayfasi. Bos birakilirsa dugme gizlenir.
-    public const string PrivacyUrl = "https://dsco-studio.github.io/privacy.html";
+    public const string PrivacyUrl = "https://dsco-studio.github.io/lokumustasi/privacy.html";
 
-    Text title, musicLabel, sfxLabel, vibLabel, langLabel, analyticsLabel, analyticsHint, version;
+    Text title, musicLabel, sfxLabel, vibLabel, notifLabel, langLabel, analyticsLabel, analyticsHint, version;
     Slider music, sfx;
-    LUUI.ButtonParts guideBtn, vibBtn, langBtn, analyticsBtn, restoreBtn, privacyBtn, consentBtn, menuBtn, resetBtn;
+    LUUI.ButtonParts guideBtn, vibBtn, notifBtn, langBtn, analyticsBtn, restoreBtn, privacyBtn, consentBtn, menuBtn, resetBtn;
     RectTransform card, list;
     bool fromGame;
     float resetArmedUntil;
@@ -57,6 +57,9 @@ public class LUSettings : LUScreen
             if (LUSave.vibrateOn) Handheld.Vibrate();
 #endif
             Refresh(); });
+        notifLabel = Row(out var nrow, 110);
+        notifBtn = Toggle(nrow, OnNotify);
+        nrow.gameObject.SetActive(LUNotify.Available);
         langLabel = Row(out var lrow, 110);
         langBtn = Toggle(lrow, () => { LUSave.lang = LUSave.lang == "tr" ? "en" : "tr"; LUSave.Save(); Hide(0.1f); LUApp.I.RebuildScreens(); });
         analyticsLabel = Row(out var arow, 110);
@@ -189,6 +192,8 @@ public class LUSettings : LUScreen
         analyticsLabel.text = LULoc.T("set.analytics");
         analyticsHint.text = LULoc.T("set.analytics.desc");
         SetToggle(vibBtn, LUSave.vibrateOn, LULoc.T("set.on"), LULoc.T("set.off"));
+        SetToggle(notifBtn, LUNotify.On, LULoc.T("set.on"), LULoc.T("set.off"));
+        notifLabel.text = LULoc.T("set.notify");
         SetToggle(analyticsBtn, LUSave.analyticsOn, LULoc.T("set.on"), LULoc.T("set.off"));
         langBtn.label.text = LUSave.lang == "tr" ? "Türkçe" : "English";
         guideBtn.label.text = LULoc.T("guide.title");
@@ -214,6 +219,19 @@ public class LUSettings : LUScreen
         card.sizeDelta = new Vector2(960, h + Mathf.Max(0, n - 1) * 22f + 160f + 120f + 20f);
     }
 
+    // bildirimler: kapatmak aninda; acmak telefonun iznini ister, izin kapaliysa telefonun ayarlarini acar
+    void OnNotify()
+    {
+        if (LUNotify.On) { LUSave.notifyOn = false; LUSave.Save(); Refresh(); return; }
+        LUSave.notifyAsked = true;
+        StartCoroutine(LUNotify.Ask(ok =>
+        {
+            LUSave.notifyOn = ok; LUSave.Save();
+            if (!ok) { LUApp.I.Toast(LULoc.T("not.denied"), 3f); LUNotify.OpenSystemSettings(); }
+            Refresh();
+        }));
+    }
+
     void OnReset()
     {
         if (Time.unscaledTime > resetArmedUntil)
@@ -228,6 +246,7 @@ public class LUSettings : LUScreen
         LUApp.I.Menu.Refresh();
     }
 
+    public override bool Back() { Close(); return true; }
     void Close()
     {
         LUSave.Save();

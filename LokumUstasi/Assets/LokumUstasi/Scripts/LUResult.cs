@@ -242,6 +242,7 @@ public class LUResult : LUScreen
         yield return LUUI.Pop(takeBtn.root, 0.35f, 0.3f);
     }
 
+    public override bool Back() => true;   // bolum sonunda geri tusu bir sey yapmaz
     void Take()
     {
         if (!layer.gameObject.activeSelf || gain == null || !gain.opened) return;

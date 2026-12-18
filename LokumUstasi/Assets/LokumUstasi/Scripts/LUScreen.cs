@@ -21,6 +21,8 @@ public abstract class LUScreen : MonoBehaviour
     protected abstract void Build();
     protected virtual void OnShow() { }
     protected virtual void OnHide() { }
+    // Android geri tusu: ekran tusu kullandiysa true doner
+    public virtual bool Back() => false;
 
     // centik ve alt cubuk gibi ekran kenarlarindan uzak duran icerik alani
     protected RectTransform SafeArea(string name = "Icerik")

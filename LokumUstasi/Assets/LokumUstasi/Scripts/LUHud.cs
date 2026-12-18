@@ -144,6 +144,13 @@ public class LUHud : LUScreen
         quitPanel.gameObject.SetActive(false);
     }
 
+    public override bool Back()
+    {
+        if (Blocking) { quitPanel.gameObject.SetActive(false); LUApp.I.RefreshInput(); }
+        else OpenQuit();
+        return true;
+    }
+
     public bool Blocking => (quitPanel != null && quitPanel.gameObject.activeSelf);
 
     void OpenSettings()

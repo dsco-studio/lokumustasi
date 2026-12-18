@@ -3,7 +3,7 @@ using UnityEngine;
 // Oyunun butun altin dengesi burada. Rakamlar 500 bolumun bot olcumunden geldi (Araclar/ekonomi/OKU.txt):
 //   - +5 hamle kazanma sansini ~24 puan, Surahi ~13, Oklava/Bomba ~3 puan artirir; fiyatlar bu oranla kondu.
 //   - Bir bolum, hediyeler ve dukkanla birlikte ~120 altin getirir: ~4 kazanc = bir "+5 hamle".
-//   - 1 TL ~ 50 altin (kucuk kese), yani ilk "+5 hamle" ~10 TL; buyuk paketlerde daha ucuz.
+//   - 1 TL ~ 67 altin (kucuk kese 29,99 TL), yani ilk "+5 hamle" ~7,5 TL; buyuk pakette ~5 TL.
 // Bir rakam degisirse Araclar/ekonomi/son.py ile yeniden bakilmali.
 public static class LUEkonomi
 {
@@ -24,5 +24,5 @@ public static class LUEkonomi
     public static int TaskCoins(int stars) => Mathf.Max(40, 20 * stars);
 
     // gercek parayla altin (paket fiyatlari LUIAP'ta)
-    public const int PackSmall = 3000, PackMedium = 12000, PackLarge = 28000, MasterCoins = 8000;
+    public const int PackSmall = 2000, PackMedium = 6500, PackLarge = 20000, MasterCoins = 6000;
 }

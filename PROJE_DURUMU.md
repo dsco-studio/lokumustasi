@@ -7,7 +7,7 @@
 
 ## Çalışma kuralları
 - Ücret, mağazaya gönderim, kredi ya da büyük karar gerektiren adımlarda önce kullanıcıya sor.
-- Git commit'lerini Claude hazırlar, push'u kullanıcı yapar (`GONDER.bat`).
+- Git: commit'i de push'u da Claude yapar (18.12.2026'dan beri). `GONDER.bat` yedek yol.
 - İmzalama anahtarları ve şifreler `gizli\` klasöründe durur, asla GitHub'a gönderilmez.
 - Unity'de dosya değiştirmeden önce Play modu kapalı olmalı. Değişiklikten sonra Ctrl+R ve Console'da 0 hata.
 - Bilgisayarın sesini açma. Disk az: gereksiz derleme çıktısı biriktirme.
@@ -25,9 +25,9 @@
 - Unity 6000.6.12f1, **URP 2D** (şablon: Universal 2D), Input System, uGUI. Unity Cloud proje kimliği "LokumUstasi" (karahanserkannn org.)
 - Ürün adı: Lokum Ustası · Sürüm: 1.0.0 · Paket: `com.dsco.lokumustasi` · Kod öneki: `LU`
 - Mağaza adı: TR **"Lokum Ustası: Tatlı Patlat"** (26 karakter) · EN **"Delight Master: Sweet Match"** (27 karakter)
-- AdMob iOS: … (ödüllü …, ara …) · Android: … (ödüllü …, ara …) — **AdMob uygulamaları henüz açılmadı; `LUAds.cs` şimdilik Google'ın örnek/test kimliklerini kullanıyor (TODO işaretli)**
+- AdMob (pub-3947173934640302) · Android `~4073150833` (ödüllü `/5438203390`, ara `/6334325978`) · iOS `~8583241486` (ödüllü `/2395080960`, ara `/9624860411`). GDPR ve IDFA mesajlarına iki uygulama da eklendi (18.12).
 - IAP kimlikleri: `lu_remove_ads`, `lu_master_pack`, `lu_coins_small/medium/large`
-- Define: `LU_ADMOB;LU_IAP` (+ isteğe bağlı `LU_UGS`) — **henüz eklenmedi**; paketler kurulmadan oyun "TEST REKLAMI" penceresi ve editör test satın almasıyla çalışır.
+- Define: `LU_ADMOB;LU_IAP;LU_UGS` (Android + iOS, `Editor/LUKimlik.cs` ekler). UGS: Authentication 3.9.1, Cloud Save 3.4.2, Analytics 6.3.0, Core 1.19.1.
 - Kod: `Assets/LokumUstasi/Scripts` (LUApp, LUBoard = kurallar, LUBoardView = çizim/dokunma/animasyon, LULevels, LUHud, LUMenu, LUResult, LUSprites = kodla çizilen geçici görseller, LUUI/LUScreen/LUArt = Dedemin Deposu'ndan, LUAds/LUIAP/LUCloud = Dedemin Deposu'ndan uyarlandı, LUSave, LULoc, LUAudio)
 - Editör: `Assets/LokumUstasi/Editor` (LUBuild = istek.txt derleme, LUScreenshot = F12, LUiOSPostBuild, LUTextureImporter) + `EditorLog/LUEditorLog.cs` (ayrı asmdef): **derleme sonucu `LokumUstasi/Build/derleme.txt`, Play'deki hata/uyarılar `LokumUstasi/Build/konsol.txt`** dosyasına yazılır → Console'a bakmadan durum okunur.
 - Editör test tuşları (Play'de): F1 +1000 altın · F2 bölümü kazan · F3 Çevir göstergesini doldur · F4 sonraki bölüme atla (menüde) · F5 kaybet · F7 ekran turu · F8 deneme modu (kayıt yapmaz) · F9 farklı ekran boyutları turu · F10 büyük sayı taşma turu
@@ -173,6 +173,19 @@ Renk körlüğü için siluetler zorunlu.
 
 ## Değişiklik günlüğü
 
+- **18.12.2026 10:40** — **Yayın öncesi eksikler tamamlandı** (Serkan 10 maddelik listeyi onayladı; ElevenLabs **984 kredi**: logo 656 + açılış arka planı 328).
+  1. **Yeni D&S Co. logosu:** sekiz köşeli Selçuklu yıldızı, kobalt İznik zemin, "D&S CO." ve bordo "GAME STUDIO" şeridi. Set `C:\DSCo\DSCo_Logo\` (amblem 512/1024/2048, avatar, yatay açık/koyu, favicon, apple-touch); eskiler `DSCo_Logo\eski\`. Üretim: `ArtAI` dışı, bulutta `marka.py` (Cinzel yazı tipi).
+  2. **Açılış ekranı:** Unity logosu kapalı, lacivert zemin + İznik çinisi arka plan (`Marka/acilis_arka.png`) + amblem (`Marka/dsco_amblem.png`), 2,2 sn. `Editor/LUIcon.cs` ayarlıyor.
+  3. **Uygulama ikonu:** `Ikon/ikon.png` = mağaza ikonu (simge1, fesli lokum çırağı). Android katmanlı ikon: `ikon_on.png` (ön, %82) + `ikon_arka.png` (bulanık arka).
+  4. **Sürüm 1.0.0** (`LUIcon.Version`).
+  5. **Android geri tuşu:** `LUScreen.Back()`; en üstteki pencere kapanır (kart, rehber, ayarlar, çarşı, başlangıç, hediye, dükkân, harita), bölüm sonunda bir şey yapmaz, oyunda "Bölümden çıkılsın mı?" açar/kapatır, ana sayfada "Gidiyor musun?" kartı (Kal / Oyundan çık). Editörde Esc. `LUApp.BackKey`, `LUApp.QuitApp`.
+  6. **Puanlama penceresi:** `LUReview.cs`, 20/60/150. bölüm eşiğinde, kazanıp haritaya dönünce, sürüm başına en çok bir kez; iOS `RequestStoreReview`, Android Play In-App Review (JNI, `Editor/LUDependencies.xml` → `com.google.android.play:review:2.0.2`).
+  7. **Bulut kaydı açıldı:** `LU_UGS` tanımı, Unity Dashboard'da Apple Game Center kimlik sağlayıcısı eklendi. iOS'ta Game Center ile giriş/bağlama (`Plugins/iOS/LUGameCenter.mm`, `LUCloud.SignIn`, `LUGameCenter`), olmazsa anonim. Editörde denendi: oyuncu ve `save` kaydı panelde görünüyor. **Google Play Games bağlaması bekliyor** (Play'e ilk AAB yüklenince uygulama imzalama SHA-1'i ile Play Games Services + OAuth istemcisi kurulacak). iOS derlemesi: GameKit + Game Center yetkisi (`LUiOSPostBuild`).
+  8. **AdMob:** GDPR mesajına ("Adsız AB tüzüğü mesajı") Lokum Ustası Android+iOS, IDFA açıklayıcısına iOS eklendi, yayınlandı. Gizlilik adresi `https://dsco-studio.github.io/lokumustasi/privacy.html` (`LUSettings.PrivacyUrl` de buraya çevrildi).
+  9. **Site baştan yenilendi** (`dsco-studio.github.io`, commit `3827b92`): İznik gecesi tasarımı, yeni logo, 3 oyun; yeni `lokumustasi/` (tanıtım, gizlilik, destek); eski bütün adresler, `app-ads.txt`, Google doğrulama dosyası korundu.
+  Derleme HATA 0. Dosyalar: LUIcon.cs, LUReview.cs, LUDependencies.xml, LUScreen.cs, LUApp.cs, LUCard/LUGuide/LUSettings/LUCarsi/LUDukkan/LUGift/LUStart/LUMap/LUResult/LUHud/LUMenu.cs, LULoc.cs, LUCloud.cs, LUKimlik.cs, LUiOSPostBuild.cs, Plugins/iOS/LUGameCenter.mm, Ikon/*, Marka/*, manifest.json.
+
+- **18.12.2026 09:58** — **Yerel bildirimler eklendi** (Serkan onayladı). Paket `com.unity.mobile.notifications` 2.4.3. `LUNotify.cs`: oyun arka plana geçince planlanır, açılınca hepsi silinir. Hep 19:00'da: bugünün hediyesi alınmadıysa ve saat 18'den önceyse bugün; ertesi gün "Hediyen hazır" (sandık günüyse "Bugün sandık günü"); 3. ve 7. gün "seni özledik"; sonra susar. İzin açılışta sorulmaz: ilk günlük hediye alınıp pencere kapanınca çırağın kartı sorar ("Haber vereyim mi?"), Ayarlar'da "Bildirimler" açık/kapalı. Android küçük simge `Bildirim/lu_kucuk.png` (beyaz siluet), büyük simge `lu_buyuk.png`; tam zamanlı alarm izni yok, yeniden başlatmada korunur; iOS'ta açılışta izin sorma kapalı (`Editor/LUNotifySetup.cs`). Editörde plan `Build/bildirim_plan.txt`'ye yazılır. Ayrıca `LUTextureImporter`: telefonda ASTC 6x6/4x4 (AAB 191 MB idi), `uzgun.png` yarım kalan içe aktarma yüzünden yeniden içe aktarıldı. Derleme HATA 0. Dosyalar: LUNotify.cs, LUNotifySetup.cs, LUSave.cs, LUApp.cs, LUGift.cs, LUSettings.cs, LULoc.cs, manifest.json.
 - **18.12.2026 00:40** — **Proje GitHub'da:** `dsco-studio/lokumustasi` (gizli), bütün geçmişiyle. Depoya girmeyenler: `ArtAI/ham` (ElevenLabs ham görselleri), `ArtAI/kullanilmayan`, `Claude outputs`, `Build`, `gizli`.
 - **18.12.2026 00:25** — **Altın ekonomisi baştan dengelendi** (Serkan: "1 kere ek hak alacak diye 100 TL yatırmamalı"; kredi yok). 500 bölüm × 200 bot oyunu + oyuncu benzetimi (`Araclar/ekonomi/`). Eski düzende 1 ek hak ~54 TL'ydi, şimdi ~10 TL. **Bütün rakamlar `LUEkonomi.cs`'te.** +5 hamle 900 → 500 (aynı denemede 700, 900); paketler 1.000/3.500/9.000 → 3.000/12.000/28.000, usta paketi 5.000 → 8.000 (TL fiyatları aynı); güçlendirici 3'lüleri 900–1.800 → 240–750 (ölçülen etkiye göre); bölüm 20+3/hamle → 25/40/60+5/hamle; reklamla altın 100 → 150. Hediye, dükkân, sandık aynı. Ayrıca biten güçlendiricide reklam hakkı da yoksa Çarşı açılır (`LUBonus.BoosterShop`), altın yetiyorsa güçlendiriciler bölümüne iner. Eski kod: `ArtAI/kullanilmayan/kod_yedek/ekonomi_oncesi/`.
 - **18.12.2026 00:00** — **"Hamlen bitti"den Çarşı'ya geçiş** (Serkan istedi). Altın 900'den azsa karttaki yeşil artı / karta dokunmak Çarşı'yı pencerenin üstünde açar (`LUCarsi.OpenOver`), eksik altın yazılır; kapanınca aynı pencereye dönülür ve altın yettiyse +5 hamle alınabilir. Ölçüm: `shop_from_lose`.

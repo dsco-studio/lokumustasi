@@ -192,6 +192,7 @@ public class LUCarsi : LUScreen
     }
     public void CloseDebug() => Close();
 
+    public override bool Back() { Close(); return true; }
     void Close()
     {
         Hide(0.2f);

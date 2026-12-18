@@ -778,6 +778,7 @@ public class LUMap : LUScreen
         else LUApp.I.Toast(LULoc.T("map.order"));
     }
 
+    public override bool Back() { if (!animating) Close(); return true; }
     void Close()
     {
         Hide(0.25f);

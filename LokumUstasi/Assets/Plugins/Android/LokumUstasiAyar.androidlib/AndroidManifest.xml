@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lokum Ustasi: derleme oncesi Editor/LUAdsSetup.cs (LUAndroidManifest) tarafindan yazilir; elle degistirme. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.dsco.lokumustasi.ayar">
+  <application>
+    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3947173934640302~4073150833" />
+  </application>
+</manifest>

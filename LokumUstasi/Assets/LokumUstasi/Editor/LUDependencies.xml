@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android kutuphaneleri (External Dependency Manager bunlari gradle'a ekler) -->
+<dependencies>
+  <androidPackages>
+    <!-- uygulama ici puanlama penceresi (LUReview) -->
+    <androidPackage spec="com.google.android.play:review:2.0.2" />
+  </androidPackages>
+</dependencies>

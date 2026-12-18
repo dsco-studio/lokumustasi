@@ -439,6 +439,7 @@ public class LUDukkan : LUScreen
         else StartCoroutine(LUUI.Pop(part.rectTransform, 0.4f, 0.4f));
     }
 
+    public override bool Back() { Close(); return true; }
     void Close()
     {
         Hide(0.2f);

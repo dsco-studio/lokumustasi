@@ -30,6 +30,7 @@ public class LUAudio : MonoBehaviour
 
 #if UNITY_EDITOR
     public static readonly SortedDictionary<string, int> Log = new SortedDictionary<string, int>();   // deneme turlari: hangi ses kac kez caldi
+    public static System.Action<string, float, float> Heard;   // LUCekim: video icin calan sesler
     public static void WriteLog()
     {
         var sb = new System.Text.StringBuilder();
@@ -93,6 +94,7 @@ public class LUAudio : MonoBehaviour
         s.Play();
 #if UNITY_EDITOR
         Log.TryGetValue(s.clip.name, out int played); Log[s.clip.name] = played + 1;
+        Heard?.Invoke(s.clip.name, s.volume, pitch);
 #endif
         return s.clip.length / Mathf.Max(0.1f, pitch);
     }

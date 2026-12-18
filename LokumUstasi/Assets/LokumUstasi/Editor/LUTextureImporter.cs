@@ -20,7 +20,20 @@ public class LUTextureImporter : AssetPostprocessor
         ti.filterMode = FilterMode.Bilinear;
         ti.maxTextureSize = 2048;
         ti.textureCompression = TextureImporterCompression.CompressedHQ;
+        // telefonda ASTC: buyuk sahneler 6x6 (gozle fark yok, ~2,2 kat kucuk), kucuk parcalar 4x4 (keskin kalsin).
+        // 18.12: 4x4 ile Android paketi 191 MB oluyordu (Play siniri 200 MB).
+        ti.GetSourceTextureWidthAndHeight(out int w, out int h);
+        var fmt = Mathf.Max(w, h) > 768 ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.ASTC_4x4;
+        foreach (var plat in new[] { "Android", "iPhone" })
+        {
+            var s = ti.GetPlatformTextureSettings(plat);
+            s.overridden = true; s.maxTextureSize = 2048; s.format = fmt; s.compressionQuality = 100;
+            ti.SetPlatformTextureSettings(s);
+        }
     }
+
+    // surum degisince Unity butun gorselleri bu kurallarla yeniden ice aktarir
+    public override uint GetVersion() => 2;
 
     // Sesler: muzik ve ortam sesi akista (bellek dostu), kisa efektler bellekte hazir
     void OnPreprocessAudio()

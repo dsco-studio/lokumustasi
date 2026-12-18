@@ -132,6 +132,7 @@ public class LUCard : LUScreen
     // sonraki adimi calistirmadan kapat (ekran turu icin)
     public void CloseNow() { if (Visible) { done = null; Close(); } }
 
+    public override bool Back() { if (pages[at].no != null) Skip(); else Next(); return true; }
     void Close()
     {
         Hide(0.15f);

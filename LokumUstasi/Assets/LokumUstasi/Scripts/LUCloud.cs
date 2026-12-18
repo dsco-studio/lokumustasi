@@ -55,9 +55,14 @@ public static class LUCloud
         LUAnalytics.ApplyConsent();
         try
         {
-            if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
-            SignedIn = true;
-            await Sync();
+            try { await SignIn(); }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Lokum Ustasi: Game Center girisi olmadi, anonim devam: " + e.Message);
+                if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            }
+            SignedIn = AuthenticationService.Instance.IsSignedIn;
+            if (SignedIn) await Sync();
         }
         catch (Exception e)
         {
@@ -71,6 +76,36 @@ public static class LUCloud
     }
 
 #if LU_UGS
+    // Giris: iOS'ta Game Center (cihaz degisince ilerleme ayni hesaba gelir), olmazsa anonim.
+    // Daha once anonim girilmisse Game Center hesaba baglanir; Game Center baska bir hesaba bagliysa o hesaba gecilir
+    // (Sync daha ileri olan ilerlemeyi korur).
+    static async System.Threading.Tasks.Task SignIn()
+    {
+        var auth = AuthenticationService.Instance;
+        var gc = await LUGameCenter.Fetch();
+        if (gc == null)
+        {
+            if (!auth.IsSignedIn) await auth.SignInAnonymouslyAsync();
+            return;
+        }
+        const string K = "lu1_gcLinked";
+        if (!auth.IsSignedIn && !auth.SessionTokenExists)
+        {
+            await auth.SignInWithAppleGameCenterAsync(gc.sig, gc.id, gc.url, gc.salt, gc.ts);
+            PlayerPrefs.SetString(K, gc.id); PlayerPrefs.Save();
+            return;
+        }
+        if (!auth.IsSignedIn) await auth.SignInAnonymouslyAsync();   // kayitli oturum (anonim ya da Game Center)
+        if (PlayerPrefs.GetString(K, "") == gc.id) return;           // bu oturum zaten bu Game Center hesabina bagli
+        try { await auth.LinkWithAppleGameCenterAsync(gc.sig, gc.id, gc.url, gc.salt, gc.ts); }
+        catch (AuthenticationException e) when (e.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked)
+        {
+            auth.SignOut(true);
+            await auth.SignInWithAppleGameCenterAsync(gc.sig, gc.id, gc.url, gc.salt, gc.ts);
+        }
+        PlayerPrefs.SetString(K, gc.id); PlayerPrefs.Save();
+    }
+
     // buluttaki kayit daha ilerideyse onu yukle, degilse yereli buluta yaz
     static async System.Threading.Tasks.Task Sync()
     {
@@ -171,6 +206,40 @@ public static class LUAnalytics
             AnalyticsService.Instance.RecordEvent(e);
         }
         catch (Exception ex) { Debug.LogWarning("Lokum Ustasi: analitik: " + ex.Message); }
+#endif
+    }
+}
+
+// iOS Game Center kimlik dogrulama imzasi (Plugins/iOS/LUGameCenter.mm). Diger platformlarda null doner.
+public static class LUGameCenter
+{
+    [Serializable] public class Creds { public bool ok; public string id, url, sig, salt, ts; }
+    public class Result { public string id, url, sig, salt; public ulong ts; }
+
+#if UNITY_IOS && !UNITY_EDITOR
+    delegate void Callback(string json);
+    [System.Runtime.InteropServices.DllImport("__Internal")] static extern void LU_GCAuth(Callback cb);
+    static volatile string reply;
+
+    [AOT.MonoPInvokeCallback(typeof(Callback))]
+    static void OnReply(string json) { reply = json ?? "{}"; }
+#endif
+
+    // Game Center girisini bekler (en fazla ~25 sn; oyuncu giris penceresini kapatirsa anonim devam edilir)
+    public static async System.Threading.Tasks.Task<Result> Fetch()
+    {
+#if UNITY_IOS && !UNITY_EDITOR
+        reply = null;
+        try { LU_GCAuth(OnReply); } catch (Exception e) { Debug.LogWarning("Game Center: " + e.Message); return null; }
+        float until = Time.realtimeSinceStartup + 25f;
+        while (reply == null && Time.realtimeSinceStartup < until) await System.Threading.Tasks.Task.Yield();
+        if (reply == null) return null;
+        var c = JsonUtility.FromJson<Creds>(reply);
+        if (c == null || !c.ok || string.IsNullOrEmpty(c.sig) || !ulong.TryParse(c.ts, out var ts)) return null;
+        return new Result { id = c.id, url = c.url, sig = c.sig, salt = c.salt, ts = ts };
+#else
+        await System.Threading.Tasks.Task.CompletedTask;
+        return null;
 #endif
     }
 }

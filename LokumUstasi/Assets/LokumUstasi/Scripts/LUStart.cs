@@ -175,5 +175,6 @@ public class LUStart : LUScreen
         LUApp.I.StartLevel(list);
     }
 
+    public override bool Back() { Close(); return true; }
     void Close() => Hide(0.2f);
 }

@@ -1,7 +1,17 @@
-# Lokum Ustası — Devir Notu (17.12.2026, 15:37)
+# Lokum Ustası — Devir Notu (güncel: 18.12.2026, 10:45)
 
 > Yeni oturuma başlarken önce bunu, sonra `PROJE_DURUMU.md`'yi (özellikle en üstteki "Değişiklik günlüğü") oku.
 > Paket: `com.dsco.lokumustasi` · Kod öneki: `LU` · Unity projesi: `C:\LokumUstasi\LokumUstasi` · Unity 6000.6.12f1, URP 2D, arayüz kodla kurulan uGUI, Input System.
+
+## 0. Şu anki durum (18.12.2026)
+- Oyun yayına hazır: reklam (gerçek AdMob kimlikleri, GDPR/IDFA), satın alma, bildirim, bulut kaydı (UGS), geri tuşu, puanlama penceresi, ikon (katmanlı), açılış ekranı, sürüm 1.0.0.
+- Site yenilendi: `https://dsco-studio.github.io/` ve `/lokumustasi/` (tanıtım, `privacy.html`, `support.html`). Site deposu: `dsco-studio/dsco-studio.github.io`.
+- Kalanlar (Serkan "mağaza tarafını en son hallederiz" dedi):
+  1. Mağaza görselleri: LUCekim (Play'de **V**) ile video kareleri, `kurgu.py` için `plan.txt`, tanıtım videoları; ekran görüntülerinin EN ve Play çeşitleri → `C:\LokumUstasi\magaza\`.
+  2. Play Console: AAB yükleme (`Build/LokumUstasi-1.0.0-<kod>.aab`), beyanlar, IAP ürünleri, mağaza kaydı. İlk yüklemeden sonra **uygulama imzalama SHA-1** ile Play Games Services + Google OAuth web istemcisi → Unity Dashboard'a Google Play Games sağlayıcısı → Android'de Play Games ile bulut kaydı bağlama (kod henüz yok; iOS Game Center hazır).
+  3. App Store Connect: meta veriler, gizlilik etiketleri (bulut kaydı: oyuncu kimliği + oyun ilerlemesi; isteğe bağlı kullanım verisi), Game Center'ı sürümde aç, inceleme notu ve video; iOS CI (`lokumustasi-ios`).
+  4. Unity Dashboard'daki "Developer Data" ayarı (analitik için) Serkan'ın onayını bekliyor.
+  5. Gerçek cihaz testi: Serkan en sonda yapacak.
 
 ---
 

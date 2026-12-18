@@ -61,3 +61,7 @@ ArtAI/kullanilmayan/
 ArtAI/__pycache__/
 __pycache__/
 Claude outputs/
+
+# Unity sahne kurtarma yedekleri
+LokumUstasi/Assets/_Recovery/
+LokumUstasi/Assets/_Recovery.meta

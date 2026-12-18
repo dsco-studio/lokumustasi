@@ -19,6 +19,7 @@ public static class LUSave
     public static bool soundOn = true;
     public static float musicVol = 1f, sfxVol = 1f;
     public static bool vibrateOn = true, analyticsOn = true, noAds, masterPack;
+    public static bool notifyOn = true, notifyAsked;   // LUNotify
     public static long lastAdTicks;
     public static int levelsSinceAd;
     public static long saveStamp;
@@ -51,6 +52,8 @@ public static class LUSave
         analyticsOn = PlayerPrefs.GetInt(P + "analytics", 1) == 1;
         noAds = PlayerPrefs.GetInt(P + "noAds", 0) == 1;
         masterPack = PlayerPrefs.GetInt(P + "master", 0) == 1;
+        notifyOn = PlayerPrefs.GetInt(P + "notif", 1) == 1;
+        notifyAsked = PlayerPrefs.GetInt(P + "notifAsk", 0) == 1;
         long.TryParse(PlayerPrefs.GetString(P + "lastAd", "0"), out lastAdTicks);
         long.TryParse(PlayerPrefs.GetString(P + "stamp", "0"), out saveStamp);
         levelsSinceAd = PlayerPrefs.GetInt(P + "sinceAd", 0);
@@ -99,6 +102,8 @@ public static class LUSave
         PlayerPrefs.SetInt(P + "analytics", analyticsOn ? 1 : 0);
         PlayerPrefs.SetInt(P + "noAds", noAds ? 1 : 0);
         PlayerPrefs.SetInt(P + "master", masterPack ? 1 : 0);
+        PlayerPrefs.SetInt(P + "notif", notifyOn ? 1 : 0);
+        PlayerPrefs.SetInt(P + "notifAsk", notifyAsked ? 1 : 0);
         PlayerPrefs.SetString(P + "lastAd", lastAdTicks.ToString());
         saveStamp = System.DateTime.UtcNow.Ticks;
         PlayerPrefs.SetString(P + "stamp", saveStamp.ToString());

@@ -275,7 +275,8 @@ public class LUGift : LUScreen
         if (panel != null) foreach (Transform t in panel) if (t.name == "Parilti") Destroy(t.gameObject);
     }
 
-    void Close() { Hide(0.2f); LUApp.I.Menu.Refresh(); }
+    public override bool Back() { Close(); return true; }
+    void Close() { Hide(0.2f); LUApp.I.Menu.Refresh(); if (!LUGiftData.Available) LUNotify.Offer(); }
 
 #if UNITY_EDITOR
     public void ClaimDebug() => OnClaim();

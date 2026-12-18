@@ -193,6 +193,16 @@ public class LUMenu : LUScreen
         b.onClick.AddListener(() => LUAudio.Click());
     }
 
+    public override bool Back()
+    {
+        LUApp.I.Card.Open(new LUCard.Page
+        {
+            title = LULoc.T("exit.title"), text = LULoc.T("exit.d"), guy = "uzgun",
+            button = LULoc.T("exit.stay"), no = LULoc.T("exit.leave"), onNo = LUApp.QuitApp,
+        });
+        return true;
+    }
+
     void OpenDukkan() => LUApp.I.Dukkan.Show(0.2f);
     void OpenCarsi() => LUApp.I.Carsi.Show(0.2f);
 

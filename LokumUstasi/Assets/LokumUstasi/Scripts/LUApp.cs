@@ -52,6 +52,7 @@ public class LUApp : MonoBehaviour
         Application.targetFrameRate = 60;
         Screen.orientation = ScreenOrientation.Portrait;
         LUSave.Load();
+        LUNotify.Clear();
 
         SetupCamera();
         EnsureEventSystem();
@@ -197,6 +198,7 @@ public class LUApp : MonoBehaviour
 #if UNITY_EDITOR
         DebugKeys();
 #endif
+        BackKey();
         if (toastGroup != null)
         {
             float target = Time.unscaledTime < toastUntil ? 1f : 0f;
@@ -566,6 +568,27 @@ public class LUApp : MonoBehaviour
     }
 #endif
 
+    // Android geri tusu (Editor'de Esc): en ustteki pencere kapanir; oyunda cikis sorusu, ana sayfada oyundan cikis
+    void BackKey()
+    {
+        var k = UnityEngine.InputSystem.Keyboard.current;
+        if (k == null || !k.escapeKey.wasPressedThisFrame) return;
+        if (busy || LUAds.Busy || Menu == null || Touring) return;
+        LUScreen[] order = { Card, Guide, Settings, Carsi, StartPanel, Gift, Dukkan, Map, Result, Hud, Menu };
+        foreach (var s in order)
+            if (s != null && s.Visible) { if (s.Back()) { LUAudio.Click(); return; } }
+    }
+
+    public static void QuitApp()
+    {
+        LUSave.Save();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
     public void FadeThrough(Action mid, float outTime = 0.3f, float inTime = 0.4f)
     {
         if (busy) return;
@@ -770,6 +793,7 @@ public class LUApp : MonoBehaviour
             ShowMap();
             if (openShop) Dukkan.Show(0f);
             LUAudio.Music("muzik_anasayfa");
+            if (!openShop) LUReview.AfterWin(LUSave.level);
         }));
     }
 
@@ -796,10 +820,11 @@ public class LUApp : MonoBehaviour
     // arka plana alininca kaydet
     void OnApplicationPause(bool pause)
     {
-        if (pause) { LUSave.Save(); LUCloud.SaveNow(); }
+        if (pause) { LUSave.Save(); LUCloud.SaveNow(); LUNotify.Plan(); }
+        else LUNotify.Clear();
     }
 
-    void OnApplicationQuit() => LUSave.Save();
+    void OnApplicationQuit() { LUSave.Save(); LUNotify.Plan(); }
 
     void OnDestroy() { if (I == this) I = null; }
 }

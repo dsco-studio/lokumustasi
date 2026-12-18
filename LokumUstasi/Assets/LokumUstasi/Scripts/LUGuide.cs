@@ -80,5 +80,6 @@ public class LUGuide : LUScreen
     protected override void OnShow() { scroll.verticalNormalizedPosition = 1f; LUApp.I.RefreshInput(); }
     public void ScrollTo(float k) { scroll.verticalNormalizedPosition = k; }
 
+    public override bool Back() { Close(); return true; }
     void Close() { Hide(0.2f); LUApp.I.RefreshInput(); }
 }

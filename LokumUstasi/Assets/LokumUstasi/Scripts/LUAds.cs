@@ -16,22 +16,21 @@ public static class LUAds
     // ---------- AdMob reklam birimi kimlikleri ----------
     // D&S Co. yayinci kimligi: pub-3947173934640302
     // Uygulama kimlikleri (Google Mobile Ads > Settings'e girilecek):
-    //   iOS     (AdMob'da acilacak)  simdilik Google ornek kimligi
-    //   Android (AdMob'da acilacak)  simdilik Google ornek kimligi
+    //   (Editor/LUAdsSetup.cs asagidaki sabitleri eklenti ayarina kendisi yazar)
     // Gelistirme (Development Build) ve Editor'de Google'in TEST kimlikleri kullanilir, boylece
     // kendi reklamlarina tiklayip hesabin askiya alinmaz. Yayin derlemesinde gercek kimlikler devreye girer.
     // Bir yayin derlemesinde de test reklami gormek istersen Scripting Define Symbols'a LU_ADS_TEST ekle.
-    public const string AndroidAppId = "ca-app-pub-3940256099942544~3347511713";   // TODO: Lokum Ustasi Android uygulama kimligi
-    public const string IosAppId = "ca-app-pub-3940256099942544~1458002511";       // TODO: Lokum Ustasi iOS uygulama kimligi
+    public const string AndroidAppId = "ca-app-pub-3947173934640302~4073150833";   // Lokum Ustasi (Android)
+    public const string IosAppId = "ca-app-pub-3947173934640302~8583241486";       // Lokum Ustasi (iOS)
 
 #if UNITY_IOS
-    const string RealRewarded = "ca-app-pub-3940256099942544/1712485313";      // TODO
-    const string RealInterstitial = "ca-app-pub-3940256099942544/4411468910";  // TODO
+    const string RealRewarded = "ca-app-pub-3947173934640302/2395080960";      // LU iOS Odullu
+    const string RealInterstitial = "ca-app-pub-3947173934640302/9624860411";  // LU iOS Gecis
     const string TestRewarded = "ca-app-pub-3940256099942544/1712485313";
     const string TestInterstitial = "ca-app-pub-3940256099942544/4411468910";
 #else
-    const string RealRewarded = "ca-app-pub-3940256099942544/5224354917";      // TODO
-    const string RealInterstitial = "ca-app-pub-3940256099942544/1033173712";  // TODO
+    const string RealRewarded = "ca-app-pub-3947173934640302/5438203390";      // LU Android Odullu
+    const string RealInterstitial = "ca-app-pub-3947173934640302/6334325978";  // LU Android Gecis
     const string TestRewarded = "ca-app-pub-3940256099942544/5224354917";
     const string TestInterstitial = "ca-app-pub-3940256099942544/1033173712";
 #endif

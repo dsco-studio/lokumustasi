@@ -42,11 +42,22 @@ public static class LUAds
         {
 #if LU_ADS_TEST || UNITY_EDITOR
             return true;
+#elif UNITY_IOS
+            // iPhone'a dogrudan kurulan test derlemesi (ad-hoc): paketin icinde embedded.mobileprovision olur.
+            // App Store ve TestFlight derlemelerinde bu dosya yoktur, orada gercek reklamlar gelir.
+            if (Debug.isDebugBuild) return true;
+            if (adHoc < 0)
+            {
+                try { adHoc = System.IO.File.Exists(System.IO.Path.Combine(Application.dataPath, "..", "embedded.mobileprovision")) ? 1 : 0; }
+                catch { adHoc = 0; }
+            }
+            return adHoc == 1;
 #else
             return Debug.isDebugBuild;
 #endif
         }
     }
+    static int adHoc = -1;
     static string RewardedId => UseTestAds ? TestRewarded : RealRewarded;
     static string InterstitialId => UseTestAds ? TestInterstitial : RealInterstitial;
 

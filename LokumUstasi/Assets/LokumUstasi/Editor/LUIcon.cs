@@ -16,8 +16,10 @@ public static class LUIcon
     const string Main = "Assets/LokumUstasi/Ikon/ikon.png";
     const string Fore = "Assets/LokumUstasi/Ikon/ikon_on.png";
     const string Back = "Assets/LokumUstasi/Ikon/ikon_arka.png";
-    const string Logo = "Assets/LokumUstasi/Marka/dsco_amblem.png";
-    const string SplashBg = "Assets/LokumUstasi/Marka/acilis_arka.png";
+    // Logo arka plana gomulu (Resources/Art/Acilis/acilis_tam.png): yukleme uzasa da ekranda kalir, oyun ayni
+    // resimle baslar (LUApp.BootCover). Unity'nin logo listesine yalniz gorunmez bir kare konur (sure icin).
+    const string Logo = "Assets/LokumUstasi/Marka/bos.png";
+    const string SplashBg = "Assets/LokumUstasi/Resources/Art/Acilis/acilis_tam.png";
     public const string Version = "1.0.0";
     static readonly Color Navy = new Color32(14, 24, 56, 255);
 
@@ -107,6 +109,7 @@ public static class LUIcon
             && PlayerSettings.SplashScreen.backgroundColor == Navy
             && PlayerSettings.SplashScreen.background == bg
             && PlayerSettings.SplashScreen.backgroundPortrait == bg
+            && PlayerSettings.SplashScreen.animationMode == PlayerSettings.SplashScreen.AnimationMode.Static
             && PlayerSettings.SplashScreen.logos != null && PlayerSettings.SplashScreen.logos.Length == 1
             && PlayerSettings.SplashScreen.logos[0].logo == logo;
         if (ok) return false;
@@ -114,13 +117,13 @@ public static class LUIcon
         PlayerSettings.SplashScreen.show = true;
         PlayerSettings.SplashScreen.showUnityLogo = false;
         PlayerSettings.SplashScreen.drawMode = PlayerSettings.SplashScreen.DrawMode.AllSequential;
-        PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Dolly;
+        PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Static;
         PlayerSettings.SplashScreen.backgroundColor = Navy;
         PlayerSettings.SplashScreen.background = bg;
         PlayerSettings.SplashScreen.backgroundPortrait = bg;
         PlayerSettings.SplashScreen.overlayOpacity = 0f;
         PlayerSettings.SplashScreen.blurBackgroundImage = false;
-        PlayerSettings.SplashScreen.logos = new[] { PlayerSettings.SplashScreenLogo.Create(2.2f, logo) };
+        PlayerSettings.SplashScreen.logos = new[] { PlayerSettings.SplashScreenLogo.Create(2f, logo) };
         return true;
     }
 }

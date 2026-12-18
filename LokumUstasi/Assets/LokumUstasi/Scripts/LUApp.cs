@@ -74,7 +74,7 @@ public class LUApp : MonoBehaviour
 
         Menu.Show(0f);
         LUAudio.Music("muzik_anasayfa");
-        StartCoroutine(LUUI.Fade(fader, 0f, 0.6f));
+        StartCoroutine(BootCover());
 
         StartCoroutine(LUAds.InitRoutine());
         LUCloud.Init();
@@ -157,6 +157,27 @@ public class LUApp : MonoBehaviour
         sc.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;   // en az 1080x1920: uzun telefonda yukseklik, tablette genislik artar
         go.AddComponent<GraphicRaycaster>();
         UIRoot = (RectTransform)go.transform;
+    }
+
+    // Acilis ekraninin (Unity splash) aynisi: logolu cini zemin. Oyun ilk karede bununla baslar ve
+    // ana sayfaya yumusakca gecer; boylece splash bitince logosuz bos zemin ya da siyah kare gorunmez.
+    IEnumerator BootCover()
+    {
+        var sp = LUSkin.Art("Acilis/acilis_tam");
+        if (sp == null) { yield return LUUI.Fade(fader, 0f, 0.6f); yield break; }
+        var img = LUUI.Img(UIRoot, "AcilisKapak", sp, Color.white, true);
+        LUUI.Stretch(img.rectTransform);
+        img.preserveAspect = false;
+        var fit = img.gameObject.AddComponent<AspectRatioFitter>();
+        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fit.aspectRatio = sp.rect.width / sp.rect.height;
+        var g = LUUI.Group(img.gameObject);
+        g.alpha = 1f;
+        fader.alpha = 0f;
+        img.transform.SetAsLastSibling();
+        yield return new WaitForSecondsRealtime(0.35f);
+        yield return LUUI.Fade(g, 0f, 0.6f);
+        Destroy(img.gameObject);
     }
 
     void BuildFader()

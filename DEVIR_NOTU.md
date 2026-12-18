@@ -7,9 +7,9 @@
 - Oyun yayına hazır: reklam (gerçek AdMob kimlikleri, GDPR/IDFA), satın alma, bildirim, bulut kaydı (UGS), geri tuşu, puanlama penceresi, ikon (katmanlı), açılış ekranı, sürüm 1.0.0.
 - Site yenilendi: `https://dsco-studio.github.io/` ve `/lokumustasi/` (tanıtım, `privacy.html`, `support.html`). Site deposu: `dsco-studio/dsco-studio.github.io`.
 - Kalanlar (Serkan "mağaza tarafını en son hallederiz" dedi):
-  1. ~~Mağaza görselleri~~ **TAMAM (18.12 15:15):** `magaza/` altında ios/play × tr/en ekran görüntüleri, `kapak/`, `metinler.md`, `video/` (Apple önizleme + Play tanıtım, TR/EN). Videolar Serkan onaylayınca `LokumUstasi/Build/cekim` silinir.
+  1. ~~Mağaza görselleri~~ **TAMAM (18.12 15:15):** `magaza/` altında ios/play × tr/en ekran görüntüleri, `kapak/`, `metinler.md`, `video/` (Apple önizleme + Play tanıtım, TR/EN). Videolar onaylandı, kayıt klasörü silindi.
   2. Play Console: AAB yükleme (`Build/LokumUstasi-1.0.0-<kod>.aab`), beyanlar, IAP ürünleri, mağaza kaydı. İlk yüklemeden sonra **uygulama imzalama SHA-1** ile Play Games Services + Google OAuth web istemcisi → Unity Dashboard'a Google Play Games sağlayıcısı → Android'de Play Games ile bulut kaydı bağlama (kod henüz yok; iOS Game Center hazır).
-  3. App Store Connect: meta veriler, gizlilik etiketleri (bulut kaydı: oyuncu kimliği + oyun ilerlemesi; isteğe bağlı kullanım verisi), Game Center'ı sürümde aç, inceleme notu ve video; iOS CI (`lokumustasi-ios`).
+  3. App Store Connect: Claude'un yapacakları TAMAM (18.12 16:50; meta veri EN+TR, derleme 12, Game Center, yaş 4+, fiyat, 5 IAP taslağı, gizlilik veri türleri). Serkan'a kalan: İçerik hakları beyanı, ekran görüntüleri + önizleme videoları (`magaza/ios_en`, `ios_tr`, `video/onizleme_*_apple.mp4`), inceleme eki `video/inceleme_kaydi_ios.mp4`, gizlilik "Publish", "Add for Review" (5 IAP dahil) ve gönderim.
   4. Unity Dashboard'daki "Developer Data" ayarı (analitik için) Serkan'ın onayını bekliyor.
   5. ✅ iPhone testi 18.12 14:12'de tamam (1.0.0 (12)). iOS derlemesi artık Codemagic'te (bkz. PROJE_DURUMU günlüğü 13:40). Test kurulum sayfası `lokumustasi/kur/` Apple incelemesine gönderince silinecek.
 

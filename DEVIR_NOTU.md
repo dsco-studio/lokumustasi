@@ -11,7 +11,7 @@
   2. Play Console: AAB yükleme (`Build/LokumUstasi-1.0.0-<kod>.aab`), beyanlar, IAP ürünleri, mağaza kaydı. İlk yüklemeden sonra **uygulama imzalama SHA-1** ile Play Games Services + Google OAuth web istemcisi → Unity Dashboard'a Google Play Games sağlayıcısı → Android'de Play Games ile bulut kaydı bağlama (kod henüz yok; iOS Game Center hazır).
   3. App Store Connect: meta veriler, gizlilik etiketleri (bulut kaydı: oyuncu kimliği + oyun ilerlemesi; isteğe bağlı kullanım verisi), Game Center'ı sürümde aç, inceleme notu ve video; iOS CI (`lokumustasi-ios`).
   4. Unity Dashboard'daki "Developer Data" ayarı (analitik için) Serkan'ın onayını bekliyor.
-  5. Gerçek cihaz testi: Serkan en sonda yapacak.
+  5. ✅ iPhone testi 18.12 14:12'de tamam (1.0.0 (12)). iOS derlemesi artık Codemagic'te (bkz. PROJE_DURUMU günlüğü 13:40). Test kurulum sayfası `lokumustasi/kur/` Apple incelemesine gönderince silinecek.
 
 ---
 

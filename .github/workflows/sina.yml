@@ -1,0 +1,11 @@
+name: Sina
+on: { push: { branches: [bulut-sina] } }
+permissions: { contents: read }
+jobs:
+  s:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    env: { U: "${{ secrets.UNITY_USERNAME }}", P: "${{ secrets.UNITY_PASSWORD }}", K: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" }
+    steps:
+      - run: |
+          for v in U P K; do eval "x=\$$v"; [ -n "$x" ] && echo "$v var" || echo "$v yok"; done

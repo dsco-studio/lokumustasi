@@ -653,7 +653,9 @@ public class LUBoardView : MonoBehaviour
         Changed?.Invoke();
         yield return new WaitForSeconds(0.08f);
         // alt siradaki tatlilar tabaga dokulur
-        yield return PlayStep(B.SpillBottom(), true);
+        var dk = B.SpillBottom();
+        LUSenlikData.Spun(dk.destroyed.Count);   // haftalik Cevirme Senligi sayaci
+        yield return PlayStep(dk, true);
         yield return Settle();
     }
 

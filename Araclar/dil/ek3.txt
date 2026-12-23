@@ -1,0 +1,45 @@
+day.title|Tablett des Tages|Bandeja del día|Plateau du jour|Vassoio del giorno|Bandeja do dia
+day.tag|Täglich|Diaria|Du jour|Del giorno|Do dia
+day.nav|Tagestablett|Diaria|Du jour|Del giorno|Do dia
+day.sub|Jeden Tag ein Tablett, eine Belohnung|Una bandeja y un premio al día|Un plateau et une récompense par jour|Un vassoio e un premio al giorno|Uma bandeja e um prêmio por dia
+day.say|Das Tablett von heute ist fertig. Schaffe es und verlängere deine Serie!|La bandeja de hoy está lista. ¡Complétala y alarga tu racha!|Le plateau du jour est prêt. Réussis-le et prolonge ta série !|Il vassoio di oggi è pronto. Completalo e allunga la serie!|A bandeja de hoje está pronta. Complete e aumente sua sequência!
+day.tomorrow|Das heutige Tablett ist geschafft. Morgen kommt ein neues!|La bandeja de hoy está completa. ¡Mañana llega otra!|Le plateau du jour est terminé. Un nouveau arrive demain !|Il vassoio di oggi è completo. Domani ne arriva un altro!|A bandeja de hoje está completa. Amanhã tem outra!
+day.play|Tablett starten|Empezar|Commencer|Inizia|Começar
+day.once|Du darfst es beliebig oft versuchen|Inténtalo cuantas veces quieras|Autant d'essais que tu veux|Riprova quante volte vuoi|Tente quantas vezes quiser
+day.next|Neues Tablett in {0} Std. {1} Min.|Próxima bandeja en {0} h {1} min|Prochain plateau dans {0} h {1} min|Nuovo vassoio tra {0} h {1} min|Nova bandeja em {0} h {1} min
+day.streak|Tage in Folge: {0}|Días seguidos: {0}|Jours d'affilée : {0}|Giorni di fila: {0}|Dias seguidos: {0}
+day.streak0|Starte heute deine Serie|Empieza tu racha hoy|Commence ta série aujourd'hui|Inizia oggi la tua serie|Comece sua sequência hoje
+day.won|Geschafft!|¡Bandeja lista!|Plateau réussi !|Vassoio completo!|Bandeja completa!
+day.wonSay|Gut gemacht! {0} Tage in Folge.|¡Bien hecho! {0} días seguidos.|Bravo ! {0} jours d'affilée.|Ben fatto! {0} giorni di fila.|Muito bem! {0} dias seguidos.
+day.wonSay1|Gut gemacht! Deine Serie hat begonnen.|¡Bien hecho! Tu racha ha empezado.|Bravo ! Ta série commence.|Ben fatto! La tua serie è iniziata.|Muito bem! Sua sequência começou.
+day.done|Weiter|Continuar|Continuer|Continua|Continuar
+fest.title|Dreh-Festival|Fiesta del giro|Fête du plateau|Festa del giro|Festa do giro
+fest.nav|Festival|Fiesta|Fête|Festa|Festa
+fest.say|Jede Süßigkeit, die beim Drehen herausfällt, zählt fürs Festival.|Cada dulce que cae al girar la bandeja cuenta para la fiesta.|Chaque douceur qui tombe quand tu tournes le plateau compte pour la fête.|Ogni dolce che cade quando giri il vassoio conta per la festa.|Cada doce que cai ao girar a bandeja conta para a festa.
+fest.full|Festival geschafft! Am Montag beginnt ein neues.|¡Fiesta completa! El lunes empieza otra.|Fête terminée ! Une nouvelle commence lundi.|Festa completata! Lunedì ne inizia un'altra.|Festa completa! Na segunda começa outra.
+fest.left|Tage übrig: {0}|Días restantes: {0}|Jours restants : {0}|Giorni rimasti: {0}|Dias restantes: {0}
+rz.title|Meisterabzeichen|Insignias de maestro|Insignes de maître|Distintivi da maestro|Insígnias de mestre
+rz.nav|Abzeichen|Insignias|Insignes|Distintivi|Insígnias
+rz.count|{0} / {1} Abzeichen|{0} / {1} insignias|{0} / {1} insignes|{0} / {1} distintivi|{0} / {1} insígnias
+rz.take|Holen|Cobrar|Prendre|Ritira|Pegar
+rz.d.level|Schaffe {0} Level|Completa {0} niveles|Termine {0} niveaux|Completa {0} livelli|Complete {0} níveis
+rz.d.spin|Drehe das Tablett {0}-mal|Gira la bandeja {0} veces|Tourne le plateau {0} fois|Gira il vassoio {0} volte|Gire a bandeja {0} vezes
+rz.d.special|Erstelle {0} Spezialteile|Crea {0} piezas especiales|Crée {0} pièces spéciales|Crea {0} pezzi speciali|Crie {0} peças especiais
+rz.d.bake|Backe {0} Baklava|Hornea {0} baklavas|Cuis {0} baklavas|Inforna {0} baklava|Asse {0} baklavas
+rz.d.day|Tagestablett: {0} Tage in Folge|Racha diaria de {0} días|Série quotidienne de {0} jours|Serie giornaliera di {0} giorni|Sequência diária de {0} dias
+rz.d.streak|Gewinne {0} Level in Folge|Gana {0} niveles seguidos|Gagne {0} niveaux d'affilée|Vinci {0} livelli di fila|Vença {0} níveis seguidos
+rz.d.repair|Schließe {0} Reparaturen ab|Completa {0} reparaciones|Termine {0} réparations|Completa {0} riparazioni|Faça {0} reparos
+rz.cirak|Lehrling|Aprendiz|Apprenti|Apprendista|Aprendiz
+rz.cambaz|Tablett-Jongleur|Malabarista|Jongleur de plateaux|Giocoliere di vassoi|Malabarista
+rz.kalfa|Geselle|Oficial|Compagnon|Aiuto pasticciere|Ajudante
+rz.sihir|Zuckerzauber|Magia de azúcar|Magie du sucre|Magia di zucchero|Magia de açúcar
+rz.baklava|Baklava-Meister|Maestro del baklava|Maître baklava|Maestro della baklava|Mestre do baklava
+rz.hafta|Meister der Woche|Maestro de la semana|Maître de la semaine|Maestro della settimana|Mestre da semana
+rz.durmaz|Unaufhaltsam|Imparable|Inarrêtable|Inarrestabile|Imparável
+rz.usta|Meister|Maestro|Maître|Maestro|Mestre
+rz.dolap|Karussell|Carrusel|Manège|Giostra|Carrossel
+rz.gurur|Stolz des Ladens|Orgullo de la tienda|Fierté de la boutique|Orgoglio del negozio|Orgulho da loja
+rz.saray|Hofkonditor|Repostero de palacio|Confiseur du palais|Pasticciere di corte|Confeiteiro do palácio
+rz.sultan|Sultan der Süßigkeiten|Sultán de los dulces|Sultan des douceurs|Sultano dei dolci|Sultão dos doces
+set.calm|Weniger Bewegung|Menos movimiento|Moins de mouvement|Meno movimento|Menos movimento
+set.big|Größere Schrift|Texto más grande|Texte plus grand|Testo più grande|Texto maior

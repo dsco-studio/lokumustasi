@@ -53,7 +53,7 @@ public class LUGuide : LUScreen
 
     void Update()
     {
-        if (guy == null) return;
+        if (guy == null || LUSave.calm) return;
         float t = Time.unscaledTime, s = 1f + 0.018f * Mathf.Sin(t * 3f);
         guy.localScale = new Vector3(2f - s, s, 1f);
         guy.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.7f) * 2f);

@@ -233,7 +233,7 @@ public class LUResult : LUScreen
         LUAudio.Gift(); LUAudio.Vibe();
         StartCoroutine(LUUI.Pop(bigChest, 0.5f, 0.75f));
         StartCoroutine(LUUI.Pop(glow.transform, 0.6f, 0.1f));
-        for (int i = 0; i < 26; i++) StartCoroutine(Spark(i));
+        for (int i = 0; i < (LUSave.calm ? 0 : 26); i++) StartCoroutine(Spark(i));
         yield return LUUI.Pop(layerRibbon, 0.4f, 0.2f);
         LUAudio.Coin();
         yield return LUUI.Pop(goldTile, 0.35f, 0.3f);
@@ -279,7 +279,7 @@ public class LUResult : LUScreen
     void Update()
     {
         if (!Visible) return;
-        float t = Time.unscaledTime;
+        float t = LUSave.calm ? 0f : Time.unscaledTime;
         if (loseBox.gameObject.activeSelf)
         {
             adBtn.root.localScale = Vector3.one * (1f + 0.018f * Mathf.Sin(t * 3f));
@@ -388,7 +388,8 @@ public class LUResult : LUScreen
         {
             t += Time.unscaledDeltaTime;
             float grow = Mathf.Clamp01(t / 0.4f), lift = 0f, sy = 1f, rot = 0f;
-            if (mood == 0)
+            if (LUSave.calm) { }   // sakin hareket: cirak yerinde durur
+            else if (mood == 0)
             {
                 // ilk uc ziplayis art arda, sonra ara sira
                 float span = t < 2.5f ? 0.72f : 2.6f, c = (t < 2.5f ? t - 0.34f : t - 2.5f) % span;
@@ -445,7 +446,7 @@ public class LUResult : LUScreen
             shown++;
         }
         // seri varsa uyari; reklam hakki bittiyse tek kart ortada
-        bool streak = LUSave.winStreak > 0, ad = LUBonus.CanWatchMoves;
+        bool streak = LUSave.winStreak > 0 && !LUGunData.Playing, ad = LUBonus.CanWatchMoves;   // gunun tepsisi seriyi bozmaz
         streakPill.gameObject.SetActive(streak);
         streakText.text = LULoc.F("lose.streakRisk", LUSave.winStreak);
         float y = streak ? -690f : -590f;
@@ -470,7 +471,7 @@ public class LUResult : LUScreen
     public void Leave(bool retry)
     {
         System.Action<bool> go = keep => { if (retry) LUApp.I.RetryLevel(keep); else LUApp.I.QuitLevel(keep); };
-        if (!streakOffered && LUBonus.CanSaveStreak) { streakOffered = true; LUBonus.OfferStreak(go); return; }
+        if (!streakOffered && !LUGunData.Playing && LUBonus.CanSaveStreak) { streakOffered = true; LUBonus.OfferStreak(go); return; }
         go(false);
     }
 

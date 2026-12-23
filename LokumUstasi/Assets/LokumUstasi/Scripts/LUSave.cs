@@ -14,12 +14,16 @@ public static class LUSave
     public static int chest;                          // lokum sandigi dolulugu (LUChest)
     public static int adDay, adBoosters, adCoins;     // gunluk odullu reklam haklari (LUBonus)
     public static int tipsSeen;                       // bit maskesi: gosterilen ipuclari
+    public static int dayWon, dayStreak, dayBest, dayMap, dayMapDay;   // Gunun Tepsisi (LUGunData)
+    public static int festWeek, festN, festTaken;     // haftalik Cevirme Senligi (LUSenlikData)
+    public static int stSpin, stSpill, stBake, stSpecial, bestStreak, badges;   // Ustalik Nisanlari (LURozetData)
     public static string lang = "tr";
 
     public static bool soundOn = true;
     public static float musicVol = 1f, sfxVol = 1f;
     public static bool vibrateOn = true, analyticsOn = true, noAds, masterPack;
     public static bool notifyOn = true, notifyAsked;   // LUNotify
+    public static bool calm, bigText;                  // sakin hareket, buyuk yazi (Ayarlar)
     public static long lastAdTicks;
     public static int levelsSinceAd;
     public static long saveStamp;
@@ -29,6 +33,16 @@ public static class LUSave
     // Kayit okunmadan yazilmaz: Play sirasinda kod yenilenirse (alan yeniden yuklenir, degerler sifirlanir)
     // sifirlar ilerlemenin ustune yazilmasin.
     static bool loaded;
+
+    // 1.1 sayaclari: yerel kayit, sifirlama ve bulut goruntusu ayni listeden okunur
+    static readonly (string ad, System.Func<int> oku, System.Action<int> yaz)[] Ek =
+    {
+        ("dayWon", () => dayWon, v => dayWon = v), ("dayStreak", () => dayStreak, v => dayStreak = v), ("dayBest", () => dayBest, v => dayBest = v), ("dayMap", () => dayMap, v => dayMap = v), ("dayMapDay", () => dayMapDay, v => dayMapDay = v),
+        ("festWeek", () => festWeek, v => festWeek = v), ("festN", () => festN, v => festN = v), ("festTaken", () => festTaken, v => festTaken = v),
+        ("stSpin", () => stSpin, v => stSpin = v), ("stSpill", () => stSpill, v => stSpill = v), ("stBake", () => stBake, v => stBake = v), ("stSpecial", () => stSpecial, v => stSpecial = v), ("bestStreak", () => bestStreak, v => bestStreak = v), ("badges", () => badges, v => badges = v),
+    };
+
+    public static void EkOku() { for (int i = 0; i < Ek.Length; i++) Ek[i].yaz(PlayerPrefs.GetInt(P + Ek[i].ad, 0)); }
 
     public static void Load()
     {
@@ -43,6 +57,9 @@ public static class LUSave
         mapLevel = PlayerPrefs.GetInt(P + "map", level);
         giftDay = PlayerPrefs.GetInt(P + "giftDay", 0); giftCount = PlayerPrefs.GetInt(P + "giftN", 0);
         chest = PlayerPrefs.GetInt(P + "chest", 0);
+        EkOku();
+        bestStreak = Mathf.Max(bestStreak, winStreak);
+        calm = PlayerPrefs.GetInt(P + "calm", 0) == 1; bigText = PlayerPrefs.GetInt(P + "big", 0) == 1;
         adDay = PlayerPrefs.GetInt(P + "adDay", 0); adBoosters = PlayerPrefs.GetInt(P + "adB", 0); adCoins = PlayerPrefs.GetInt(P + "adC", 0);
         lang = PlayerPrefs.GetString(P + "lang", LULoc.DefaultLang());
         // 1.1: yeni diller geldi. Ingilizce kalmis Alman, Ispanyol, Fransiz... telefonlari bir kez kendi diline gecer
@@ -100,6 +117,8 @@ public static class LUSave
         PlayerPrefs.SetInt(P + "map", mapLevel);
         PlayerPrefs.SetInt(P + "giftDay", giftDay); PlayerPrefs.SetInt(P + "giftN", giftCount);
         PlayerPrefs.SetInt(P + "chest", chest);
+        for (int i = 0; i < Ek.Length; i++) PlayerPrefs.SetInt(P + Ek[i].ad, Ek[i].oku());
+        PlayerPrefs.SetInt(P + "calm", calm ? 1 : 0); PlayerPrefs.SetInt(P + "big", bigText ? 1 : 0);
         PlayerPrefs.SetInt(P + "adDay", adDay); PlayerPrefs.SetInt(P + "adB", adBoosters); PlayerPrefs.SetInt(P + "adC", adCoins);
         PlayerPrefs.SetString(P + "lang", lang);
         PlayerPrefs.SetInt(P + "sound", soundOn ? 1 : 0);
@@ -124,6 +143,7 @@ public static class LUSave
         string keepLang = lang;
         foreach (var k in new[] { "level", "coins", "stars", "tasks", "streak", "tips", "map", "lastAd", "sinceAd", "chest" })
             PlayerPrefs.DeleteKey(P + k);
+        foreach (var e in Ek) PlayerPrefs.DeleteKey(P + e.ad);
         for (int i = 0; i < boosters.Length; i++) PlayerPrefs.DeleteKey(P + "b" + i);
         PlayerPrefs.Save();
         Load();
@@ -136,7 +156,7 @@ public static class LUSave
     class Snapshot
     {
         public int v = 1, level, coins, stars, tasks, streak, tips, giftDay, giftCount, chest;
-        public int[] boosters;
+        public int[] boosters, ek;   // ek: 1.1 sayaclari (Ek listesinin sirasiyla)
         public bool noAds, master;
         public string stamp;
     }
@@ -146,7 +166,7 @@ public static class LUSave
         var s = new Snapshot
         {
             level = level, coins = coins, stars = stars, tasks = tasksDone, streak = winStreak, tips = tipsSeen, giftDay = giftDay, giftCount = giftCount, chest = chest,
-            boosters = boosters, noAds = noAds, master = masterPack, stamp = saveStamp.ToString()
+            boosters = boosters, ek = System.Array.ConvertAll(Ek, e => e.oku()), noAds = noAds, master = masterPack, stamp = saveStamp.ToString()
         };
         return JsonUtility.ToJson(s);
     }
@@ -160,6 +180,7 @@ public static class LUSave
         // hediye: iki kayittan ileride olan gecerli (baska cihazda ayni gun ikinci kez alinmasin)
         if (s.giftDay > giftDay) { giftDay = s.giftDay; giftCount = Mathf.Max(giftCount, s.giftCount); }
         if (s.boosters != null) for (int i = 0; i < boosters.Length && i < s.boosters.Length; i++) boosters[i] = s.boosters[i];
+        if (s.ek != null) for (int i = 0; i < Ek.Length && i < s.ek.Length; i++) Ek[i].yaz(s.ek[i]);
         noAds |= s.noAds; masterPack |= s.master;   // satin alinanlar asla geri alinmaz
         Save();
         return true;

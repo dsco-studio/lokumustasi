@@ -173,6 +173,7 @@ Renk körlüğü için siluetler zorunlu.
 
 ## Değişiklik günlüğü
 
+- **23 Ara 2026 09:55 (bulut, 1.1 hazırlığı)** — Üç yeni bölüm yazıldı (derleme bekliyor, tip denetimi temiz): **Günün Tepsisi** (`LUGunluk.cs`: 10. bölümden sonra her gün tek özel tepsi, 60→180 altın, 7. günde Sürahi; bölüm/seri/sandığı etkilemez), **Çevirme Şenliği** (`LUSenlik.cs`: haftalık, tepsi çevrilince dökülen tatlılar sayılır, 60/150/300 eşiği, pazartesi yenilenir), **Ustalık Nişanları** (`LURozet.cs`: 12 hedef, altın ödüllü). Ortak pencere iskeleti `LUPencere.cs`. Ayarlar'a **Sakin hareket** ve **Büyük yazı** eklendi. Ana sayfada yan düğmeler (`LUMenu.Yan`). Kayıt: `LUSave.Ek` listesi (yerel + bulut). Metinler 7 dil: `LULoc.cs` (tr,en) + `Araclar/dil/ek3.txt` → `yap.py`. Editörde **F11** = yeni ekranların turu (`Build/ekranlar/y_*.png`). Yapılacak: Unity'de derle, F11 turuna bak, sonra 1.1 derlemesi (1.0.0 onaylanınca).
 - **23.12.2026 09:05 · bulut (gece)** — **1.1 hazırlığı (yalnız kod; DERLENMEDİ):** Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce (303 metin + 56 dükkân adı: `Araclar/dil/ek1.txt, ek2.txt, yap.py` → `Scripts/LULocEk.cs` ÜRETİLMİŞ dosya), dil seçici (`LUSettings.cs`), uzun yazı kutuya sığar (`LUSigdir.cs`), temiz Google yedeği (`Editor/LUAdsSetup.cs` → `Yedek()`), oynanabilir reklam. Bulut derlemesi yapılamadı: gizli depoda GitHub'ın ücretsiz dakikaları bitti (1 Ocak'ta yenilenir). Tip denetimi temiz. Açılınca ilk iş: ekran turu. 1.0.0 Apple incelemesinde, dokunulmadı.
 
 

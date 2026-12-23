@@ -190,7 +190,7 @@ public class LUGift : LUScreen
     void Update()
     {
         float t = Time.unscaledTime;
-        if (guy != null)
+        if (guy != null && !LUSave.calm)
         {
             float s = 1f + 0.018f * Mathf.Sin(t * 3f);
             guy.rectTransform.localScale = new Vector3(2f - s, s, 1f);
@@ -248,7 +248,7 @@ public class LUGift : LUScreen
         StartCoroutine(LUUI.Pop(cells[d].check.transform, 0.45f, 2.2f));
         StartCoroutine(LUUI.Pop(guy.transform.parent.Find("Levha"), 0.35f, 0.85f));
         bool big = LUGiftData.IsBig(d);
-        for (int i = 0; i < (big ? 22 : 10); i++) StartCoroutine(Spark(cells[d].root, i));
+        for (int i = 0; i < (LUSave.calm ? 0 : big ? 22 : 10); i++) StartCoroutine(Spark(cells[d].root, i));
     }
 
     // hediyeden sacilan altin ve yildizlar

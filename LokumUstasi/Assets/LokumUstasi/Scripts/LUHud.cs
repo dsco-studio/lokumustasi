@@ -202,7 +202,7 @@ public class LUHud : LUScreen
             LUUI.Place(chk.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 12), new Vector2(66, 66), new Vector2(0.5f, 0f));
             goalSlots.Add((icon, cnt, chk));
         }
-        levelText.text = LULoc.F("hud.level", V.Def.number);
+        levelText.text = LUGunData.Playing ? LULoc.T("day.tag") : LULoc.F("hud.level", V.Def.number);
         rotatePopup.gameObject.SetActive(false);
         bool rot = V.B.rotateMax > 0;
         rotateBtn.root.gameObject.SetActive(rot);

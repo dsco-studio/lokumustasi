@@ -14,6 +14,7 @@ public class LUMenu : LUScreen
     LUSceneView shop;
     RectTransform streakCup;
     readonly Image[] streakSlots = new Image[3], streakStones = new Image[3];
+    RectTransform dayBtn, festBtn, rozBtn, dayBadge, festBadge, rozBadge;   // yan dugmeler (1.1)
     float nextCheck;
 
     protected override void Build()
@@ -98,7 +99,28 @@ public class LUMenu : LUScreen
         stk.raycastTarget = true;
         Tap(stk, () => LUApp.I.Card.Open(LUCard.Page.Of(LUInfo.Streak)));
 
+        // yan dugmeler: solda Gunun Tepsisi ve Nisanlar, sagda Cevirme Senligi (bolum ilerledikce acilir)
+        dayBtn = Yan(full, "GununTepsisi", "menu_takvim", "day.nav", 0f, 0.375f, () => LUApp.I.Gunluk.Ac(), out dayBadge);
+        rozBtn = Yan(full, "Nisanlar", "menu_kupa", "rz.nav", 0f, 0.503f, () => LUApp.I.Rozet.Show(0.2f), out rozBadge);
+        festBtn = Yan(full, "Senlik", "ikon_cevir_sag", "fest.nav", 1f, 0.375f, () => LUApp.I.Senlik.Show(0.2f), out festBadge);
+
         BuildNav();
+    }
+
+    // cini yuvarlak dugme + altinda ad plakasi; isaret: alinacak odul ya da oynanmamis tepsi var
+    RectTransform Yan(RectTransform full, string name, string icon, string key, float ax, float ay, UnityEngine.Events.UnityAction onTap, out RectTransform badge)
+    {
+        var cell = LUUI.Img(full, name, null, new Color(0, 0, 0, 0), true);
+        var rt = LUUI.Place(cell.rectTransform, new Vector2(ax, 1 - ay), new Vector2(ax < 0.5f ? 112 : -112, 0), new Vector2(200, 226), new Vector2(0.5f, 0.5f));
+        var yuv = LUUI.Img(rt, "Yuvar", LUSkin.Art("UI/yuvar_mavi"), Color.white);
+        LUUI.Place(yuv.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(168, 168), new Vector2(0.5f, 1f));
+        var ic = LUUI.Img(yuv.rectTransform, "Ikon", LUSkin.Icon(icon), Color.white); LUUI.Stretch(ic.rectTransform, 32, 32, 32, 32);
+        var tag = LUUI.Img(rt, "Plaka", null, Color.white); LUSkin.Use(tag, "UI/etiket", new Vector4(96, 59, 96, 59));
+        LUUI.Place(tag.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 2), new Vector2(204, 58), new Vector2(0.5f, 0f));
+        var t = LUUI.OneLine(LUUI.Txt(tag.rectTransform, "Yazi", LULoc.T(key), 32, LUUI.Ink, true), 18); LUUI.Stretch(t.rectTransform, 16, 4, 16, 4);
+        LUUI.Badge(rt, "Uyari", "!", 40, 60, out badge); LUUI.Place(badge, new Vector2(0.5f, 1f), new Vector2(62, -26), new Vector2(60, 60), new Vector2(0.5f, 0.5f));
+        Tap(cell, onTap);
+        return rt;
     }
 
     // kemerli duvar + acikligin arkasinda dukkan sahnesi
@@ -226,7 +248,7 @@ public class LUMenu : LUScreen
     {
         yield return new WaitForSecondsRealtime(1.1f);
         var a = LUApp.I;
-        if (Visible && !LUApp.Touring && !a.Map.Visible && !a.StartPanel.Visible && !a.Dukkan.Visible && !a.Carsi.Visible && !a.Card.Visible && !a.Guide.Visible && !a.Settings.Visible) a.Gift.Show(0.25f);
+        if (Visible && !LUApp.Touring && !a.Map.Visible && !a.StartPanel.Visible && !a.Dukkan.Visible && !a.Carsi.Visible && !a.Card.Visible && !a.Guide.Visible && !a.Settings.Visible && !a.Gunluk.Visible && !a.Senlik.Visible && !a.Rozet.Visible) a.Gift.Show(0.25f);
     }
 
     // ilk yildiz: yildizin ne ise yaradigini goster ve Dukkan'a gotur
@@ -271,6 +293,14 @@ public class LUMenu : LUScreen
         taskProg.text = LUDukkanData.AllDone ? LULoc.T("menu.full") : LULoc.F("menu.have", have, cost);
         taskBadge.gameObject.SetActive(LUDukkanData.CanDoNext);
         giftBadge.gameObject.SetActive(LUGiftData.Available);
+        Yanlar();
+    }
+
+    void Yanlar()
+    {
+        dayBtn.gameObject.SetActive(LUGunData.Open); dayBadge.gameObject.SetActive(LUGunData.Available);
+        festBtn.gameObject.SetActive(LUSenlikData.Open); festBadge.gameObject.SetActive(LUSenlikData.AnyReady);
+        rozBtn.gameObject.SetActive(LUSave.level >= 5); rozBadge.gameObject.SetActive(LURozetData.AnyReady);
     }
 
     // Tatlilarin durdugu mermer pervaz her ekran oraninda onarim seridinin ustunde kalsin: genis ekranda (tablet, katlanan
@@ -295,7 +325,8 @@ public class LUMenu : LUScreen
         if (sweets == null) return;
         FitStage();
         // gece yarisi gecince hediye isareti kendiliginden gelir
-        if (Time.unscaledTime > nextCheck) { nextCheck = Time.unscaledTime + 1f; giftBadge.gameObject.SetActive(LUGiftData.Available); }
+        if (Time.unscaledTime > nextCheck) { nextCheck = Time.unscaledTime + 1f; giftBadge.gameObject.SetActive(LUGiftData.Available); Yanlar(); }
+        if (LUSave.calm) return;   // sakin hareket: kupa ve tatlilar durur
         if (streakCup != null) streakCup.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.unscaledTime * 2.2f) * 4f);
         // tatlilar sirayla ziplar
         float cyc = Time.unscaledTime * 1.5f % 9f;

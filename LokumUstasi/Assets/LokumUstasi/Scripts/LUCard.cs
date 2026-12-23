@@ -105,7 +105,7 @@ public class LUCard : LUScreen
     // cirak hafifce sallanir
     void Update()
     {
-        if (guy == null || !guy.gameObject.activeInHierarchy) return;
+        if (guy == null || LUSave.calm || !guy.gameObject.activeInHierarchy) return;
         float t = Time.unscaledTime, s = 1f + 0.018f * Mathf.Sin(t * 3f);
         guy.rectTransform.localScale = new Vector3(2f - s, s, 1f);
         guy.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.7f) * 2f);

@@ -25,6 +25,9 @@ public class LUApp : MonoBehaviour
     public LUCard Card { get; private set; }
     public LUGuide Guide { get; private set; }
     public LUGift Gift { get; private set; }
+    public LUGunluk Gunluk { get; private set; }
+    public LUSenlik Senlik { get; private set; }
+    public LURozet Rozet { get; private set; }
     public static bool Touring;      // editor ekran turu: kendiliginden acilan kartlar cikmasin
     public RectTransform UIRoot { get; private set; }
 
@@ -91,6 +94,9 @@ public class LUApp : MonoBehaviour
         Dukkan = LUScreen.Make<LUDukkan>(UIRoot, "Dukkan");
         Carsi = LUScreen.Make<LUCarsi>(UIRoot, "Carsi");
         Gift = LUScreen.Make<LUGift>(UIRoot, "Hediye");
+        Gunluk = LUScreen.Make<LUGunluk>(UIRoot, "GununTepsisi");
+        Senlik = LUScreen.Make<LUSenlik>(UIRoot, "CevirmeSenligi");
+        Rozet = LUScreen.Make<LURozet>(UIRoot, "Nisanlar");
         StartPanel = LUScreen.Make<LUStart>(UIRoot, "BolumBaslangic");
         Settings = LUScreen.Make<LUSettings>(UIRoot, "Ayarlar");
         Guide = LUScreen.Make<LUGuide>(UIRoot, "Rehber");
@@ -108,6 +114,7 @@ public class LUApp : MonoBehaviour
             Destroy(Hud.gameObject); Destroy(Result.gameObject); Destroy(Menu.gameObject); Destroy(Map.gameObject); Destroy(StartPanel.gameObject);
             Destroy(Dukkan.gameObject); Destroy(Carsi.gameObject); Destroy(Settings.gameObject);
             Destroy(Guide.gameObject); Destroy(Card.gameObject); Destroy(Gift.gameObject);
+            Destroy(Gunluk.gameObject); Destroy(Senlik.gameObject); Destroy(Rozet.gameObject);
             BuildScreens();
             toastGroup.transform.SetAsLastSibling();
             fader.transform.SetAsLastSibling();
@@ -283,6 +290,7 @@ public class LUApp : MonoBehaviour
             Map.Show(0);
         }
         if (k.f10Key.wasPressedThisFrame && !touring) StartCoroutine(BigNumberTour());
+        if (k.f11Key.wasPressedThisFrame && !touring) StartCoroutine(YeniTur());   // 1.1 ekranlari: Build/ekranlar/y_*.png
         if (k.f4Key.wasPressedThisFrame) { LUSave.level = Mathf.Min(LUSave.level + 1, LULevels.Total); LUSave.Save(); Menu.Refresh(); Toast("Bölüm " + (LUSave.level + 1) + " (test)"); }
     }
 
@@ -407,6 +415,32 @@ public class LUApp : MonoBehaviour
         LUSave.giftDay = gd; LUSave.giftCount = gc; LUSave.coins = co; bo.CopyTo(LUSave.boosters, 0);
         LUSave.Thaw(); Menu.Refresh(); touring = false; Touring = false; giftTour = false; LUAudio.WriteLog(); Toast("Hediye turu bitti");
     }
+    // 1.1 ekranlari: Gunun Tepsisi, Cevirme Senligi, Nisanlar, ana sayfa yan dugmeleri, Ayarlar; dort dil + buyuk yazi + uc ekran olcusu
+    IEnumerator YeniTur()
+    {
+        touring = true; Touring = true; LUSave.Freeze(); string lang = LUSave.lang; bool big = LUSave.bigText; int lv = LUSave.level; var bo = (int[])LUSave.boosters.Clone();
+        LUSave.level = Mathf.Max(40, lv); LUSave.dayStreak = 4; LUSave.dayWon = LUGunData.Today - 1; LUSave.dayBest = 4; LUSave.stSpin = 25; LUSave.stSpecial = 84; LUSave.stBake = 18;
+        LUSenlikData.Spun(187); LUSave.festTaken = 1;
+        foreach (var d in new[] { "tr", "en", "de", "fr" })
+            for (int b = 0; b < (d == "tr" || d == "de" ? 2 : 1); b++)
+            {
+                LUSave.lang = d; LUSave.bigText = b == 1; RebuildScreens(); yield return new WaitForSecondsRealtime(1f); string p = "y_" + d + (b == 1 ? "B" : "") + "_";
+                yield return Shot(p + "ana"); Gunluk.Ac(); yield return Shot(p + "gun"); Gunluk.Hide(0);
+                int co = LUSave.coins; LUSave.dayStreak = 6; Gunluk.Kazandi(LUGunData.Win()); yield return Shot(p + "kazan"); Gunluk.Hide(0);
+                Gunluk.Ac(); yield return Shot(p + "yarin"); Gunluk.Hide(0); LUSave.coins = co; LUSave.dayStreak = 4; LUSave.dayWon = LUGunData.Today - 1;
+                Senlik.Show(0); yield return Shot(p + "senlik"); Senlik.Hide(0); Rozet.Show(0); yield return Shot(p + "nisan"); Rozet.Hide(0);
+                Settings.Open(false); yield return Shot(p + "ayar"); Settings.Hide(0);
+            }
+        LUSave.lang = lang; LUSave.bigText = big; RebuildScreens(); yield return new WaitForSecondsRealtime(1f);
+        foreach (var s in new[] { new Vector2Int(1080, 1920), new Vector2Int(1536, 2048) })
+        {
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution((uint)s.x, (uint)s.y, "LU test"); yield return new WaitForSecondsRealtime(1f); string p = "y_" + s.x + "_";
+            yield return Shot(p + "ana"); Gunluk.Ac(); yield return Shot(p + "gun"); Gunluk.Hide(0); Senlik.Show(0); yield return Shot(p + "senlik"); Senlik.Hide(0); Rozet.Show(0); yield return Shot(p + "nisan"); Rozet.Hide(0);
+            Settings.Open(false); yield return Shot(p + "ayar"); Settings.Hide(0);
+        }
+        UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1080, 2340, "LU test"); LUSave.level = lv; bo.CopyTo(LUSave.boosters, 0); LUSave.EkOku(); LUSave.Thaw(); touring = false; Touring = false; Menu.Refresh(); Toast("Ekran turu bitti");
+    }
+
     IEnumerator Shot(string name)
     {
         yield return new WaitForSecondsRealtime(0.9f);
@@ -596,7 +630,7 @@ public class LUApp : MonoBehaviour
         var k = UnityEngine.InputSystem.Keyboard.current;
         if (k == null || !k.escapeKey.wasPressedThisFrame) return;
         if (busy || LUAds.Busy || Menu == null || Touring) return;
-        LUScreen[] order = { Card, Guide, Settings, Carsi, StartPanel, Gift, Dukkan, Map, Result, Hud, Menu };
+        LUScreen[] order = { Card, Guide, Settings, Carsi, StartPanel, Gunluk, Senlik, Rozet, Gift, Dukkan, Map, Result, Hud, Menu };
         foreach (var s in order)
             if (s != null && s.Visible) { if (s.Back()) { LUAudio.Click(); return; } }
     }
@@ -641,7 +675,17 @@ public class LUApp : MonoBehaviour
         StartPanel.Open(LUSave.level + 1);
     }
 
-    public void StartLevel(List<LUSpecial> boosters = null)
+    public void StartLevel(List<LUSpecial> boosters = null) { LUGunData.Playing = false; Launch(boosters); }
+
+    // Gunun Tepsisi: bolum ilerlemesine dokunmayan ayri tepsi (LUGunluk)
+    public void StartDaily() { LUGunData.Playing = true; Launch(null); }
+    public void EndDaily()
+    {
+        LUGunData.Playing = false; LUBonus.AttemptEnded();
+        LUAds.MaybeInterstitial(() => FadeThrough(() => { Result.Hide(0); Hud.Hide(0); Board.End(); Menu.Show(0); LUAudio.Music("muzik_anasayfa"); }));
+    }
+
+    void Launch(List<LUSpecial> boosters)
     {
         pendingBoosters = boosters;
         FadeThrough(() =>
@@ -655,26 +699,28 @@ public class LUApp : MonoBehaviour
 
     void BeginLevel()
     {
-        int number = LUSave.level + 1;
+        bool gun = LUGunData.Playing;
+        int number = gun ? LUGunData.Map : LUSave.level + 1;
         LUBonus.AttemptStarted();
         var def = LULevels.Get(number);
         // seri odulu: art arda kazanilan her bolum icin baslangicta bir ozel tas (en fazla 3)
-        def.startSpecials = Mathf.Min(3, LUSave.winStreak);
+        def.startSpecials = gun ? 0 : Mathf.Min(3, LUSave.winStreak);
         def.startBoosters = pendingBoosters;
         pendingBoosters = null;
-        uint seed = (uint)(number * 2654435761u) ^ (uint)DateTime.UtcNow.Ticks;
+        uint seed = gun ? LUGunData.Seed : (uint)(number * 2654435761u) ^ (uint)DateTime.UtcNow.Ticks;
         Board.Begin(def, seed);
         Hud.Show(0);
         Hud.SetupLevel();
         LUAudio.Music(LUAudio.TrackFor(number));
         RefreshInput();
-        LUAnalytics.Event("level_start", "level", number);
+        LUAnalytics.Event(gun ? "daily_start" : "level_start", "level", number);
         StartCoroutine(FirstTips(def));
     }
 
     // ilk kez yapilan her ozel tasi tanit
     void OnSpecialMade(LUSpecial s)
     {
+        if (s != LUSpecial.None) LUSave.stSpecial++;
         var it = LUInfo.OfSpecial(s);
         int bit = s == LUSpecial.Bomb ? 13 : s == LUSpecial.Spoon ? 14 : s == LUSpecial.Rainbow ? 15 : 12;
         if (it == null || Touring || LUSave.TipSeen(bit)) return;
@@ -742,6 +788,13 @@ public class LUApp : MonoBehaviour
     void OnLevelEnded(bool won)
     {
         int number = Board.Def.number;
+        if (won) foreach (var g in Board.B.goals) if (g.kind == LUGoalKind.Baklava) LUSave.stBake += g.need;
+        if (LUGunData.Playing)
+        {
+            if (won) { LUAudio.Win(); Gunluk.Kazandi(LUGunData.Win()); } else { LUAudio.Lose(); Result.OpenLose(); }
+            RefreshInput();
+            return;
+        }
         if (won)
         {
             int movesLeft = Board.B.moves;
@@ -749,7 +802,7 @@ public class LUApp : MonoBehaviour
             LUSave.level = Mathf.Max(LUSave.level, number);
             LUSave.coins += levelCoins;
             LUSave.stars += 1;
-            LUSave.winStreak++;
+            LUSave.winStreak++; LUSave.bestStreak = Mathf.Max(LUSave.bestStreak, LUSave.winStreak);
             var chest = LUChest.Add(Board.Def.tier);
             LUSave.Save();
             LUCloud.SaveSoon();
@@ -784,6 +837,7 @@ public class LUApp : MonoBehaviour
     public void RetryLevel(bool keepStreak = false)
     {
         LUBonus.AttemptEnded();
+        if (LUGunData.Playing) { FadeThrough(() => { Result.Hide(0); Hud.Hide(0); Board.End(); BeginLevel(); }); return; }
         LUAnalytics.Event("level_fail", "level", Board.Def.number);
         if (!keepStreak) LoseStreak();
         FadeThrough(() =>
@@ -822,7 +876,8 @@ public class LUApp : MonoBehaviour
     public void QuitLevel(bool keepStreak = false)
     {
         LUBonus.AttemptEnded();
-        if (Board.Active && !Board.B.Won) { if (!keepStreak) LoseStreak(); LUAnalytics.Event("level_quit", "level", Board.Def.number); }
+        if (Board.Active && !Board.B.Won) { if (!keepStreak && !LUGunData.Playing) LoseStreak(); LUAnalytics.Event(LUGunData.Playing ? "daily_quit" : "level_quit", "level", Board.Def.number); }
+        LUGunData.Playing = false;
         FadeThrough(() =>
         {
             Result.Hide(0);
@@ -836,7 +891,7 @@ public class LUApp : MonoBehaviour
     public void RefreshInput()
     {
         if (Board == null) return;
-        Board.InputEnabled = Board.Active && Hud.Visible && !Result.Visible && !Hud.Blocking && !Settings.Visible && !Card.Visible && !Guide.Visible && !Carsi.Visible;
+        Board.InputEnabled = Board.Active && Hud.Visible && !Result.Visible && !Hud.Blocking && !Settings.Visible && !Card.Visible && !Guide.Visible && !Carsi.Visible && !Gunluk.Visible;
     }
 
     // arka plana alininca kaydet

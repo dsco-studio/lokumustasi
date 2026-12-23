@@ -321,6 +321,7 @@ public static class LUUI
     public static Text Txt(Transform parent, string name, string text, int size, Color color,
                            bool title = false, TextAnchor align = TextAnchor.MiddleCenter)
     {
+        if (LUSave.bigText && size <= 46) size = Mathf.RoundToInt(size * 1.15f);   // buyuk yazi: kucuk yazilar buyur, sigmazsa LUSigdir kucultur
         var rt = Node(parent, name);
         var t = rt.gameObject.AddComponent<Text>();
         t.font = title ? TitleFont : BodyFont;
@@ -334,7 +335,7 @@ public static class LUUI
         t.verticalOverflow = VerticalWrapMode.Overflow;
         t.lineSpacing = 1.05f;
         rt.gameObject.AddComponent<LUOptical>();   // golge/kenar eklenmeden once: onlar da kayar
-        if (LULoc.Wide) rt.gameObject.AddComponent<LUSigdir>();
+        if (LULoc.Wide || LUSave.bigText) rt.gameObject.AddComponent<LUSigdir>();
         return t;
     }
 
@@ -549,6 +550,7 @@ public static class LUUI
 
     public static IEnumerator Pop(Transform tr, float dur = 0.45f, float from = 0.4f)
     {
+        if (LUSave.calm) { tr.localScale = Vector3.one; yield break; }
         for (float t = 0; t < dur; t += Time.unscaledDeltaTime)
         {
             tr.localScale = Vector3.one * Mathf.LerpUnclamped(from, 1f, BackOut(t / dur));

@@ -1,10 +1,10 @@
-"""Lokum Ustasi ek dilleri: ek1.txt + ek2.txt (anahtar|de|es|fr|it|pt) -> Scripts/LULocEk.cs (URETILMIS).
+"""Lokum Ustasi ek dilleri: ek1.txt + ek2.txt + ek3.txt (anahtar|de|es|fr|it|pt) -> Scripts/LULocEk.cs (URETILMIS).
 Turkce ve Ingilizce LULoc.cs icinde elle durur. python3 Araclar/dil/yap.py   (yer tutucu ve eksik anahtar denetimi yapar)"""
 import os,re,sys
 K=os.path.dirname(os.path.abspath(__file__))+'/'; S=K+'../../LokumUstasi/Assets/LokumUstasi/Scripts/'
 loc=open(S+'LULoc.cs',encoding='utf-8').read(); D={m[0]:(m[1],m[2]) for m in re.findall(r'\{ "([^"]+)", new\[\] \{ "((?:[^"\\]|\\.)*)", "((?:[^"\\]|\\.)*)" \} \}',loc)}
 E={}; hata=0
-for f in ('ek1','ek2'):
+for f in ('ek1','ek2','ek3'):
     for ln in open(K+f+'.txt',encoding='utf-8'):
         p=ln.rstrip('\n').split('|'); assert len(p)==6 and p[0] not in E,ln[:90]; E[p[0]]=p[1:]
 for k in D:

@@ -7,9 +7,10 @@ public class LUSettings : LUScreen
     // Gizlilik politikasi sayfasi. Bos birakilirsa dugme gizlenir.
     public const string PrivacyUrl = "https://dsco-studio.github.io/lokumustasi/privacy.html";
 
-    Text title, musicLabel, sfxLabel, vibLabel, notifLabel, langLabel, analyticsLabel, analyticsHint, version;
+    const float SatirH = 96f, DugmeH = 92f, Ara = 14f;   // 1.1: iki satir daha eklendi, kisa ekrana sigsin
+    Text title, musicLabel, sfxLabel, vibLabel, calmLabel, bigLabel, notifLabel, langLabel, analyticsLabel, analyticsHint, version;
     Slider music, sfx;
-    LUUI.ButtonParts guideBtn, vibBtn, notifBtn, langBtn, analyticsBtn, restoreBtn, privacyBtn, consentBtn, menuBtn, resetBtn;
+    LUUI.ButtonParts guideBtn, vibBtn, calmBtn, bigBtn, notifBtn, langBtn, analyticsBtn, restoreBtn, privacyBtn, consentBtn, menuBtn, resetBtn;
     RectTransform card, list;
     bool fromGame;
     float resetArmedUntil;
@@ -40,32 +41,36 @@ public class LUSettings : LUScreen
         list.anchorMin = Vector2.zero; list.anchorMax = Vector2.one;
         list.offsetMin = new Vector2(96, 120); list.offsetMax = new Vector2(-96, -160);
         var v = list.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.spacing = 22;
+        v.spacing = Ara;
         v.childControlWidth = true; v.childControlHeight = true;
         v.childForceExpandWidth = true; v.childForceExpandHeight = false;
 
         // ses
-        musicLabel = Row(out var mrow, 110);
+        musicLabel = Row(out var mrow, SatirH);
         music = MakeSlider(mrow, LUSave.musicVol, x => { LUSave.musicVol = x; LUAudio.RefreshVolume(); });
-        sfxLabel = Row(out var srow, 110);
+        sfxLabel = Row(out var srow, SatirH);
         sfx = MakeSlider(srow, LUSave.sfxVol, x => { LUSave.sfxVol = x; });
 
         // acik/kapali secimler
-        vibLabel = Row(out var vrow, 110);
+        vibLabel = Row(out var vrow, SatirH);
         vibBtn = Toggle(vrow, () => { LUSave.vibrateOn = !LUSave.vibrateOn; LUSave.Save();
 #if UNITY_ANDROID || UNITY_IOS
             if (LUSave.vibrateOn) Handheld.Vibrate();
 #endif
             Refresh(); });
-        notifLabel = Row(out var nrow, 110);
+        calmLabel = Row(out var crow, SatirH);
+        calmBtn = Toggle(crow, () => { LUSave.calm = !LUSave.calm; LUSave.Save(); Refresh(); });
+        bigLabel = Row(out var brow, SatirH);
+        bigBtn = Toggle(brow, () => { LUSave.bigText = !LUSave.bigText; LUSave.Save(); Hide(0.1f); LUApp.I.RebuildScreens(); });   // butun yazilar yeniden kurulur
+        notifLabel = Row(out var nrow, SatirH);
         notifBtn = Toggle(nrow, OnNotify);
         nrow.gameObject.SetActive(LUNotify.Available);
-        langLabel = Row(out var lrow, 110);
+        langLabel = Row(out var lrow, SatirH);
         langBtn = Toggle(lrow, () => dilKat.gameObject.SetActive(true));
-        analyticsLabel = Row(out var arow, 110);
+        analyticsLabel = Row(out var arow, SatirH);
         analyticsBtn = Toggle(arow, () => { LUSave.analyticsOn = !LUSave.analyticsOn; LUSave.Save(); LUAnalytics.ApplyConsent(); Refresh(); });
         analyticsHint = LUUI.Txt(list, "AnalitikAciklama", "", 28, LUUI.InkSoft, false, TextAnchor.UpperLeft);
-        analyticsHint.gameObject.AddComponent<LayoutElement>().preferredHeight = 70;
+        analyticsHint.gameObject.AddComponent<LayoutElement>().preferredHeight = 60;
 #if !LU_UGS
         // Analitik paketi (UGS) kurulu degil: calismayan bir anahtar gostermeyelim (App Review 2.1 / yaniltici ozellik)
         arow.gameObject.SetActive(false);
@@ -170,7 +175,7 @@ public class LUSettings : LUScreen
         var b = LUUI.Btn(row, "Secim", "", LUUI.Green, LUUI.GreenDark, Color.white, 38, onClick, 34, 8);
         b.root.anchorMin = new Vector2(1, 0.5f); b.root.anchorMax = new Vector2(1, 0.5f);
         b.root.pivot = new Vector2(1, 0.5f);
-        b.root.sizeDelta = new Vector2(300, 96);
+        b.root.sizeDelta = new Vector2(300, 86);
         b.root.anchoredPosition = Vector2.zero;
         return b;
     }
@@ -178,7 +183,7 @@ public class LUSettings : LUScreen
     LUUI.ButtonParts ListButton(Color face, Color shadow, Color text, UnityEngine.Events.UnityAction onClick)
     {
         var b = LUUI.Btn(list, "Dugme", "", face, shadow, text, 38, onClick, 34, 8);
-        b.root.gameObject.AddComponent<LayoutElement>().preferredHeight = 104;
+        b.root.gameObject.AddComponent<LayoutElement>().preferredHeight = DugmeH;
         return b;
     }
 
@@ -220,6 +225,8 @@ public class LUSettings : LUScreen
         SetToggle(vibBtn, LUSave.vibrateOn, LULoc.T("set.on"), LULoc.T("set.off"));
         SetToggle(notifBtn, LUNotify.On, LULoc.T("set.on"), LULoc.T("set.off"));
         notifLabel.text = LULoc.T("set.notify");
+        calmLabel.text = LULoc.T("set.calm"); SetToggle(calmBtn, LUSave.calm, LULoc.T("set.on"), LULoc.T("set.off"));
+        bigLabel.text = LULoc.T("set.big"); SetToggle(bigBtn, LUSave.bigText, LULoc.T("set.on"), LULoc.T("set.off"));
         SetToggle(analyticsBtn, LUSave.analyticsOn, LULoc.T("set.on"), LULoc.T("set.off"));
         langBtn.label.text = LULoc.LangName;
         guideBtn.label.text = LULoc.T("guide.title");
@@ -242,7 +249,7 @@ public class LUSettings : LUScreen
             var le = ch.GetComponent<LayoutElement>();
             h += le != null ? le.preferredHeight : 0f; n++;
         }
-        card.sizeDelta = new Vector2(960, h + Mathf.Max(0, n - 1) * 22f + 160f + 120f + 20f);
+        card.sizeDelta = new Vector2(960, h + Mathf.Max(0, n - 1) * Ara + 160f + 120f + 20f);
     }
 
     // bildirimler: kapatmak aninda; acmak telefonun iznini ister, izin kapaliysa telefonun ayarlarini acar

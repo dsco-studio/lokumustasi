@@ -714,6 +714,7 @@ public class LUApp : MonoBehaviour
         LUAudio.Music(LUAudio.TrackFor(number));
         RefreshInput();
         LUAnalytics.Event(gun ? "daily_start" : "level_start", "level", number);
+        LUOlay.BolumBasla(number, gun ? "daily" : "normal");
         StartCoroutine(FirstTips(def));
     }
 
@@ -789,6 +790,7 @@ public class LUApp : MonoBehaviour
     {
         int number = Board.Def.number;
         if (won) foreach (var g in Board.B.goals) if (g.kind == LUGoalKind.Baklava) LUSave.stBake += g.need;
+        if (won) LUOlay.BolumBitti(true, Board.B.moves, 0, Board.UndosUsed > 0);   // moves = kalan hamle
         if (LUGunData.Playing)
         {
             if (won) { LUAudio.Win(); Gunluk.Kazandi(LUGunData.Win()); } else { LUAudio.Lose(); Result.OpenLose(); }
@@ -836,7 +838,7 @@ public class LUApp : MonoBehaviour
 
     public void RetryLevel(bool keepStreak = false)
     {
-        LUBonus.AttemptEnded();
+        LUBonus.AttemptEnded(); LUOlay.BolumBitti(false, Board.B.moves, 0, false, "moves");
         if (LUGunData.Playing) { FadeThrough(() => { Result.Hide(0); Hud.Hide(0); Board.End(); BeginLevel(); }); return; }
         LUAnalytics.Event("level_fail", "level", Board.Def.number);
         if (!keepStreak) LoseStreak();
@@ -875,7 +877,7 @@ public class LUApp : MonoBehaviour
 
     public void QuitLevel(bool keepStreak = false)
     {
-        LUBonus.AttemptEnded();
+        LUBonus.AttemptEnded(); LUOlay.BolumBitti(false, Board.Active ? Board.B.moves : 0, 0, false, "quit");
         if (Board.Active && !Board.B.Won) { if (!keepStreak && !LUGunData.Playing) LoseStreak(); LUAnalytics.Event(LUGunData.Playing ? "daily_quit" : "level_quit", "level", Board.Def.number); }
         LUGunData.Playing = false;
         FadeThrough(() =>

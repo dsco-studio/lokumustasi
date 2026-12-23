@@ -168,6 +168,7 @@ public static class LUAnalytics
 {
     public static void ApplyConsent()
     {
+        LUOlay.Izin(LUSave.analyticsOn);
 #if LU_UGS
         try
         {
@@ -181,8 +182,12 @@ public static class LUAnalytics
 #endif
     }
 
+    // Firebase'e de gider; bolum olaylarini LUApp dogrudan LUOlay ile yazar, "session_start" ve "purchase" Firebase'in kendi adlaridir
+    static string FbAd(string n) => n == "session_start" || n.StartsWith("level_") || n == "daily_start" || n == "daily_quit" ? null : n == "purchase" ? "iap_result" : n;
+
     public static void Event(string name, string key = null, object value = null)
     {
+        string fb = FbAd(name); if (fb != null) { if (key != null) LUOlay.Gonder(fb, key, value); else LUOlay.Gonder(fb); }
 #if LU_UGS
         if (!LUSave.analyticsOn || UnityServices.State != ServicesInitializationState.Initialized) return;
         try

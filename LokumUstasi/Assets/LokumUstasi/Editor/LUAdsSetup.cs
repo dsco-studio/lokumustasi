@@ -88,6 +88,7 @@ public class LUAndroidManifest : IPreprocessBuildWithReport
 "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.dsco.lokumustasi.ayar\">\n" +
 "  <application android:allowBackup=\"true\" android:fullBackupContent=\"@xml/yedek_eski\" android:dataExtractionRules=\"@xml/yedek_kurallari\">\n" +
 "    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"" + LUAds.AndroidAppId + "\" />\n" +
+LUOlcum.AndroidManifestMeta() +
 "  </application>\n" +
 "</manifest>\n";
         WriteIfChanged(Dir + "/AndroidManifest.xml", xml);

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reklam olcumu ve olaylar (Firebase Analytics), cokme kaydi (Crashlytics), Meta reklamlari (Facebook Core).
+     External Dependency Manager bu dosyayi okur: iOS'ta Podfile'a, Android'de mainTemplate.gradle'a ekler.
+     Surumler Firebase BoM 34.0.0 ile uyumlu (analytics 23.0.0, crashlytics 20.0.0).
+     Ayarlar (kimlikler): Scripts/LUOlcumAyar.cs ve Editor/Olcum/ (GoogleService-Info.plist, google-services.json). -->
+<dependencies>
+  <iosPods>
+    <iosPod name="FirebaseAnalytics" version="~> 12.0" addToAllTargets="false" />
+    <iosPod name="FirebaseCrashlytics" version="~> 12.0" addToAllTargets="false" />
+    <iosPod name="FBSDKCoreKit" version="~> 18.0" addToAllTargets="true" />
+  </iosPods>
+  <androidPackages>
+    <androidPackage spec="com.google.firebase:firebase-analytics:23.0.0" />
+    <androidPackage spec="com.google.firebase:firebase-crashlytics:20.0.0" />
+    <androidPackage spec="com.facebook.android:facebook-core:18.+" />
+  </androidPackages>
+</dependencies>

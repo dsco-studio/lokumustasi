@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "388901967140",
+    "project_id": "dsco-lokum-ustasi",
+    "storage_bucket": "dsco-lokum-ustasi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:388901967140:android:cfa80bb72113a11a2f0fb1",
+        "android_client_info": {
+          "package_name": "com.dsco.lokumustasi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDAzF1Ea9CIgVREFIm9w3ATByTpIdT4CaY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

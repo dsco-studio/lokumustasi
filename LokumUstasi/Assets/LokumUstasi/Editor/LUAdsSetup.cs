@@ -67,15 +67,26 @@ public class LUAndroidManifest : IPreprocessBuildWithReport
     public int callbackOrder => 10;
     const string Dir = "Assets/Plugins/Android/LokumUstasiAyar.androidlib";
 
+    // Google yedegi: yalniz oyun kaydi (PlayerPrefs) yedeklenir; reklam/olcum kimlikleri yeni telefona tasinmaz, 25 MB sinirina takilmaz.
+    static void Yedek()
+    {
+        const string kayit = "<include domain=\"sharedpref\" path=\"com.dsco.lokumustasi.v2.playerprefs.xml\"/>", bas = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+        string d = Dir + "/res/xml"; System.IO.Directory.CreateDirectory(d);
+        void Yaz(string ad, string t) { string p = d + "/" + ad; if (!System.IO.File.Exists(p) || System.IO.File.ReadAllText(p) != t) System.IO.File.WriteAllText(p, t); }
+        Yaz("yedek_eski.xml", bas + "<full-backup-content>\n  " + kayit + "\n</full-backup-content>\n");
+        Yaz("yedek_kurallari.xml", bas + "<data-extraction-rules>\n  <cloud-backup>\n    " + kayit + "\n  </cloud-backup>\n  <device-transfer>\n    " + kayit + "\n  </device-transfer>\n</data-extraction-rules>\n");
+    }
+
     public void OnPreprocessBuild(BuildReport report)
     {
         if (report.summary.platform != BuildTarget.Android) return;
         System.IO.Directory.CreateDirectory(Dir);
+        Yedek();
         string xml =
 "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
 "<!-- Lokum Ustasi: derleme oncesi Editor/LUAdsSetup.cs (LUAndroidManifest) tarafindan yazilir; elle degistirme. -->\n" +
 "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.dsco.lokumustasi.ayar\">\n" +
-"  <application>\n" +
+"  <application android:allowBackup=\"true\" android:fullBackupContent=\"@xml/yedek_eski\" android:dataExtractionRules=\"@xml/yedek_kurallari\">\n" +
 "    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"" + LUAds.AndroidAppId + "\" />\n" +
 "  </application>\n" +
 "</manifest>\n";

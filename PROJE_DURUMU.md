@@ -173,6 +173,9 @@ Renk körlüğü için siluetler zorunlu.
 
 ## Değişiklik günlüğü
 
+- **23.12.2026 09:05 · bulut (gece)** — **1.1 hazırlığı (yalnız kod; DERLENMEDİ):** Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce (303 metin + 56 dükkân adı: `Araclar/dil/ek1.txt, ek2.txt, yap.py` → `Scripts/LULocEk.cs` ÜRETİLMİŞ dosya), dil seçici (`LUSettings.cs`), uzun yazı kutuya sığar (`LUSigdir.cs`), temiz Google yedeği (`Editor/LUAdsSetup.cs` → `Yedek()`), oynanabilir reklam. Bulut derlemesi yapılamadı: gizli depoda GitHub'ın ücretsiz dakikaları bitti (1 Ocak'ta yenilenir). Tip denetimi temiz. Açılınca ilk iş: ekran turu. 1.0.0 Apple incelemesinde, dokunulmadı.
+
+
 - **18.12.2026 18:15** — **Play: tanıtım videoları eklendi ve incelemede.** EN `youtube.com/watch?v=zDKS6awguss`, TR `youtube.com/watch?v=3AGNY8ogT9w` (YouTube D&S Co. kanalındaki Shorts). Serkan AI beyanını yaptı ve 2 değişikliği incelemeye gönderdi. Önceki 17 değişiklik (kapalı test + mağaza girişi) 18.12'de yayınlanmış görünüyor. Dosyalar: PROJE_DURUMU.md.
 
 - **18.12.2026 18:05** — **App Store'a gönderildi:** Serkan "Submit for Review" bastı; 1.0.0 (14) + 5 IAP "Waiting for Review". Onaylanınca otomatik yayın. Site: `lokumustasi/kur/` (test IPA kurulum sayfası) silindi. Dosyalar: PROJE_DURUMU.md, DEVIR_NOTU.md, site `lokumustasi/kur/`.

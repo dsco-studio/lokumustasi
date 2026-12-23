@@ -1,11 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Iki dil: oyundaki butun metinler burada, Turkce ve Ingilizce.
+// Yedi dil: Turkce ve Ingilizce burada; Almanca, Ispanyolca, Fransizca, Italyanca, Portekizce LULocEk.cs icinde (uretilmis, Araclar/dil).
 // Kullanim: LULoc.T("hud.moves") ya da LULoc.F("menu.level", 7)
 public static class LULoc
 {
-    public static bool English => LUSave.lang == "en";
+    public static readonly string[] Langs = { "tr", "en", "de", "es", "fr", "it", "pt" };
+    public static readonly string[] LangNames = { "Türkçe", "English", "Deutsch", "Español", "Français", "Italiano", "Português" };
+    public static bool Turkish => LUSave.lang == "tr";
+    // ek dil sirasi (LULocEk): -1 = Turkce ya da Ingilizce
+    public static int Ek => System.Array.IndexOf(Langs, LUSave.lang) - 2;
+    public static bool Wide => Ek >= 0;   // uzun kelimeli diller: yazilar kutusuna sigmazsa kuculur (LUSigdir)
+    public static string LangName { get { int i = System.Array.IndexOf(Langs, LUSave.lang); return LangNames[i < 0 ? 1 : i]; } }
 
     public static string T(string key)
     {
@@ -14,11 +20,13 @@ public static class LULoc
             Debug.LogWarning("Lokum Ustasi: ceviri yok -> " + key);
             return key;
         }
-        return English ? v[1] : v[0];
+        int e = Ek;
+        if (e >= 0 && LULocEk.M.TryGetValue(key, out var m) && e < m.Length) return m[e];
+        return Turkish ? v[0] : v[1];
     }
 
-    // sayi: TR 1.500, EN 1,500 (telefonun diline degil oyunun diline gore)
-    public static string N(int n) => n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(",", English ? "," : ".");
+    // sayi: TR 1.500, EN 1,500, FR 1 500 (telefonun diline degil oyunun diline gore)
+    public static string N(int n) => n.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(",", LUSave.lang == "en" ? "," : LUSave.lang == "fr" ? "\u00A0" : ".");
 
     // kucuk yuvarlak rozet: 99 ustu "99+", hic yoksa "+" (satin al)
     public static string Badge(int n) => n <= 0 ? "+" : n > 99 ? "99+" : n.ToString();
@@ -28,12 +36,32 @@ public static class LULoc
     {
         if (n < 1000000) return N(n);
         string s = (System.Math.Floor(n / 10000.0) / 100.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-        return English ? s + "M" : s.Replace(".", ",") + " Mn";
+        switch (LUSave.lang)
+        {
+            case "tr": return s.Replace(".", ",") + " Mn";
+            case "de": return s.Replace(".", ",") + " Mio.";
+            case "it": return s.Replace(".", ",") + " Mln";
+            case "pt": return s.Replace(".", ",") + " mi";
+            case "es": case "fr": return s.Replace(".", ",") + " M";
+            default: return s + "M";
+        }
     }
 
     public static string F(string key, params object[] args) => string.Format(T(key), args);
     public static bool Has(string key) => Texts.ContainsKey(key);
-    public static string DefaultLang() => Application.systemLanguage == SystemLanguage.Turkish ? "tr" : "en";
+    public static string DefaultLang()
+    {
+        switch (Application.systemLanguage)
+        {
+            case SystemLanguage.Turkish: return "tr";
+            case SystemLanguage.German: return "de";
+            case SystemLanguage.Spanish: return "es";
+            case SystemLanguage.French: return "fr";
+            case SystemLanguage.Italian: return "it";
+            case SystemLanguage.Portuguese: return "pt";
+            default: return "en";
+        }
+    }
 
     static readonly Dictionary<string, string[]> Texts = new Dictionary<string, string[]>
     {
@@ -156,7 +184,7 @@ public static class LULoc
         // ---------- Ipuclari ----------
         { "tip.swap", new[] { "Aynı tatlılardan 3 tane yan yana getirmek için iki taşı kaydır.", "Swipe two pieces to line up 3 of the same sweet." } },
         { "tip.rotate", new[] { "Gösterge doldu! Tepsiyi çevir: en alttaki tatlılar tabağa dökülür, gerisi yeni yöne akar.", "Meter full! Rotate the tray: the bottom sweets spill onto the plate and the rest fall the new way." } },
-        { "tip.oven", new[] { "Bakır ocağın üstünde patlattığın her taş hamuru pişirir: hamur → yufka → baklava!", "Every piece you pop on a copper stove bakes the dough: dough → pastry → baklava!" } },
+        { "tip.oven", new[] { "Bakır ocağın üstünde patlattığın her taş hamuru pişirir: hamur > yufka > baklava!", "Every piece you pop on a copper stove bakes the dough: dough > pastry > baklava!" } },
         { "tip.syrup", new[] { "Turuncu şerbet lekelerinin üstündeki taşları patlat. Bütün şerbet temizlenince hedef tamam!", "Pop the pieces sitting on orange syrup spills. Clean them all to finish the goal!" } },
         { "tip.box", new[] { "Kutuların yanında eşleştir ya da özel taşlarla kır.", "Match next to boxes or blast them with specials." } },
         { "tip.jar", new[] { "Kavanozdaki taş hareket edemez. Yanında eşleştirerek kavanozu kır.", "Jarred pieces can't move. Match next to them to break the jar." } },

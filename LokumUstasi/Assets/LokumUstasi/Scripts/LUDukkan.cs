@@ -60,8 +60,9 @@ public static class LUDukkanData
     // kazanilan yildizlarin hepsi harcansa kac gorev biterdi (ekran turlari icin)
     public static int DoneBy(int total) { int n = 0; foreach (var a in Costs) foreach (int c in a) { total -= c; if (total < 0) return n; n++; } return n; }
 
-    public static string AreaName(int a) => Areas[a][LULoc.English ? 1 : 0];
-    public static string TaskName(int a, int t) => Areas[a][2 + t * 2 + (LULoc.English ? 1 : 0)];
+    public static string AreaName(int a) => Ad("area." + a, Areas[a], 0);
+    public static string TaskName(int a, int t) => Ad("area." + a + "." + t, Areas[a], 2 + t * 2);
+    static string Ad(string k, string[] v, int i) { int e = LULoc.Ek; return e >= 0 && LULocEk.M.TryGetValue(k, out var m) ? m[e] : v[i + (LULoc.Turkish ? 0 : 1)]; }
 
     // sonraki gorevi yap; bolge bittiyse true
     public static bool DoNext()

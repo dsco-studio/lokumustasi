@@ -1,0 +1,216 @@
+info.hammer|Hammer|Mazo|Maillet|Martello|Martelo
+info.hammer.d|Tippe auf den Hammer, dann auf ein Feld: Stück oder Hindernis ist weg. Kostet keinen Zug.|Toca el mazo y luego una casilla: rompe la pieza o el obstáculo. No gasta jugada.|Touche le maillet, puis une case : la pièce ou l'obstacle se brise. Ne coûte aucun coup.|Tocca il martello, poi una casella: rompe il pezzo o l'ostacolo. Non costa mosse.|Toque no martelo e depois numa casa: quebra a peça ou o obstáculo. Não gasta jogada.
+info.ladle|Kelle|Cucharón|Louche|Mestolo|Concha
+info.ladle.d|Tippe auf die Kelle, dann auf eine Reihe: Sie wird komplett geleert. Kostet keinen Zug.|Toca el cucharón y luego una fila: la limpia entera. No gasta jugada.|Touche la louche, puis une rangée : elle se vide entièrement. Ne coûte aucun coup.|Tocca il mestolo, poi una fila: la libera tutta. Non costa mosse.|Toque na concha e depois numa fileira: ela fica toda limpa. Não gasta jogada.
+info.shuffle|Mischen|Mezclar|Mélanger|Mescola|Misturar
+info.shuffle.d|Mischt alle Süßigkeiten auf dem Tablett. Gut, wenn du festhängst. Kostet keinen Zug.|Mezcla todos los dulces de la bandeja. Úsalo si te atascas. No gasta jugada.|Mélange toutes les douceurs du plateau. Utile si tu es bloqué. Ne coûte aucun coup.|Mescola tutti i dolci del vassoio. Usalo se sei bloccato. Non costa mosse.|Mistura todos os doces da bandeja. Use quando travar. Não gasta jogada.
+info.undo|Zurück|Deshacer|Annuler|Annulla|Desfazer
+info.undo.d|Nimmt deinen letzten Zug zurück. Pro Level einmal gratis, zwei weitere Male mit einem Video.|Deshace tu última jugada. Una gratis por nivel y dos más viendo un anuncio.|Annule ton dernier coup. Une fois gratuit par niveau, deux de plus en regardant une pub.|Annulla l'ultima mossa. Una gratis per livello, altre due guardando un video.|Desfaz sua última jogada. Uma grátis por nível e mais duas vendo um anúncio.
+info.rotate|Tablett drehen|Gira la bandeja|Tourne le plateau|Ruota il vassoio|Gire a bandeja
+info.rotate.d|Kettenreaktionen füllen die Anzeige. Ist sie voll, dreh nach links oder rechts: Was unten liegt, fällt heraus. Kostet keinen Zug.|Las reacciones en cadena llenan el medidor. Cuando esté lleno, gira a izquierda o derecha: lo de abajo cae. No gasta jugada.|Les réactions en chaîne remplissent la jauge. Une fois pleine, tourne à gauche ou à droite : le bas se vide. Ne coûte aucun coup.|Le reazioni a catena riempiono l'indicatore. Quando è pieno, ruota a sinistra o a destra: il fondo si svuota. Non costa mosse.|Reações em cadeia enchem o medidor. Quando encher, gire para a esquerda ou direita: o que está embaixo cai. Não gasta jogada.
+info.syrup|Sirup|Almíbar|Sirop|Sciroppo|Calda
+info.syrup.d|Lass die Süßigkeit auf dem Fleck platzen, dann ist er weg.|Explota el dulce que está sobre la mancha para limpiarla.|Éclate la douceur posée sur la tache pour la nettoyer.|Fai scoppiare il dolce sulla macchia per pulirla.|Estoure o doce sobre a mancha para limpá-la.
+info.box|Kiste|Caja|Boîte|Scatola|Caixa
+info.box.d|Bricht durch Kombis daneben oder Spezialstücke. Starke Kisten brauchen 2-3 Treffer.|Se rompe combinando al lado o con piezas especiales. Las cajas fuertes piden 2-3 golpes.|Se casse avec un alignement à côté ou une pièce spéciale. Les plus solides demandent 2-3 coups.|Si rompe abbinando accanto o con i pezzi speciali. Le scatole robuste vogliono 2-3 colpi.|Quebra ao combinar ao lado ou com peças especiais. As caixas fortes pedem 2-3 golpes.
+info.oven|Herd|Fogón|Fourneau|Fornello|Fogão
+info.oven.d|Jede Süßigkeit, die darauf platzt, backt den Teig eine Stufe weiter: Teig, Blätterteig, Baklava.|Cada dulce que explota encima hornea la masa un paso: masa, hojaldre, baklava.|Chaque douceur éclatée dessus cuit la pâte d'un cran : pâte, feuilletage, baklava.|Ogni dolce che scoppia sopra cuoce l'impasto di un passo: impasto, sfoglia, baklava.|Cada doce estourado em cima assa a massa um passo: massa, folhado, baklava.
+info.jar|Glas|Tarro|Bocal|Barattolo|Pote
+info.jar.d|Die Süßigkeit darin steckt fest. Kombiniere daneben, um das Glas zu zerbrechen.|El dulce de dentro no se mueve. Combina al lado para romper el tarro.|La douceur à l'intérieur est coincée. Aligne à côté pour casser le bocal.|Il dolce dentro non si muove. Abbina lì accanto per rompere il barattolo.|O doce lá dentro não se mexe. Combine ao lado para quebrar o pote.
+info.package|Bestellpaket|Paquete|Colis|Pacco|Pacote
+info.package.d|Es platzt nicht. Räum darunter frei oder dreh das Tablett, um es nach unten zu bringen.|No explota. Despeja lo de abajo o gira la bandeja para llevarlo al fondo.|Il n'éclate pas. Vide le dessous ou tourne le plateau pour le faire descendre.|Non scoppia. Libera sotto o ruota il vassoio per portarlo in fondo.|Não estoura. Limpe embaixo ou gire a bandeja para levá-lo ao fundo.
+info.honey|Honig|Miel|Miel|Miele|Mel
+info.honey.d|Kombiniere daneben, um ihn wegzuräumen. Räumst du in einem Zug keinen weg, wächst er um ein Feld.|Combina al lado para quitarla. Si en una jugada no quitas nada, crece una casilla.|Aligne à côté pour l'enlever. Si tu n'en retires pas pendant un coup, il gagne une case.|Abbina accanto per toglierlo. Se in una mossa non ne togli, si allarga di una casella.|Combine ao lado para tirá-lo. Se numa jogada não tirar nada, ele cresce uma casa.
+info.chest|Verschlossene Truhe|Cofre cerrado|Coffre fermé|Forziere chiuso|Baú trancado
+info.chest.d|Kombinieren daneben reicht nicht. Brich sie mit Nudelholz, Bombe oder Löffel auf.|Combinar al lado no basta. Rómpelo con piezas especiales: rodillo, bomba o cuchara.|Aligner à côté ne suffit pas. Casse-le avec le rouleau, la bombe ou la cuillère.|Abbinare accanto non basta. Rompilo con mattarello, bomba o cucchiaio.|Combinar ao lado não basta. Quebre com peças especiais: rolo, bomba ou colher.
+info.fabric|Stoffballen|Rollo de tela|Rouleau de tissu|Rotolo di stoffa|Rolo de tecido
+info.fabric.d|Öffnet sich nur, wenn daneben Süßigkeiten seiner Farbe platzen.|Solo se abre si al lado combinas dulces de su mismo color.|S'ouvre seulement si des douceurs de sa couleur s'alignent à côté.|Si apre solo se accanto abbini dolci del suo colore.|Só abre quando doces da cor dele combinam ao lado.
+info.samovar|Samowar|Samovar|Samovar|Samovar|Samovar
+info.samovar.d|Kombiniere 3-mal daneben, bevor die Zahl abläuft. Sonst kocht er über und verteilt Sirup.|Combina al lado 3 veces antes de que se acabe el número o se desbordará y llenará todo de almíbar.|Aligne 3 fois à côté avant la fin du compte, sinon il déborde et répand du sirop autour.|Abbina 3 volte accanto prima che il numero finisca, o trabocca e sparge sciroppo intorno.|Combine 3 vezes ao lado antes que o número acabe, ou ele transborda e espalha calda em volta.
+info.pigeon|Taube|Paloma|Pigeon|Piccione|Pombo
+info.pigeon.d|Lass die Süßigkeit unter ihr platzen, um sie zu fangen. Nach jedem Zug fliegt sie weiter.|Explota el dulce donde está posada para atraparla. En cada jugada vuela a otro dulce.|Éclate la douceur où il est posé pour l'attraper. Il s'envole ailleurs après chaque coup.|Fai scoppiare il dolce su cui è posato per prenderlo. A ogni mossa vola su un altro dolce.|Estoure o doce onde ele pousou para pegá-lo. A cada jogada ele voa para outro doce.
+info.mill|Kaffeemühle|Molinillo de café|Moulin à café|Macinacaffè|Moedor de café
+info.mill.d|Wirft alle zwei Züge eine Kaffeebohne aufs Tablett. Kombiniere 4-mal daneben, um sie zu stoppen.|Lanza un grano de café a la bandeja cada dos jugadas. Combina al lado 4 veces para pararlo.|Lance un grain de café sur le plateau tous les deux coups. Aligne 4 fois à côté pour l'arrêter.|Lancia un chicco di caffè sul vassoio ogni due mosse. Abbina 4 volte accanto per fermarlo.|Joga um grão de café na bandeja a cada duas jogadas. Combine 4 vezes ao lado para pará-lo.
+info.steam|Hamam-Dampf|Vapor del hamam|Vapeur du hammam|Vapore dell'hammam|Vapor do hamam
+info.steam.d|Verdeckt die Süßigkeit darunter. Kombiniere daneben, dann verzieht er sich; sonst breitet er sich aus.|Oculta el dulce de abajo. Combina al lado para disiparlo; si no quitas nada en una jugada, se extiende.|Cache la douceur dessous. Aligne à côté pour le dissiper ; sinon, il s'étend.|Nasconde il dolce sotto. Abbina accanto per dissolverlo; se non ne togli, si allarga.|Esconde o doce embaixo. Combine ao lado para dissipá-lo; se não tirar nada numa jogada, ele se espalha.
+info.belt|Laufband|Cinta móvil|Tapis roulant|Nastro mobile|Esteira
+info.belt.d|Süßigkeiten darauf rutschen nach jedem Zug ein Feld in Pfeilrichtung. Plane voraus.|Los dulces de encima avanzan una casilla según las flechas tras cada jugada. Piensa con antelación.|Les douceurs dessus avancent d'une case dans le sens des flèches après chaque coup. Anticipe !|I dolci sopra scorrono di una casella lungo le frecce dopo ogni mossa. Pensaci prima.|Os doces em cima andam uma casa no sentido das setas após cada jogada. Planeje antes.
+info.gate|Basartor|Puerta del bazar|Porte du bazar|Porta del bazar|Portão do bazar
+info.gate.d|Die zwei Tore sind verbunden: Nach jedem Zug tauschen die Süßigkeiten darin die Plätze.|Las dos puertas están unidas: tras cada jugada, los dulces de dentro cambian de lugar.|Les deux portes sont reliées : après chaque coup, les douceurs dedans échangent leur place.|Le due porte sono collegate: dopo ogni mossa i dolci dentro si scambiano di posto.|Os dois portões estão ligados: após cada jogada, os doces dentro deles trocam de lugar.
+info.line.s|Du startest mit einem Nudelholz: Es räumt eine ganze Reihe oder Spalte ab.|Empiezas con un rodillo en la bandeja: limpia una fila o columna entera.|Tu commences avec un rouleau : il vide toute une rangée ou une colonne.|Inizi con un mattarello sul vassoio: libera un'intera riga o colonna.|Você começa com um rolo na bandeja: ele limpa uma fileira ou coluna inteira.
+info.bomb.s|Du startest mit einer Bombe: Sie sprengt die 3×3 Felder ringsum.|Empiezas con una bomba en la bandeja: explota la zona de 3×3 a su alrededor.|Tu commences avec une bombe : elle fait sauter la zone 3×3 autour d'elle.|Inizi con una bomba sul vassoio: fa esplodere l'area 3×3 intorno.|Você começa com uma bomba na bandeja: ela explode a área 3×3 ao redor.
+info.rainbow.s|Du startest mit einem Krug: Er räumt alle Süßigkeiten einer Farbe ab.|Empiezas con una jarra en la bandeja: limpia todos los dulces de un color.|Tu commences avec une carafe : elle enlève toutes les douceurs d'une couleur.|Inizi con una brocca sul vassoio: toglie tutti i dolci di un colore.|Você começa com uma jarra na bandeja: ela limpa todos os doces de uma cor.
+info.made|Geschafft: {0}!|¡Creaste: {0}!|Tu as créé : {0} !|Hai creato: {0}!|Você criou: {0}!
+info.use|Einsetzen|Usar|Utiliser|Usa|Usar
+start.pick|Tippe, um zu sehen, was es kann, und starte damit ins Level.|Toca para ver qué hace y empieza el nivel con él.|Touche pour voir son effet et commence le niveau avec.|Tocca per vedere cosa fa e inizia il livello con lui.|Toque para ver o que faz e comece o nível com ele.
+start.reward|Belohnung|Premio|Récompense|Premio|Prêmio
+goal.do.color|{0} sammeln|Reúne {0}|Récolte {0}|Raccogli {0}|Junte {0}
+goal.do.baklava|Baklava backen|Hornea baklava|Cuis du baklava|Cuoci la baklava|Asse baklava
+goal.do.box|Kisten zerbrechen|Rompe las cajas|Casse les boîtes|Rompi le scatole|Quebre as caixas
+goal.do.syrup|Sirup wegputzen|Limpia el almíbar|Nettoie le sirop|Pulisci lo sciroppo|Limpe a calda
+goal.do.jar|Gläser zerbrechen|Rompe los tarros|Casse les bocaux|Rompi i barattoli|Quebre os potes
+goal.do.package|Pakete nach unten|Baja los paquetes|Descends les colis|Porta giù i pacchi|Desça os pacotes
+goal.do.honey|Honig wegputzen|Limpia la miel|Enlève le miel|Togli il miele|Limpe o mel
+goal.do.chest|Truhen aufbrechen|Rompe los cofres|Casse les coffres|Rompi i forzieri|Quebre os baús
+goal.do.fabric|Stoffe öffnen|Abre las telas|Ouvre les tissus|Apri le stoffe|Abra os tecidos
+goal.do.samovar|Samowar löschen|Apaga el samovar|Éteins le samovar|Spegni il samovar|Apague o samovar
+goal.do.pigeon|Tauben fangen|Atrapa las palomas|Attrape les pigeons|Prendi i piccioni|Pegue os pombos
+goal.do.mill|Mühle stoppen|Para el molinillo|Arrête le moulin|Ferma il macinino|Pare o moedor
+goal.do.steam|Dampf vertreiben|Disipa el vapor|Dissipe la vapeur|Dissolvi il vapore|Dissipe o vapor
+piece.0|Rosenlokum|lokum de rosa|loukoum à la rose|lokum alla rosa|lokum de rosa
+piece.1|Pistazienlokum|lokum de pistacho|loukoum pistache|lokum al pistacchio|lokum de pistache
+piece.2|Zitronenbonbon|caramelo de limón|bonbon citron|caramella al limone|bala de limão
+piece.3|Minzbonbon|caramelo de menta|bonbon menthe|caramella alla menta|bala de menta
+piece.4|Cezerye|cezerye|cezerye|cezerye|cezerye
+piece.5|Zuckerwatte-Halva|halva de algodón|halva filé|halva filata|halva fiado
+goal.title|Ziel|Meta|Objectif|Obiettivo|Meta
+goal.baklava|Baklava|Baklava|Baklava|Baklava|Baklava
+goal.box|Kisten|Cajas|Boîtes|Scatole|Caixas
+goal.syrup|Sirup|Almíbar|Sirop|Sciroppo|Calda
+goal.jar|Gläser|Tarros|Bocaux|Barattoli|Potes
+goal.package|Pakete|Paquetes|Colis|Pacchi|Pacotes
+goal.honey|Honig|Miel|Miel|Miele|Mel
+win.title|Super gemacht!|¡Muy bien!|Bravo !|Ottimo lavoro!|Muito bem!
+win.reward|+{0} Münzen   +1 Stern|+{0} monedas   +1 estrella|+{0} pièces   +1 étoile|+{0} monete   +1 stella|+{0} moedas   +1 estrela
+win.next|Weiter|Continuar|Continuer|Continua|Continuar
+win.earned|Deine Belohnung|Has ganado|Tes gains|Hai vinto|Você ganhou
+win.star|Stern|estrella|étoile|stella|estrela
+win.coins|Münzen|monedas|pièces|monete|moedas
+win.repair|Laden renovieren|Reparar la tienda|Rénover la boutique|Ripara il negozio|Consertar a loja
+win.bonus|{0} Züge übrig = +{1} Münzen|{0} jugadas de sobra = +{1} monedas|{0} coups restants = +{1} pièces|{0} mosse avanzate = +{1} monete|{0} jogadas de sobra = +{1} moedas
+lose.title|Keine Züge mehr|Sin jugadas|Plus de coups|Mosse finite|Acabaram as jogadas
+lose.left|Noch offen|Te falta|Il reste|Ti manca|Ainda falta
+lose.almost|So knapp!|¡Casi lo tienes!|Presque !|Ci sei quasi!|Quase lá!
+lose.more|+5 Züge|+5 jugadas|+5 coups|+5 mosse|+5 jogadas
+lose.moreAd|Video ansehen: +5 Züge|Ver anuncio: +5 jugadas|Voir la pub : +5 coups|Guarda il video: +5 mosse|Ver anúncio: +5 jogadas
+lose.moreCoins|+5 Züge ({0} Münzen)|+5 jugadas ({0} monedas)|+5 coups ({0} pièces)|+5 mosse ({0} monete)|+5 jogadas ({0} moedas)
+lose.retry|Nochmal|Reintentar|Réessayer|Riprova|Tentar de novo
+lose.menu|Startseite|Inicio|Accueil|Menu principale|Início
+lose.need|Für +5 Züge fehlen dir {0} Münzen|Te faltan {0} monedas para +5 jugadas|Il te manque {0} pièces pour +5 coups|Ti mancano {0} monete per +5 mosse|Faltam {0} moedas para +5 jogadas
+lose.noCoins|Nicht genug Münzen|No tienes suficientes monedas|Pas assez de pièces|Monete insufficienti|Moedas insuficientes
+lose.streakLost|Deine Serie beginnt neu|Tu racha volvió a cero|Ta série repart de zéro|La tua serie riparte da zero|Sua sequência foi zerada
+exit.title|Schon gehen?|¿Ya te vas?|Tu pars déjà ?|Vai già via?|Já vai embora?
+exit.d|Dein Lehrling und die Süßigkeiten warten hier auf dich.|Tu aprendiz y los dulces te esperarán aquí.|Ton apprenti et les douceurs t'attendront ici.|Il tuo apprendista e i dolci ti aspetteranno qui.|Seu aprendiz e os doces vão esperar por você aqui.
+exit.stay|Bleiben|Quedarme|Rester|Resta|Ficar
+exit.leave|Spiel beenden|Salir del juego|Quitter le jeu|Esci dal gioco|Sair do jogo
+quit.title|Level verlassen?|¿Salir del nivel?|Quitter le niveau ?|Uscire dal livello?|Sair do nível?
+quit.yes|Verlassen|Salir|Quitter|Esci|Sair
+quit.no|Weiterspielen|Seguir|Continuer|Continua|Continuar
+ads.notReady|Das Video ist noch nicht bereit, versuch es gleich nochmal.|El anuncio aún no está listo, prueba en un momento.|La pub n'est pas encore prête, réessaie bientôt.|Il video non è ancora pronto, riprova tra poco.|O anúncio ainda não está pronto, tente daqui a pouco.
+ads.testRewarded|TESTWERBUNG\n(mit Belohnung)|ANUNCIO DE PRUEBA\n(con premio)|PUB DE TEST\n(récompensée)|PUBBLICITÀ DI PROVA\n(con premio)|ANÚNCIO DE TESTE\n(com prêmio)
+ads.testInterstitial|TESTWERBUNG\n(Zwischenwerbung)|ANUNCIO DE PRUEBA\n(intersticial)|PUB DE TEST\n(interstitielle)|PUBBLICITÀ DI PROVA\n(interstiziale)|ANÚNCIO DE TESTE\n(intersticial)
+set.title|Einstellungen|Ajustes|Réglages|Impostazioni|Ajustes
+set.music|Musik|Música|Musique|Musica|Música
+set.sfx|Soundeffekte|Efectos de sonido|Effets sonores|Effetti sonori|Efeitos sonoros
+set.vibration|Vibration|Vibración|Vibrations|Vibrazione|Vibração
+set.language|Sprache|Idioma|Langue|Lingua|Idioma
+set.analytics|Nutzungsdaten|Datos de uso|Données d'utilisation|Dati di utilizzo|Dados de uso
+set.analytics.desc|Hilft uns, das Spiel zu verbessern. Enthält keine Angaben zu deiner Person.|Nos ayuda a mejorar el juego. No incluye tu identidad.|Nous aide à améliorer le jeu. Ne contient pas ton identité.|Ci aiuta a migliorare il gioco. Non contiene la tua identità.|Ajuda a melhorar o jogo. Não inclui sua identidade.
+set.on|An|Sí|Oui|Sì|Sim
+set.off|Aus|No|Non|No|Não
+set.restore|Käufe wiederherstellen|Restaurar compras|Restaurer les achats|Ripristina acquisti|Restaurar compras
+set.privacy|Datenschutz|Política de privacidad|Confidentialité|Privacy|Política de privacidade
+set.consent|Datenschutz bei Werbung|Privacidad de anuncios|Confidentialité des pubs|Privacy degli annunci|Privacidade dos anúncios
+set.menu|Level verlassen|Salir del nivel|Quitter le niveau|Esci dal livello|Sair do nível
+menu.reset|Fortschritt löschen|Borrar progreso|Effacer la progression|Azzera i progressi|Apagar progresso
+toast.reset|Fortschritt gelöscht|Progreso borrado|Progression effacée|Progressi azzerati|Progresso apagado
+toast.resetConfirm|Alles wird gelöscht. Sicher? Tippe nochmal.|Se borrará todo. ¿Seguro? Toca otra vez.|Tout sera effacé. Sûr ? Touche encore.|Verrà cancellato tutto. Sicuro? Tocca ancora.|Tudo será apagado. Tem certeza? Toque de novo.
+shop.title|Basar|Bazar|Bazar|Bazar|Bazar
+shop.owned|Gekauft|Comprado|Acheté|Acquistato|Comprado
+shop.sectionPacks|Münzen und Pakete|Monedas y packs|Pièces et packs|Monete e pacchetti|Moedas e pacotes
+shop.sectionBoosters|Booster|Potenciadores|Bonus|Potenziamenti|Reforços
+shop.sectionFree|Täglich gratis|Gratis cada día|Gratuit chaque jour|Gratis ogni giorno|Grátis todo dia
+shop.free.d|Video ansehen, Münzen kassieren. Heute noch: {0}|Mira un anuncio y llévate las monedas. Quedan hoy: {0}|Regarde une pub, prends les pièces. Restantes : {0}|Guarda un video e prendi le monete. Oggi restano: {0}|Veja um anúncio e pegue as moedas. Restam hoje: {0}
+shop.free.none|Für heute ist alles aufgebraucht. Bis morgen!|Ya usaste las de hoy. ¡Vuelve mañana!|Tu as tout utilisé aujourd'hui. À demain !|Per oggi hai finito. Torna domani!|Você já usou as de hoje. Volte amanhã!
+shop.watch|Ansehen|Ver|Voir|Guarda|Ver
+shop.tomorrow|Morgen|Mañana|Demain|Domani|Amanhã
+offer.watch|Video ansehen|Ver anuncio|Voir la pub|Guarda il video|Ver anúncio
+offer.no|Nein danke|No, gracias|Non merci|No, grazie|Não, obrigado
+offer.booster|{0}: alle!|Sin: {0}|Épuisé : {0}|Finito: {0}|Acabou: {0}
+offer.booster.d|Sieh ein kurzes Video und erhalte 1 {0}.\nHeute noch: {1}|Mira un anuncio corto y recibe 1 {0}.\nQuedan hoy: {1}|Regarde une courte pub et reçois 1 {0}.\nRestant aujourd'hui : {1}|Guarda un breve video e ricevi 1 {0}.\nOggi restano: {1}|Veja um anúncio curto e ganhe 1 {0}.\nRestam hoje: {1}
+offer.shop|{0}: alle! Nachschub gibt es im Basar.|Sin: {0}. ¡Consigue más en el Bazar!|Épuisé : {0}. Il y en a au Bazar !|Finito: {0}. Ne trovi altri al Bazar!|Acabou: {0}. Pegue mais no Bazar!
+offer.streak|Rette deine Serie!|¡Salva tu racha!|Sauve ta série !|Salva la tua serie!|Salve sua sequência!
+offer.streak.d|Du hast {0} Level in Folge gewonnen. Sieh ein Video: Die Serie bleibt und du startest wieder mit Spezialstücken.|Ganaste {0} niveles seguidos. Mira un anuncio y conserva la racha: volverás a empezar con piezas especiales.|Tu as gagné {0} niveaux de suite. Regarde une pub pour garder ta série et repartir avec des pièces spéciales.|Hai vinto {0} livelli di fila. Guarda un video per tenere la serie e ripartire con i pezzi speciali.|Você venceu {0} níveis seguidos. Veja um anúncio para manter a sequência e começar com peças especiais.
+offer.streakNo|Serie aufgeben|Perder la racha|Abandonner|Lascia perdere|Deixar zerar
+offer.streakOk|Serie gerettet!|¡Racha salvada!|Série sauvée !|Serie salva!|Sequência salva!
+offer.coinsOk|+{0} Münzen|+{0} monedas|+{0} pièces|+{0} monete|+{0} moedas
+shop.have|Vorrat: {0}|Tienes: {0}|En stock : {0}|Ne hai: {0}|Você tem: {0}
+shop.bought|Booster hinzugefügt!|¡Potenciadores añadidos!|Bonus ajoutés !|Potenziamenti aggiunti!|Reforços adicionados!
+shop.allDone|Der ganze Laden ist fertig! Bald kommen neue Orte.|¡Toda la tienda está lista! Pronto habrá más zonas.|Toute la boutique est rénovée ! D'autres lieux bientôt.|Il negozio è tutto restaurato! Presto nuove zone.|A loja toda está pronta! Em breve, novas áreas.
+shop.areaOf|Bereich {0} von {1}|Zona {0} de {1}|Zone {0} sur {1}|Zona {0} di {1}|Área {0} de {1}
+shop.cost|{0} Sterne|{0} estrellas|{0} étoiles|{0} stelle|{0} estrelas
+shop.needStars|Nicht genug Sterne. Schaffe Level, um Sterne zu verdienen!|No tienes suficientes estrellas. ¡Supera niveles para ganarlas!|Pas assez d'étoiles. Réussis des niveaux pour en gagner !|Stelle insufficienti. Supera i livelli per guadagnarle!|Estrelas insuficientes. Passe níveis para ganhar mais!
+shop.taskDone|Aufgabe erledigt! +{0} Münzen|¡Tarea hecha! +{0} monedas|Tâche terminée ! +{0} pièces|Lavoro fatto! +{0} monete|Tarefa concluída! +{0} moedas
+shop.areaDoneTitle|{0}: fertig!|{0}: ¡listo!|{0} : terminé !|{0}: fatto!|{0}: pronto!
+shop.eachBooster|Von jedem +1|+1 de cada|+1 de chaque|+1 di ciascuno|+1 de cada
+shop.nextArea|Nächster Bereich: {0}|Próxima zona: {0}|Zone suivante : {0}|Prossima zona: {0}|Próxima área: {0}
+iap.noads|Werbung entfernen|Quitar anuncios|Supprimer les pubs|Rimuovi pubblicità|Remover anúncios
+iap.noads.desc|Keine Zwischenwerbung mehr. Videos mit Belohnung bleiben freiwillig.|Sin anuncios entre niveles. Los anuncios con premio siguen siendo opcionales.|Plus de pubs entre les niveaux. Les pubs récompensées restent facultatives.|Niente più annunci tra i livelli. I video con premio restano facoltativi.|Sem anúncios entre os níveis. Os anúncios com prêmio continuam opcionais.
+iap.master|Meisterpaket|Pack del maestro|Pack du maître|Pacchetto del maestro|Pacote do mestre
+iap.master.desc|Ohne Werbung + 6.000 Münzen + Booster. Einmaliges Angebot.|Sin anuncios + 6.000 monedas + potenciadores. Solo una vez.|Sans pub + 6 000 pièces + bonus. Offre unique.|Senza pubblicità + 6.000 monete + potenziamenti. Una sola volta.|Sem anúncios + 6.000 moedas + reforços. Só uma vez.
+iap.coinsS|Beutel Münzen|Bolsa de monedas|Bourse de pièces|Sacchetto di monete|Saquinho de moedas
+iap.coinsM|Truhe voll Münzen|Cofre de monedas|Coffre de pièces|Forziere di monete|Baú de moedas
+iap.coinsL|Schatz des Meisters|Tesoro del maestro|Trésor du maître|Tesoro del maestro|Tesouro do mestre
+iap.coins.desc|{0} Münzen|{0} monedas|{0} pièces|{0} monete|{0} moedas
+iap.thanks|Danke! {0} wurde gutgeschrieben.|¡Gracias! {0} ya está en tu cuenta.|Merci ! {0} a été ajouté.|Grazie! {0} è stato aggiunto.|Obrigado! {0} foi adicionado.
+iap.test|Testkauf (keine Zahlung)|Compra de prueba (sin cargo)|Achat de test (sans frais)|Acquisto di prova (nessun addebito)|Compra de teste (sem cobrança)
+iap.notReady|Der Store ist nicht erreichbar. Prüfe deine Internetverbindung.|No se pudo conectar con la tienda. Revisa tu conexión.|Boutique injoignable. Vérifie ta connexion.|Impossibile collegarsi allo store. Controlla la connessione.|Não foi possível conectar à loja. Verifique sua internet.
+iap.failed|Der Kauf wurde nicht abgeschlossen.|La compra no se completó.|L'achat n'a pas abouti.|L'acquisto non è andato a buon fine.|A compra não foi concluída.
+iap.restored|Käufe wiederhergestellt.|Compras restauradas.|Achats restaurés.|Acquisti ripristinati.|Compras restauradas.
+iap.restoreFail|Wiederherstellen fehlgeschlagen.|No se pudieron restaurar.|La restauration a échoué.|Ripristino non riuscito.|Não foi possível restaurar.
+cloud.loaded|Dein Fortschritt aus der Cloud wurde geladen.|Se cargó tu progreso de la nube.|Ta progression a été chargée depuis le cloud.|I tuoi progressi nel cloud sono stati caricati.|Seu progresso da nuvem foi carregado.
+area.0|Die Theke|El mostrador|Le comptoir|Il bancone|O balcão
+area.0.0|Theke aufbauen|Monta el mostrador|Monte le comptoir|Monta il bancone|Monte o balcão
+area.0.1|Waage aufstellen|Coloca la balanza|Pose la balance|Metti la bilancia|Coloque a balança
+area.0.2|Kasse aufstellen|Instala la caja|Installe la caisse|Installa la cassa|Instale o caixa
+area.0.3|Bleche aufreihen|Ordena las bandejas|Range les plateaux|Allinea i vassoi|Arrume as bandejas
+area.0.4|Kupferkellen aufhängen|Cuelga los cucharones|Accroche les louches|Appendi i mestoli|Pendure as conchas
+area.0.5|Schild streichen|Pinta el letrero|Peins l'enseigne|Dipingi l'insegna|Pinte a placa
+area.1|Das Schaufenster|El escaparate|La vitrine|La vetrina|A vitrine
+area.1.0|Glas austauschen|Cambia el cristal|Change la vitre|Cambia il vetro|Troque o vidro
+area.1.1|Regale bauen|Monta los estantes|Monte les étagères|Monta gli scaffali|Monte as prateleiras
+area.1.2|Lichter anbringen|Pon las luces|Pose les lumières|Metti le luci|Coloque as luzes
+area.1.3|Lokumdosen stapeln|Apila las cajas de lokum|Empile les boîtes|Impila le scatole|Empilhe as caixas
+area.1.4|Fliesenbild aufhängen|Cuelga el panel de azulejos|Accroche le panneau|Appendi le piastrelle|Pendure os azulejos
+area.1.5|Fenster schmücken|Decora el escaparate|Décore la vitrine|Decora la vetrina|Enfeite a vitrine
+area.2|Die Küche|La cocina|La cuisine|La cucina|A cozinha
+area.2.0|Herd anzünden|Enciende el fogón|Allume le fourneau|Accendi il fornello|Acenda o fogão
+area.2.1|Kessel polieren|Pule los calderos|Fais briller les chaudrons|Lucida i calderoni|Lustre os caldeirões
+area.2.2|Mehlsäcke tragen|Lleva los sacos de harina|Porte les sacs de farine|Porta i sacchi di farina|Leve os sacos de farinha
+area.2.3|Ofen reparieren|Repara el horno|Répare le four|Ripara il forno|Conserte o forno
+area.2.4|Gewürzregal bauen|Monta el especiero|Monte l'étagère à épices|Monta il ripiano delle spezie|Monte o porta-temperos
+area.2.5|Marmorplatte legen|Pon la encimera de mármol|Pose le plan en marbre|Posa il piano di marmo|Coloque o mármore
+area.3|Der Hof|El patio|La cour|Il cortile|O pátio
+area.3.0|Hof fegen|Barre el patio|Balaie la cour|Spazza il cortile|Varra o pátio
+area.3.1|Brunnen anstellen|Abre la fuente|Ouvre la fontaine|Apri la fontana|Ligue a fonte
+area.3.2|Tische aufstellen|Pon las mesas|Installe les tables|Sistema i tavoli|Monte as mesas
+area.3.3|Geranien pflanzen|Planta los geranios|Plante les géraniums|Pianta i gerani|Plante os gerânios
+area.3.4|Weinranke anbinden|Guía la parra|Attache la vigne|Lega la vite|Amarre a videira
+area.3.5|Laternen aufhängen|Cuelga los faroles|Accroche les lanternes|Appendi le lanterne|Pendure as lanternas
+area.4|Der Dachboden|El desván|Le grenier|La soffitta|O sótão
+area.4.0|Treppe reparieren|Repara la escalera|Répare l'escalier|Ripara la scala|Conserte a escada
+area.4.1|Truhen öffnen|Abre los cofres|Ouvre les coffres|Apri i bauli|Abra os baús
+area.4.2|Fenster reparieren|Repara la ventana|Répare la fenêtre|Ripara la finestra|Conserte a janela
+area.4.3|Teppiche auslegen|Extiende las alfombras|Étends les tapis|Stendi i tappeti|Estenda os tapetes
+area.4.4|Alte Rezepte finden|Encuentra las recetas|Trouve les recettes|Trova le ricette|Ache as receitas
+area.4.5|Dach abdichten|Repara el tejado|Referme le toit|Sistema il tetto|Feche o telhado
+area.5|Das Basartor|La puerta del bazar|La porte du bazar|La porta del bazar|O portão do bazar
+area.5.0|Tor streichen|Pinta la puerta|Peins la porte|Dipingi la porta|Pinte o portão
+area.5.1|Pflaster ausbessern|Repara la acera|Répare le pavé|Ripara il selciato|Conserte a calçada
+area.5.2|Straßenlaterne aufstellen|Pon una farola|Pose un réverbère|Metti un lampione|Coloque um poste de luz
+area.5.3|Plakate aufhängen|Cuelga los carteles|Colle les affiches|Appendi i manifesti|Pendure os cartazes
+area.5.4|Süßwarenwagen bauen|Haz un carrito de dulces|Fais un chariot à douceurs|Fai un carretto dei dolci|Faça um carrinho de doces
+area.5.5|Eröffnungsband schneiden|Corta la cinta|Coupe le ruban|Taglia il nastro|Corte a fita
+area.6|Laden am Meer|La tienda de la costa|La boutique du rivage|Il negozio sul mare|A loja à beira-mar
+area.6.0|Laden mieten|Alquila el local|Loue la boutique|Affitta il locale|Alugue a loja
+area.6.1|Blaue Fensterläden|Contraventanas azules|Volets bleus|Persiane blu|Janelas azuis
+area.6.2|Tische am Meer|Mesas junto al mar|Tables face à la mer|Tavoli sul mare|Mesas à beira-mar
+area.6.3|Eistruhe|Congelador de helados|Bac à glaces|Vetrina dei gelati|Freezer de sorvete
+area.6.4|Simit-Stand|Puesto de simit|Stand de simit|Banco dei simit|Banca de simit
+area.6.5|Filialschild|Letrero nuevo|Nouvelle enseigne|Insegna nuova|Placa nova
+area.7|Die Palastküche|La cocina del palacio|La cuisine du palais|La cucina del palazzo|A cozinha do palácio
+area.7.0|Tore öffnen|Abre las puertas|Ouvre les portes|Apri le porte|Abra as portas
+area.7.1|Silbertabletts|Bandejas de plata|Plateaux d'argent|Vassoi d'argento|Bandejas de prata
+area.7.2|Goldener Kessel|Caldero de oro|Chaudron doré|Calderone d'oro|Caldeirão de ouro
+area.7.3|Palastkoch einladen|Invita al chef|Invite le chef|Invita lo chef|Convide o chef
+area.7.4|Lokumturm|Torre de lokum|Tour de loukoums|Torre di lokum|Torre de lokum
+area.7.5|Großes Festmahl|Gran banquete|Grand festin|Gran banchetto|Grande banquete

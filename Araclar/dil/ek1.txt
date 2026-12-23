@@ -1,0 +1,143 @@
+game.title|Delight Master|Delight Master|Delight Master|Delight Master|Delight Master
+game.subtitle|Sweet Match|Sweet Match|Sweet Match|Sweet Match|Sweet Match
+coins|{0} Münzen|{0} monedas|{0} pièces|{0} monete|{0} moedas
+menu.level|Level {0}|Nivel {0}|Niveau {0}|Livello {0}|Nível {0}
+map.range|Level {0} – {1}|Niveles {0} – {1}|Niveaux {0} – {1}|Livelli {0} – {1}|Níveis {0} – {1}
+map.place0|Altstadt|Barrio antiguo|Vieux quartier|Quartiere antico|Bairro antigo
+map.place1|Basarstraße|Calle del bazar|Rue du bazar|Via del bazar|Rua do bazar
+map.place2|Gewürzmarkt|Mercado de especias|Marché aux épices|Mercato delle spezie|Mercado de especiarias
+map.place3|Karawanserei|Caravasar|Caravansérail|Caravanserraglio|Caravançará
+map.place4|Über den Dächern|Los tejados|Les toits|Sui tetti|Os telhados
+map.place5|Basartor|Puerta del bazar|Porte du bazar|Porta del bazar|Portão do bazar
+map.place6|Bosporusufer|Orilla del Bósforo|Rive du Bosphore|Riva del Bosforo|Margem do Bósforo
+map.place7|Palastgarten|Jardín del palacio|Jardin du palais|Giardino del palazzo|Jardim do palácio
+map.time1|Abend|Atardecer|Soir|Sera|Entardecer
+map.time2|Nacht|Noche|Nuit|Notte|Noite
+map.time3|Dämmerung|Amanecer|Aube|Alba|Amanhecer
+map.time4|Morgen|Mañana|Matin|Mattina|Manhã
+map.time5|Festtag|Fiesta|Fête|Festa|Festa
+map.soon|Neue Orte kommen bald!|¡Pronto habrá zonas nuevas!|Nouveaux lieux bientôt !|Nuove zone in arrivo!|Novas áreas em breve!
+map.finished|Alle Level geschafft, Meister!|¡Superaste todos los niveles, maestro!|Tous les niveaux réussis, maître !|Hai superato tutti i livelli, maestro!|Você passou todos os níveis, mestre!
+menu.end|Bald!|¡Pronto!|Bientôt !|Presto!|Em breve!
+menu.have|{0}/{1} Sterne|{0}/{1} estrellas|{0}/{1} étoiles|{0}/{1} stelle|{0}/{1} estrelas
+menu.full|Fertig|Listo|Fini|Fatto|Pronto
+map.lock|Noch {0} Level, dann lichten sich die Wolken!|¡Supera {0} niveles más y se irán las nubes!|Encore {0} niveaux et les nuages s'en vont !|Ancora {0} livelli e le nuvole se ne vanno!|Mais {0} níveis e as nuvens vão embora!
+map.lock1|Ein letztes Level, dann lichten sich die Wolken!|¡Un nivel más y se irán las nubes!|Un dernier niveau et les nuages s'en vont !|Un ultimo livello e le nuvole se ne vanno!|Só mais um nível e as nuvens vão embora!
+map.done|Dieses Level hast du schon geschafft|Ya superaste este nivel|Tu as déjà réussi ce niveau|Hai già superato questo livello|Você já passou este nível
+map.first|Schaffe zuerst Level {0}|Supera primero el nivel {0}|Termine d'abord le niveau {0}|Supera prima il livello {0}|Passe primeiro o nível {0}
+map.task|Öffnet nach Level {0}|Se abre tras el nivel {0}|S'ouvre après le niveau {0}|Si apre dopo il livello {0}|Abre depois do nível {0}
+map.order|Mach zuerst die nächste Reparatur|Haz primero la siguiente reparación|Fais d'abord la réparation suivante|Fai prima la prossima riparazione|Faça primeiro o próximo conserto
+menu.play|SPIELEN|JUGAR|JOUER|GIOCA|JOGAR
+menu.shop|Basar|Bazar|Bazar|Bazar|Bazar
+nav.home|Start|Inicio|Accueil|Home|Início
+nav.shop|Laden|Tienda|Boutique|Negozio|Loja
+nav.gift|Geschenk|Regalo|Cadeau|Regalo|Presente
+gift.title|Tagesgeschenk|Regalo diario|Cadeau du jour|Regalo del giorno|Presente diário
+gift.say|Willkommen, Meister! Dein Geschenk von heute ist da.|¡Bienvenido, maestro! El regalo de hoy está listo.|Bienvenue, maître ! Ton cadeau du jour est prêt.|Benvenuto, maestro! Il regalo di oggi è pronto.|Bem-vindo, mestre! O presente de hoje está pronto.
+gift.sayBig|Meister, heute ist ein großer Tag! Diese Truhe gehört dir.|¡Maestro, hoy es un gran día! Este cofre es tuyo.|Maître, c'est un grand jour ! Ce coffre est à toi.|Maestro, oggi è un gran giorno! Questo forziere è tuo.|Mestre, hoje é um grande dia! Este baú é seu.
+gift.got|Du hast: {0}. Viel Spaß damit!|Recibiste: {0}. ¡Disfrútalo!|Tu as reçu : {0}. Profite bien !|Hai ricevuto: {0}. Buon divertimento!|Você ganhou: {0}. Aproveite!
+gift.doubled|Doppelt eingesackt, super Meister!|¡Te llevas el doble, bravo, maestro!|Tu as eu le double, bravo maître !|Hai preso il doppio, bravo maestro!|Você ganhou em dobro, parabéns, mestre!
+gift.tomorrow|Das Geschenk für heute hast du. Bis morgen!|Ya tienes el regalo de hoy. ¡Hasta mañana!|Tu as déjà le cadeau du jour. À demain !|Hai già il regalo di oggi. A domani!|Você já pegou o presente de hoje. Até amanhã!
+gift.claim|Geschenk nehmen|Recoger regalo|Prendre le cadeau|Prendi il regalo|Pegar presente
+gift.twice|Video ansehen: doppelt|Ver anuncio: el doble|Voir la pub : double|Guarda il video: doppio|Ver anúncio: em dobro
+gift.next|Nächstes Geschenk in {0} Std. {1} Min.|Próximo regalo en {0} h {1} min|Prochain cadeau dans {0} h {1} min|Prossimo regalo tra {0} h {1} min|Próximo presente em {0} h {1} min
+gift.bigToday|Heute ist Truhentag!|¡Hoy toca cofre!|C'est le jour du coffre !|Oggi è il giorno del forziere!|Hoje é dia de baú!
+gift.bigIn|Noch {0} Tage bis zur Truhe|Faltan {0} días para el cofre|Coffre dans {0} jours|{0} giorni al forziere|Faltam {0} dias para o baú
+gift.day|Tag {0}: {1}|Día {0}: {1}|Jour {0} : {1}|Giorno {0}: {1}|Dia {0}: {1}
+gift.all|1 von jedem Booster|1 de cada potenciador|1 de chaque bonus|1 di ogni potenziamento|1 de cada reforço
+set.notify|Mitteilungen|Notificaciones|Notifications|Notifiche|Notificações
+not.channel|Geschenk-Erinnerungen|Avisos de regalo|Rappels de cadeau|Promemoria regali|Lembretes de presente
+not.channelDesc|Tagesgeschenk und kleine Erinnerungen.|Regalo diario y pequeños avisos.|Cadeau du jour et petits rappels.|Regalo del giorno e piccoli promemoria.|Presente diário e pequenos lembretes.
+not.ask|Soll ich Bescheid geben?|¿Te aviso?|Je te préviens ?|Ti avviso?|Quer que eu avise?
+not.ask.d|Soll ich dir sagen, wenn dein Geschenk von morgen da ist?|¿Te aviso cuando el regalo de mañana esté listo?|Je te préviens quand ton cadeau de demain sera prêt ?|Ti avviso quando il regalo di domani è pronto?|Quer que eu avise quando o presente de amanhã estiver pronto?
+not.yes|Ja, gern|Sí, avísame|Oui, préviens-moi|Sì, avvisami|Sim, me avise
+not.no|Jetzt nicht|Ahora no|Pas maintenant|Non ora|Agora não
+not.thanks|Alles klar, Meister! Ich melde mich, wenn dein Geschenk da ist.|¡Hecho, maestro! Te avisaré cuando el regalo esté listo.|C'est noté, maître ! Je te préviens dès que ton cadeau est prêt.|Va bene, maestro! Ti avviso quando il regalo è pronto.|Combinado, mestre! Aviso quando o presente estiver pronto.
+not.denied|Mitteilungen sind aus. Du kannst sie in den Einstellungen deines Handys einschalten.|Las notificaciones están desactivadas. Puedes activarlas en los ajustes del teléfono.|Les notifications sont désactivées. Active-les dans les réglages du téléphone.|Le notifiche sono disattivate. Puoi attivarle nelle impostazioni del telefono.|As notificações estão desativadas. Ative-as nos ajustes do telefone.
+not.gift|Dein Geschenk ist da! 🎁|¡Tu regalo está listo! 🎁|Ton cadeau est prêt ! 🎁|Il tuo regalo è pronto! 🎁|Seu presente está pronto! 🎁
+not.gift.d|Meister, dein Geschenk von heute wartet im Laden.|Maestro, el regalo de hoy te espera en la tienda.|Maître, le cadeau du jour t'attend à la boutique.|Maestro, il regalo di oggi ti aspetta in negozio.|Mestre, o presente de hoje espera você na loja.
+not.big|Heute ist Truhentag! 🎉|¡Hoy toca cofre! 🎉|C'est le jour du coffre ! 🎉|Oggi è il giorno del forziere! 🎉|Hoje é dia de baú! 🎉
+not.big.d|Heute öffnet sich die Truhe in deinem Geschenkkalender. Nicht verpassen, Meister!|Hoy se abre el cofre de tu calendario de regalos. ¡No te lo pierdas, maestro!|Le coffre de ton calendrier s'ouvre aujourd'hui. Ne le rate pas, maître !|Oggi si apre il forziere del tuo calendario. Non perderlo, maestro!|Hoje abre o baú do seu calendário de presentes. Não perca, mestre!
+not.miss|Die Süßigkeiten vermissen dich 🍬|Los dulces te echan de menos 🍬|Les douceurs s'ennuient de toi 🍬|I dolci sentono la tua mancanza 🍬|Os doces estão com saudade 🍬
+not.miss.d|Die Bleche sind bereit, der Herd ist an. Lust auf ein Level?|Las bandejas están listas y el fogón encendido. ¿Jugamos un nivel?|Les plateaux sont prêts, le fourneau est allumé. Un petit niveau ?|I vassoi sono pronti e il fornello è acceso. Un livello insieme?|As bandejas estão prontas e o fogão aceso. Vamos jogar um nível?
+not.miss2|Dein Lehrling wartet 🏮|Tu aprendiz te espera 🏮|Ton apprenti t'attend 🏮|Il tuo apprendista ti aspetta 🏮|Seu aprendiz espera por você 🏮
+not.miss2.d|Dein Geschenkkalender geht weiter, wo du aufgehört hast. Komm, wir schließen den Laden auf!|Tu calendario de regalos sigue donde lo dejaste. ¡Ven, abramos la tienda juntos!|Ton calendrier reprend là où tu t'es arrêté. Viens, on ouvre la boutique !|Il calendario riprende da dove eri rimasto. Vieni, apriamo insieme il negozio!|Seu calendário continua de onde você parou. Venha, vamos abrir a loja!
+menu.dukkan|Laden renovieren|Restaura tu tienda|Rénove ta boutique|Restaura il negozio|Reforme sua loja
+menu.hard|Schweres Level|Nivel difícil|Niveau difficile|Livello difficile|Nível difícil
+menu.veryHard|Sehr schweres Level!|¡Nivel muy difícil!|Niveau très difficile !|Livello molto difficile!|Nível muito difícil!
+menu.streak|Serie <color=#FFC94D>{0}</color>|Racha <color=#FFC94D>{0}</color>|Série <color=#FFC94D>{0}</color>|Serie <color=#FFC94D>{0}</color>|Sequência <color=#FFC94D>{0}</color>
+menu.stars|{0} Sterne|{0} estrellas|{0} étoiles|{0} stelle|{0} estrelas
+menu.star1|{0} Stern|{0} estrella|{0} étoile|{0} stella|{0} estrela
+tip.title|Neu!|¡Nuevo!|Nouveau !|Novità!|Novidade!
+tip.next|Weiter|Siguiente|Suivant|Avanti|Avançar
+tip.ok|Alles klar|Entendido|Compris|Ho capito|Entendi
+menu.allDone|Neue Level kommen bald!|¡Pronto habrá niveles nuevos!|Nouveaux niveaux bientôt !|Nuovi livelli in arrivo!|Novos níveis em breve!
+start.boosters|Start-Booster|Potenciadores iniciales|Bonus de départ|Potenziamenti iniziali|Reforços iniciais
+start.line|Nudelholz|Rodillo|Rouleau|Mattarello|Rolo
+start.bomb|Bombe|Bomba|Bombe|Bomba|Bomba
+start.rainbow|Krug|Jarra|Carafe|Brocca|Jarra
+hud.moves|Züge|Jugadas|Coups|Mosse|Jogadas
+hud.level|Level {0}|Nivel {0}|Niveau {0}|Livello {0}|Nível {0}
+hud.undo|Zurück|Deshacer|Annuler|Annulla|Desfazer
+hud.rotate|Drehen|Girar|Tourner|Ruota|Girar
+hud.hammer|Hammer|Mazo|Maillet|Martello|Martelo
+hud.ladle|Kelle|Cucharón|Louche|Mestolo|Concha
+hud.shuffle|Mischen|Mezclar|Mélanger|Mescola|Misturar
+hud.feast|Süßes Fest!|¡Festín dulce!|Festin sucré !|Dolce festa!|Banquete doce!
+chest.name|Süße Truhe|Cofre de dulces|Coffre à douceurs|Forziere dei dolci|Baú de doces
+chest.open|Truhe geöffnet!|¡Cofre abierto!|Coffre ouvert !|Forziere aperto!|Baú aberto!
+chest.take|Nehmen|Recoger|Prendre|Prendi|Pegar
+lose.moves|Züge|jugadas|coups|mosse|jogadas
+lose.ad|Video|Anuncio|Pub|Video|Anúncio
+lose.streakRisk|Verliere Serie <color=#FFC94D>{0}</color> nicht!|¡No pierdas la racha <color=#FFC94D>{0}</color>!|Ne perds pas ta série <color=#FFC94D>{0}</color> !|Non perdere la serie <color=#FFC94D>{0}</color>!|Não perca a sequência <color=#FFC94D>{0}</color>!
+info.prize|Süße Truhe|Cofre de dulces|Coffre à douceurs|Forziere dei dolci|Baú de doces
+info.prize.d|Jeder Sieg füllt die Truhe, schwere Level füllen sie schneller. Ist sie voll, bekommst du Münzen und einen Booster.|Cada victoria llena el cofre, y los niveles difíciles lo llenan más. Al llenarse se abre: ganas monedas y un potenciador.|Chaque victoire remplit le coffre, plus vite avec les niveaux difficiles. Une fois plein, il s'ouvre : pièces et bonus à la clé.|Ogni vittoria riempie il forziere, i livelli difficili di più. Quando è pieno si apre: ricevi monete e un potenziamento.|Cada vitória enche o baú, e níveis difíceis enchem mais. Quando enche, ele abre: você ganha moedas e um reforço.
+hud.free|Gratis|Gratis|Gratuit|Gratis|Grátis
+hud.ad|Video|Anuncio|Pub|Video|Anúncio
+hud.pickCell|Tippe auf das Stück, das weg soll|Toca la pieza que quieras romper|Touche la pièce à casser|Tocca il pezzo da rompere|Toque na peça que quer quebrar
+hud.pickRow|Tippe auf die Reihe, die weg soll|Toca la fila que quieras limpiar|Touche la rangée à vider|Tocca la fila da liberare|Toque na fileira que quer limpar
+hud.noUndo|Kein Zug zum Zurücknehmen|No hay jugada que deshacer|Aucun coup à annuler|Nessuna mossa da annullare|Nenhuma jogada para desfazer
+hud.undoLimit|In diesem Level kein Zurück mehr|Ya no puedes deshacer en este nivel|Plus d'annulation dans ce niveau|Non puoi più annullare in questo livello|Você não pode mais desfazer neste nível
+hud.rotateNotReady|Fülle die Anzeige mit Kettenreaktionen!|¡Llena el medidor con reacciones en cadena!|Remplis la jauge avec des réactions en chaîne !|Riempi l'indicatore con le reazioni a catena!|Encha o medidor com reações em cadeia!
+hud.boiled|Der Samowar ist übergekocht!|¡El samovar se desbordó!|Le samovar a débordé !|Il samovar è traboccato!|O samovar transbordou!
+hud.shuffled|Keine Züge mehr, Tablett gemischt|Sin jugadas: bandeja mezclada|Plus de coup possible : plateau mélangé|Nessuna mossa: vassoio mescolato|Sem jogadas: bandeja misturada
+hud.noBooster|Dieser Booster ist alle|Ya no tienes este potenciador|Tu n'as plus ce bonus|Hai finito questo potenziamento|Você não tem mais este reforço
+hud.rotateLeft|Links|Izquierda|Gauche|Sinistra|Esquerda
+hud.rotateRight|Rechts|Derecha|Droite|Destra|Direita
+tip.swap|Wische zwei Stücke, um 3 gleiche Süßigkeiten in eine Reihe zu bringen.|Desliza dos piezas para juntar 3 dulces iguales.|Fais glisser deux pièces pour aligner 3 douceurs identiques.|Scambia due pezzi per allineare 3 dolci uguali.|Deslize duas peças para juntar 3 doces iguais.
+tip.rotate|Anzeige voll! Dreh das Tablett: Die untersten Süßigkeiten fallen auf den Teller, der Rest rutscht nach.|¡Medidor lleno! Gira la bandeja: los dulces de abajo caen al plato y el resto fluye hacia el nuevo lado.|Jauge pleine ! Tourne le plateau : les douceurs du bas tombent dans l'assiette, le reste glisse.|Indicatore pieno! Ruota il vassoio: i dolci in basso cadono nel piatto e gli altri scivolano.|Medidor cheio! Gire a bandeja: os doces de baixo caem no prato e o resto escorrega.
+tip.oven|Jedes Stück, das auf dem Kupferherd platzt, backt den Teig: Teig > Blätterteig > Baklava!|Cada pieza que explotas sobre el fogón hornea la masa: masa > hojaldre > ¡baklava!|Chaque pièce éclatée sur le fourneau cuit la pâte : pâte > feuilletage > baklava !|Ogni pezzo che scoppia sul fornello cuoce l'impasto: impasto > sfoglia > baklava!|Cada peça estourada sobre o fogão assa a massa: massa > folhado > baklava!
+tip.syrup|Lass die Stücke auf den orangen Sirupflecken platzen. Alles sauber? Ziel erreicht!|Explota las piezas que están sobre las manchas de almíbar. ¡Limpia todas y cumples la meta!|Éclate les pièces posées sur les taches de sirop. Nettoie tout pour atteindre l'objectif !|Fai scoppiare i pezzi sulle macchie di sciroppo. Puliscile tutte per completare l'obiettivo!|Estoure as peças sobre as manchas de calda. Limpe todas para cumprir a meta!
+tip.box|Kombiniere neben den Kisten oder zerschlage sie mit Spezialstücken.|Combina junto a las cajas o rómpelas con piezas especiales.|Aligne des douceurs à côté des boîtes ou casse-les avec des pièces spéciales.|Abbina accanto alle scatole o rompile con i pezzi speciali.|Combine ao lado das caixas ou quebre-as com peças especiais.
+tip.jar|Was im Glas steckt, bewegt sich nicht. Kombiniere daneben, um das Glas zu zerbrechen.|Lo que está en el tarro no se mueve. Combina al lado para romperlo.|La pièce dans le bocal est coincée. Aligne à côté pour casser le bocal.|Il pezzo nel barattolo non si muove. Abbina lì accanto per romperlo.|A peça no pote não se mexe. Combine ao lado para quebrar o pote.
+tip.package|Bring die Bestellpakete ganz nach unten! Räum darunter frei oder dreh das Tablett.|¡Lleva los paquetes al fondo de la bandeja! Explota lo que hay debajo o gira la bandeja.|Fais descendre les colis tout en bas ! Vide le dessous ou tourne le plateau.|Porta i pacchi in fondo al vassoio! Libera sotto di loro o ruota il vassoio.|Leve os pacotes até o fundo da bandeja! Limpe embaixo deles ou gire a bandeja.
+tip.honey|Honig breitet sich aus! Räumst du in einem Zug keinen weg, fließt er weiter. Kombiniere daneben.|¡La miel se extiende! Si no quitas nada en una jugada, avanza una casilla. Combina al lado para limpiarla.|Le miel s'étale ! Si tu n'en retires pas pendant un coup, il avance. Aligne à côté pour l'enlever.|Il miele si allarga! Se in una mossa non ne togli, avanza. Abbina lì accanto per pulirlo.|O mel se espalha! Se numa jogada você não tirar nada, ele avança. Combine ao lado para limpar.
+tip.special|4 in Reihe, Quadrat oder L ergeben ein Spezialstück. Du kannst es auch durch Antippen auslösen.|4 en línea, un cuadrado o una L crean una pieza especial. También puedes activarla tocándola.|4 en ligne, un carré ou un L créent une pièce spéciale. Tu peux aussi la déclencher en la touchant.|4 in fila, un quadrato o una L creano un pezzo speciale. Puoi attivarlo anche toccandolo.|4 em linha, um quadrado ou um L criam uma peça especial. Você também pode ativá-la tocando nela.
+guide.title|So wird gespielt|Cómo se juega|Comment jouer|Come si gioca|Como jogar
+guide.hello|Hallo, ich bin dein Lehrling! Komm, ich zeig dir, was alles kann.|¡Hola, soy tu aprendiz! Ven, te enseño para qué sirve cada cosa.|Salut, je suis ton apprenti ! Viens, je te montre à quoi tout sert.|Ciao, sono il tuo apprendista! Vieni, ti mostro a cosa serve ogni cosa.|Oi, sou seu aprendiz! Venha, vou mostrar para que serve cada coisa.
+guide.basics|Grundlagen|Lo básico|Les bases|Le basi|O básico
+guide.specials|Spezialstücke|Piezas especiales|Pièces spéciales|Pezzi speciali|Peças especiais
+guide.tools|Helfer im Level|Ayudas en el nivel|Aides pendant le niveau|Aiuti nel livello|Ajudas durante o nível
+guide.obstacles|Hindernisse und Ziele|Obstáculos y metas|Obstacles et objectifs|Ostacoli e obiettivi|Obstáculos e metas
+info.welcome|Willkommen, Meister!|¡Bienvenido, maestro!|Bienvenue, maître !|Benvenuto, maestro!|Bem-vindo, mestre!
+info.welcome.d|Der alte Süßwarenladen im Basar wartet auf dich. Schaffe Level, sammle Sterne und eröffne ihn neu!|La vieja tienda de dulces del bazar te espera. ¡Supera niveles, gana estrellas y vuelve a abrirla!|La vieille confiserie du bazar t'attend. Réussis des niveaux, gagne des étoiles et rouvre-la !|La vecchia bottega di dolci del bazar ti aspetta. Supera i livelli, vinci stelle e riaprila!|A velha loja de doces do bazar espera por você. Passe níveis, ganhe estrelas e reabra a loja!
+info.match|Drei in eine Reihe|Junta tres|Aligne-en trois|Allineane tre|Junte três
+info.match.d|Vertausche zwei Süßigkeiten nebeneinander durch Wischen. Drei gleiche in einer Reihe platzen.|Desliza para cambiar dos dulces vecinos. Tres iguales en línea explotan.|Fais glisser pour échanger deux douceurs voisines. Trois identiques alignées éclatent.|Scorri per scambiare due dolci vicini. Tre uguali in fila scoppiano.|Deslize para trocar dois doces vizinhos. Três iguais em linha estouram.
+info.moves|Erreiche dein Ziel|Cumple tu meta|Atteins ton objectif|Raggiungi l'obiettivo|Cumpra sua meta
+info.moves.d|Oben links stehen deine Züge, in der Mitte dein Ziel. Jeder gesparte Zug bringt 5 Münzen extra.|Arriba a la izquierda ves tus jugadas y en el centro tu meta. Cada jugada que ahorras da 5 monedas más.|En haut à gauche, tes coups ; au centre, ton objectif. Chaque coup économisé rapporte 5 pièces de plus.|In alto a sinistra vedi le mosse, al centro l'obiettivo. Ogni mossa risparmiata vale 5 monete in più.|No alto à esquerda estão as jogadas e no centro a meta. Cada jogada que sobra dá mais 5 moedas.
+info.star|Sterne|Estrellas|Étoiles|Stelle|Estrelas
+info.star.d|Jedes geschaffte Level gibt 1 Stern. Mit Sternen renovierst du deinen Laden.|Cada nivel superado da 1 estrella. Úsalas para reparar tu tienda.|Chaque niveau réussi donne 1 étoile. Dépense-les pour rénover ta boutique.|Ogni livello superato dà 1 stella. Usale per riparare il negozio.|Cada nível vencido dá 1 estrela. Use-as para consertar sua loja.
+info.coin|Münzen|Monedas|Pièces|Monete|Moedas
+info.coin.d|Jedes Level gibt mindestens 25 Münzen, schwere mehr. Kauf Booster im Basar oder 5 Extrazüge, wenn sie ausgehen.|Cada nivel da al menos 25 monedas, y los difíciles más. Compra potenciadores en el Bazar o 5 jugadas más si se te acaban.|Chaque niveau donne au moins 25 pièces, les difficiles davantage. Achète des bonus au Bazar, ou 5 coups de plus si tu es à court.|Ogni livello dà almeno 25 monete, quelli difficili di più. Compra potenziamenti al Bazar o 5 mosse in più quando finiscono.|Cada nível dá pelo menos 25 moedas, e os difíceis dão mais. Compre reforços no Bazar ou mais 5 jogadas quando acabarem.
+info.streak|Serie|Racha|Série|Serie|Sequência
+info.streak.d|Gewinne hintereinander und starte mit fertigen Spezialstücken (bis zu 3). Verlierst oder verlässt du ein Level, beginnt die Serie neu.|Gana seguido y empieza con piezas especiales listas (hasta 3). Si pierdes o sales de un nivel, la racha vuelve a cero.|Gagne à la suite pour commencer avec des pièces spéciales (jusqu'à 3). Perdre ou quitter un niveau remet la série à zéro.|Vinci di seguito e inizi con pezzi speciali pronti (fino a 3). Se perdi o esci da un livello, la serie riparte da zero.|Vença em sequência e comece com peças especiais prontas (até 3). Perder ou sair do nível zera a sequência.
+info.shop|Dein erster Stern!|¡Tu primera estrella!|Ta première étoile !|La tua prima stella!|Sua primeira estrela!
+info.shop.d|Mit Sternen renovierst du den Laden. Komm, die erste Aufgabe machen wir zusammen!|Con las estrellas reparas la tienda. ¡Hagamos juntos la primera tarea!|Les étoiles servent à rénover la boutique. Faisons la première tâche ensemble !|Con le stelle ripari il negozio. Facciamo insieme il primo lavoro!|Com as estrelas você conserta a loja. Vamos fazer juntos a primeira tarefa!
+info.line|Nudelholz|Rodillo|Rouleau|Mattarello|Rolo
+info.line.d|Entsteht aus 4 in einer Linie. Räumt eine ganze Reihe oder Spalte ab.|Se crea con 4 en línea. Limpia una fila o columna entera.|Se crée avec 4 en ligne. Vide toute une rangée ou une colonne.|Si crea con 4 in linea. Libera un'intera riga o colonna.|Surge com 4 em linha. Limpa uma fileira ou coluna inteira.
+info.bomb|Bombe|Bomba|Bombe|Bomba|Bomba
+info.bomb.d|Entsteht aus einem L oder T. Sprengt die 3×3 Felder ringsum.|Se crea con una L o una T. Explota la zona de 3×3 a su alrededor.|Se crée avec un L ou un T. Fait sauter la zone 3×3 autour d'elle.|Si crea con una L o una T. Fa esplodere l'area 3×3 intorno.|Surge com um L ou um T. Explode a área 3×3 ao redor.
+info.spoon|Löffel|Cuchara|Cuillère|Cucchiaio|Colher
+info.spoon.d|Entsteht aus 4 im Quadrat. Fliegt los und trifft ein Stück, das deinem Ziel hilft.|Se crea con 4 en cuadrado. Vuela y golpea una pieza útil para tu meta.|Se crée avec 4 en carré. S'envole et frappe une pièce utile à ton objectif.|Si crea con 4 in quadrato. Vola e colpisce un pezzo utile all'obiettivo.|Surge com 4 em quadrado. Voa e acerta uma peça útil para sua meta.
+info.rainbow|Krug|Jarra|Carafe|Brocca|Jarra
+info.rainbow.d|Entsteht aus 5 in einer Linie. Tausch ihn mit einer Süßigkeit: Alle dieser Farbe verschwinden.|Se crea con 5 en línea. Cámbiala por un dulce y limpia todos los de ese color.|Se crée avec 5 en ligne. Échange-la avec une douceur : toutes celles de cette couleur partent.|Si crea con 5 in linea. Scambiala con un dolce per togliere tutti quelli di quel colore.|Surge com 5 em linha. Troque-a por um doce para limpar todos daquela cor.

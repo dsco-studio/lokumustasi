@@ -22,7 +22,7 @@ public class LUMenu : LUScreen
         var full = LUUI.Stretch(LUUI.Node(transform, "Yerlesim"));
 
         // asili tabela: zincirler ekranin tepesine kadar gider
-        var logo = LUSkin.Art(LULoc.English ? "UI/logo_en" : "UI/logo_tr");
+        var logo = LUSkin.Art(LULoc.Turkish ? "UI/logo_tr" : "UI/logo_en");
         var li = LUUI.Img(full, "Logo", logo, Color.white);
         const float lw = 920;
         LUUI.Place(li.rectTransform, new Vector2(0.5f, 1 - 0.293f), Vector2.zero,

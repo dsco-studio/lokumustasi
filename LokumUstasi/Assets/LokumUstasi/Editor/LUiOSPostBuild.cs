@@ -23,10 +23,11 @@ public static class LUiOSPostBuild
         root.SetString("CFBundleDisplayName", LUAndroidName.NameEN);
         root.SetString("CFBundleDevelopmentRegion", "en");
         var locs = root.CreateArray("CFBundleLocalizations");
-        locs.AddString("en"); locs.AddString("tr");
+        locs.AddString("en"); locs.AddString("tr"); foreach (var e in Ek) locs.AddString(e[0]);
         plist.WriteToFile(plistPath);
         WriteStrings(path, "en", LUAndroidName.NameEN, "This lets us show ads that are more relevant to you.");
         WriteStrings(path, "tr", LUAndroidName.NameTR, "Sana daha uygun reklamlar gösterebilmek için.");
+        foreach (var e in Ek) WriteStrings(path, e[0], LUAndroidName.NameEN, e[1]);
 
         // ATT izni (Plugins/iOS/LUTracking.mm) icin AppTrackingTransparency cercevesi
         string projPath = PBXProject.GetPBXProjectPath(path);
@@ -34,7 +35,8 @@ public static class LUiOSPostBuild
         proj.ReadFromFile(projPath);
         proj.AddFrameworkToProject(proj.GetUnityFrameworkTargetGuid(), "AppTrackingTransparency.framework", true);
         string main = proj.GetUnityMainTargetGuid();
-        foreach (var l in new[] { "en", "tr" })
+        var diller = new System.Collections.Generic.List<string> { "en", "tr" }; foreach (var e in Ek) diller.Add(e[0]);
+        foreach (var l in diller)
             proj.AddFileToBuild(main, proj.AddFolderReference(l + ".lproj", l + ".lproj", PBXSourceTree.Source));
         // Game Center (bulut kaydi icin oyuncu kimligi, Plugins/iOS/LUGameCenter.mm)
         proj.AddFrameworkToProject(proj.GetUnityFrameworkTargetGuid(), "GameKit.framework", false);
@@ -43,6 +45,16 @@ public static class LUiOSPostBuild
         caps.AddGameCenter();
         caps.WriteToFile();
     }
+
+    // 1.1: ek diller (izin penceresi metni)
+    static readonly string[][] Ek =
+    {
+        new[] { "de", "So können wir dir Werbung zeigen, die besser zu dir passt." },
+        new[] { "es", "Así podemos mostrarte anuncios más relevantes para ti." },
+        new[] { "fr", "Cela nous permet de te montrer des publicités plus adaptées." },
+        new[] { "it", "Così possiamo mostrarti annunci più adatti a te." },
+        new[] { "pt-BR", "Assim podemos mostrar anúncios mais relevantes para você." },
+    };
 
     static void WriteStrings(string path, string lang, string name, string att)
     {

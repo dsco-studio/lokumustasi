@@ -334,6 +334,7 @@ public static class LUUI
         t.verticalOverflow = VerticalWrapMode.Overflow;
         t.lineSpacing = 1.05f;
         rt.gameObject.AddComponent<LUOptical>();   // golge/kenar eklenmeden once: onlar da kayar
+        if (LULoc.Wide) rt.gameObject.AddComponent<LUSigdir>();
         return t;
     }
 

@@ -45,6 +45,13 @@ public static class LUSave
         chest = PlayerPrefs.GetInt(P + "chest", 0);
         adDay = PlayerPrefs.GetInt(P + "adDay", 0); adBoosters = PlayerPrefs.GetInt(P + "adB", 0); adCoins = PlayerPrefs.GetInt(P + "adC", 0);
         lang = PlayerPrefs.GetString(P + "lang", LULoc.DefaultLang());
+        // 1.1: yeni diller geldi. Ingilizce kalmis Alman, Ispanyol, Fransiz... telefonlari bir kez kendi diline gecer
+        if (PlayerPrefs.GetInt(P + "dil11", 0) == 0)
+        {
+            PlayerPrefs.SetInt(P + "dil11", 1);
+            if (lang == "en") lang = LULoc.DefaultLang() == "tr" ? "en" : LULoc.DefaultLang();
+        }
+        if (System.Array.IndexOf(LULoc.Langs, lang) < 0) lang = "en";
         soundOn = PlayerPrefs.GetInt(P + "sound", 1) == 1;
         musicVol = PlayerPrefs.GetFloat(P + "musicVol", 1f);
         sfxVol = PlayerPrefs.GetFloat(P + "sfxVol", 1f);

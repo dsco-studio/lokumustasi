@@ -61,7 +61,7 @@ public class LUSettings : LUScreen
         notifBtn = Toggle(nrow, OnNotify);
         nrow.gameObject.SetActive(LUNotify.Available);
         langLabel = Row(out var lrow, 110);
-        langBtn = Toggle(lrow, () => { LUSave.lang = LUSave.lang == "tr" ? "en" : "tr"; LUSave.Save(); Hide(0.1f); LUApp.I.RebuildScreens(); });
+        langBtn = Toggle(lrow, () => dilKat.gameObject.SetActive(true));
         analyticsLabel = Row(out var arow, 110);
         analyticsBtn = Toggle(arow, () => { LUSave.analyticsOn = !LUSave.analyticsOn; LUSave.Save(); LUAnalytics.ApplyConsent(); Refresh(); });
         analyticsHint = LUUI.Txt(list, "AnalitikAciklama", "", 28, LUUI.InkSoft, false, TextAnchor.UpperLeft);
@@ -81,9 +81,34 @@ public class LUSettings : LUScreen
         resetBtn = ListButton(new Color(0, 0, 0, 0), new Color(0, 0, 0, 0), new Color(0.7f, 0.25f, 0.15f), OnReset);
         resetBtn.label.fontStyle = FontStyle.Normal;
 
+        BuildLangs(safe);
+
         version = LUUI.Txt(card, "Surum", "", 26, LUUI.InkSoft);
         LUUI.Place(version.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 78), new Vector2(760, 40), new Vector2(0.5f, 0));
         version.resizeTextForBestFit = true; version.resizeTextMinSize = 16; version.resizeTextMaxSize = 26;
+    }
+
+    // ---------- Dil secici ----------
+
+    RectTransform dilKat;
+    void BuildLangs(RectTransform safe)
+    {
+        dilKat = LUUI.Node(safe, "DilSecici"); LUUI.Stretch(dilKat);
+        var perde = LUUI.Img(dilKat, "Perde", null, LUUI.A(Color.black, 0.6f), true); LUUI.Stretch(perde.rectTransform, -400, -400, -400, -400);
+        perde.gameObject.AddComponent<Button>().onClick.AddListener(() => dilKat.gameObject.SetActive(false));
+        var k = LUUI.Panel(dilKat, "Kart", LUUI.Cream, 48, true); float satir = 128f;
+        LUUI.Place(k.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(720, LULoc.Langs.Length * satir + 90f)); LUUI.DropShadow(k, LUUI.CreamShadow, 12);
+        for (int i = 0; i < LULoc.Langs.Length; i++)
+        {
+            string kod = LULoc.Langs[i]; bool secili = kod == LUSave.lang;
+            var b = LUUI.Btn(k.rectTransform, kod, LULoc.LangNames[i], secili ? LUUI.Green : LUUI.WalnutPanel, secili ? LUUI.GreenDark : LUUI.DarkPill, secili ? Color.white : LUUI.Cream, 44, () =>
+            {
+                if (LUSave.lang == kod) { dilKat.gameObject.SetActive(false); return; }
+                LUSave.lang = kod; LUSave.Save(); Hide(0.1f); LUApp.I.RebuildScreens();
+            }, 34, 8);
+            LUUI.Place(b.root, new Vector2(0.5f, 1f), new Vector2(0, -45f - satir * (i + 0.5f)), new Vector2(600, 108));
+        }
+        dilKat.gameObject.SetActive(false);
     }
 
     // ---------- Yapi parcalari ----------
@@ -175,6 +200,7 @@ public class LUSettings : LUScreen
 
     protected override void OnShow()
     {
+        dilKat.gameObject.SetActive(false);
         music.SetValueWithoutNotify(LUSave.musicVol);
         sfx.SetValueWithoutNotify(LUSave.sfxVol);
         resetArmedUntil = 0;
@@ -195,7 +221,7 @@ public class LUSettings : LUScreen
         SetToggle(notifBtn, LUNotify.On, LULoc.T("set.on"), LULoc.T("set.off"));
         notifLabel.text = LULoc.T("set.notify");
         SetToggle(analyticsBtn, LUSave.analyticsOn, LULoc.T("set.on"), LULoc.T("set.off"));
-        langBtn.label.text = LUSave.lang == "tr" ? "Türkçe" : "English";
+        langBtn.label.text = LULoc.LangName;
         guideBtn.label.text = LULoc.T("guide.title");
         restoreBtn.label.text = LULoc.T("set.restore");
         privacyBtn.label.text = LULoc.T("set.privacy");
@@ -246,7 +272,7 @@ public class LUSettings : LUScreen
         LUApp.I.Menu.Refresh();
     }
 
-    public override bool Back() { Close(); return true; }
+    public override bool Back() { if (dilKat.gameObject.activeSelf) { dilKat.gameObject.SetActive(false); return true; } Close(); return true; }
     void Close()
     {
         LUSave.Save();

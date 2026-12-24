@@ -97,7 +97,7 @@ public class LUCarsi : LUScreen
     RectTransform Header(string text)
     {
         var t = LUUI.Txt(content, "Bolum", text, 50, LUUI.Cream, true, TextAnchor.MiddleCenter);
-        LUUI.DropShadow(t, LUUI.A(Color.black, 0.6f), 4f);
+        LUUI.SayfaYazi(t);
         t.gameObject.AddComponent<LayoutElement>().preferredHeight = 80;
         return t.rectTransform;
     }

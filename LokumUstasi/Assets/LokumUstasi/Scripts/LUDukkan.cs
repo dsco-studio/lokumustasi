@@ -215,7 +215,7 @@ public class LUDukkan : LUScreen
         LUUI.DropShadow(areaTitle, LUUI.A(Color.black, 0.35f), 4f);
         areaSub = LUUI.Txt(safe, "Alt", "", 40, LUUI.Cream, true);
         LUUI.Place(areaSub.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -368), new Vector2(1000, 56), new Vector2(0.5f, 1));
-        LUUI.DropShadow(areaSub, LUUI.A(Color.black, 0.6f), 3f);
+        LUUI.SayfaYazi(areaSub);
 
         // bolge sahnesi: dukkan ici cizimi + her gorevde yerine gelen esya
         scene = LUUI.Node(safe, "Sahne");

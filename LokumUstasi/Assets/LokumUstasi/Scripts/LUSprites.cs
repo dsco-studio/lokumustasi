@@ -36,7 +36,6 @@ public static class LUSprites
         return s;
     }
 
-    public static Sprite TileArt(bool odd) => ArtOr(odd ? "Board/karo_b" : "Board/karo_a");
     public static Sprite OvenTop => ArtOr("Board/ocak_ust");
     public static Sprite SyrupTop => ArtOr("Board/serbet_ust");
     public static Sprite WinEmblem => ArtOr("UI/kazandi") ?? Pastry(3);

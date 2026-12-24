@@ -9,6 +9,7 @@ public class LUTextureImporter : AssetPostprocessor
     void OnPreprocessTexture()
     {
         string p = assetPath.Replace('\\', '/');
+        if (p.Contains("/Resources/Doku/")) { Doku((TextureImporter)assetImporter, System.IO.Path.GetFileNameWithoutExtension(p)); return; }
         if (!p.Contains("/Resources/Art/")) return;
 
         var ti = (TextureImporter)assetImporter;
@@ -32,8 +33,23 @@ public class LUTextureImporter : AssetPostprocessor
         }
     }
 
+    // 2.0: 3B dunyanin dokulari (Araclar/art3/lk_doku.py). gurultu, dovme ve kabart renk degil sayi tasir: dogrusal okunur
+    static void Doku(TextureImporter ti, string ad)
+    {
+        bool veri = ad == "gurultu" || ad == "dovme" || ad == "kabart", ham = ad == "gurultu" || ad == "ortam", doser = ad == "gurultu" || ad == "dovme" || ad == "zemin";
+        ti.textureType = TextureImporterType.Default; ti.textureShape = TextureImporterShape.Texture2D; ti.sRGBTexture = !veri; ti.alphaSource = TextureImporterAlphaSource.FromInput; ti.alphaIsTransparency = false;
+        ti.npotScale = TextureImporterNPOTScale.None; ti.mipmapEnabled = true; ti.mipmapFilter = TextureImporterMipFilter.BoxFilter; ti.isReadable = false; ti.filterMode = FilterMode.Trilinear; ti.anisoLevel = ad == "zemin" ? 4 : 1; ti.maxTextureSize = 2048;
+        ti.wrapMode = doser ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+        if (ad == "ortam") { ti.wrapModeU = TextureWrapMode.Repeat; ti.wrapModeV = TextureWrapMode.Clamp; }
+        ti.textureCompression = ham ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
+        foreach (var plat in new[] { "Android", "iPhone" })
+        {
+            var s = ti.GetPlatformTextureSettings(plat); s.overridden = true; s.maxTextureSize = 2048; s.format = ham ? TextureImporterFormat.RGBA32 : TextureImporterFormat.ASTC_4x4; s.compressionQuality = 100; ti.SetPlatformTextureSettings(s);
+        }
+    }
+
     // surum degisince Unity butun gorselleri bu kurallarla yeniden ice aktarir
-    public override uint GetVersion() => 2;
+    public override uint GetVersion() => 3;
 
     // Sesler: muzik ve ortam sesi akista (bellek dostu), kisa efektler bellekte hazir
     void OnPreprocessAudio()

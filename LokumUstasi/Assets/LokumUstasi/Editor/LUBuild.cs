@@ -8,7 +8,8 @@ using UnityEngine;
 
 // Yayin derlemeleri (Cay Ocagi COBuild.cs'den uyarlandi).
 //  - Menu: "Lokum Ustasi/Android AAB üret (Google Play)", "iOS Xcode projesi üret (TestFlight)", "Derleme desteğini kontrol et"
-//  - Istek dosyasi: proje kokunde Build/istek.txt ("kontrol", "android" ya da "ios"); editor 2 sn'de bir bakar,
+//  - Deneme: "Lokum Ustasi/WebGL derle (tek tik)" -> C:\LokumUstasi\Build\WebGL (index.html); telefon tarayicisi icin ASTC secenegi
+//  - Istek dosyasi: proje kokunde Build/istek.txt ("kontrol", "webgl", "webgl astc", "android" ya da "ios"); editor 2 sn'de bir bakar,
 //    isi yapar, sonucu Build/durum.txt'ye yazar (bilgisayar kontrolu ile menu tiklamadan derlemek icin).
 //  - Surum kodlari: Build/android_build.txt ve Build/ios_build.txt (varsa). Her magaza yuklemesinde 1 artir.
 // Imzalama anahtari ve sifreler REPO DISINDA: C:\LokumUstasi\gizli\keystore.txt (anahtar=deger satirlari:
@@ -42,13 +43,14 @@ public static class LUBuild
         catch (Exception) { return; }
         EditorApplication.delayCall += () =>
         {
-            if (req.StartsWith("android")) BuildAndroid();
+            if (req.StartsWith("webgl")) WebGL(req.Contains("astc"));
+            else if (req.StartsWith("android")) BuildAndroid();
             else if (req.StartsWith("ios")) BuildIOS();
             else Check();
         };
     }
 
-    static void Status(string s)
+    internal static void Status(string s)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(StatusPath));
         File.WriteAllText(StatusPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\n" + s + "\n", Encoding.UTF8);
@@ -104,6 +106,25 @@ public static class LUBuild
         return sb.ToString();
     }
 
+
+    // ---- deneme derlemesi: tarayicida acilir, magaza ve reklam kodu yoktur (tanimlar yalniz Android/iOS'ta) ----
+    [MenuItem("Lokum Ustasi/WebGL derle (tek tik)", false, 0)] public static void WebGLMenu() => WebGL(false);
+    [MenuItem("Lokum Ustasi/WebGL derle (telefon tarayicisi, ASTC)", false, 1)] public static void WebGLTelefon() => WebGL(true);
+    // komut satiri: Unity -batchmode -quit -projectPath C:\LokumUstasi\LokumUstasi -buildTarget WebGL -executeMethod LUBuild.WebGLKomut [-astc]
+    public static void WebGLKomut() { bool ok = WebGL(Array.IndexOf(Environment.GetCommandLineArgs(), "-astc") >= 0); if (Application.isBatchMode && !ok) EditorApplication.Exit(1); }
+    static bool WebGL(bool astc)
+    {
+        if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL)) { Status("HATA: Unity'de WebGL Build Support modulu kurulu degil."); return false; }
+        string sorun = LUKurulum.Uygula(); if (sorun.Contains("HATA")) { Status("WebGL derlenmedi, once su sorunlar:\n" + sorun); return false; }
+        Status("WebGL derlemesi basladi (ilk seferde dokular yeniden ice aktarilir, 10-40 dakika surebilir)...");
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; PlayerSettings.WebGL.decompressionFallback = false; PlayerSettings.WebGL.dataCaching = false; PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Low); EditorUserBuildSettings.webGLBuildSubtarget = astc ? WebGLTextureSubtarget.ASTC : WebGLTextureSubtarget.Generic;
+        string dir = (Directory.Exists("C:/LokumUstasi") ? OutDir : Path.Combine(Directory.GetCurrentDirectory(), "Build")) + (astc ? "/WebGL_telefon" : "/WebGL"); Directory.CreateDirectory(dir);
+        BuildReport rep;
+        try { rep = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = Scenes(), locationPathName = dir, target = BuildTarget.WebGL, targetGroup = BuildTargetGroup.WebGL, options = BuildOptions.None }); }
+        catch (Exception e) { Status("HATA (istisna): " + e.Message); return false; }
+        Status(Report(rep, () => "KLASOR: " + dir + "  (index.html; dosyadan degil bir sunucudan acilir)")); return rep.summary.result == BuildResult.Succeeded;
+    }
 
     [MenuItem("Lokum Ustasi/Android AAB üret (Google Play)")]
     public static void BuildAndroid()

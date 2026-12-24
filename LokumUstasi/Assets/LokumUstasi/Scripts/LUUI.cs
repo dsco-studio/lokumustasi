@@ -462,12 +462,16 @@ public static class LUUI
         {
             var c = Cover(parent, "Zemin", LUArt.Get(art));
             c.raycastTarget = true;
+            LUTente.Ekle(parent, 170f);
             return c;
         }
         var bg = Img(parent, "Zemin", null, fallback, true);
         Stretch(bg.rectTransform);
         return bg;
     }
+
+    // acik sayfa zemininde baslik yazisi: koyu yazi, krem kalin kenar
+    public static Text SayfaYazi(Text t) { t.color = Ink; return LUHale.Ekle(t, Cream, 5f, 0f); }
 
     // dugmenin rengini degistir (cizim varsa gorselini)
     public static void Recolor(ButtonParts p, Color c)

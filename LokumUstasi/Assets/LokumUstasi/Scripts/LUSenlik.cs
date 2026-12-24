@@ -45,15 +45,14 @@ public class LUSenlik : LUPencere
         kalan = Yazi(card, "Kalan", 38, LUUI.InkSoft, -128, 800, 54);
 
         // donen tepsi: icinde alti tatli, ortada sayac
-        var im = LUUI.Img(card, "Tepsi", LUSkin.Art("Board/tepsi"), Color.white);
+        var im = LUUI.Img(card, "Tepsi", LUSkin.Art("UI/tepsi_mavi"), Color.white);
         tepsi = LUUI.Place(im.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -392), new Vector2(300, 300), new Vector2(0.5f, 0.5f));
-        var ic = LUUI.Panel(tepsi, "Zemin", LUUI.WalnutPanel, 24f).rectTransform; LUUI.Stretch(ic, 12, 12, 12, 12);
         for (int i = 0; i < 8; i++)
         {
             float a = i * Mathf.PI / 4f; var p = LUUI.Img(tepsi, "Tatli" + i, LUSprites.Piece(i % 5), Color.white);
             LUUI.Place(p.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (i % 2 == 0 ? 98f : 128f), new Vector2(64, 64), new Vector2(0.5f, 0.5f));
         }
-        var orta = LUUI.Img(card, "Sayac", LUSkin.Art("UI/yuvar_mavi"), Color.white); LUUI.Place(orta.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -392), new Vector2(150, 150), new Vector2(0.5f, 0.5f));
+        var orta = LUUI.Img(card, "Sayac", LUSkin.Art("UI/plaka_mavi"), Color.white); LUUI.Place(orta.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -392), new Vector2(150, 150), new Vector2(0.5f, 0.5f));
         sayi = LUUI.OneLine(LUUI.Txt(orta.rectTransform, "Sayi", "0", 54, LUUI.Cream, true), 24); LUUI.Stretch(sayi.rectTransform, 26, 34, 26, 34); LUUI.DropShadow(sayi, LUUI.A(Color.black, 0.6f), 4f);
         soz = Yazi(card, "Soz", 40, LUUI.Ink, -596, 820, 110, 26);
 

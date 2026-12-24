@@ -185,11 +185,7 @@ public class LUMap : LUScreen
         SetPose(Pose.Stand);
 
         // ust cubuk
-        var cor = LUUI.Img(transform, "Kornis", LUSkin.Art("Harita/kornis"), Color.white, true);
-        cor.preserveAspect = false;
-        topBar = cor.rectTransform;
-        topBar.anchorMin = new Vector2(0, 1); topBar.anchorMax = new Vector2(1, 1); topBar.pivot = new Vector2(0.5f, 1);
-        LUUI.DropShadow(cor, LUUI.A(Color.black, 0.45f), 10f);
+        topBar = LUTente.Ekle(transform, 158f);
         var safe = SafeArea();
         var back = LUUI.IconBtn(safe, "Geri", LUSkin.Icon("ikon_geri"), LUUI.WalnutPanel, LUUI.DarkPill, Close, 0.62f);
         LUUI.Place(back.root, new Vector2(0, 1), new Vector2(26, -14), new Vector2(122, 122), new Vector2(0, 1));
@@ -432,8 +428,6 @@ public class LUMap : LUScreen
         float inset = 0f;
         var canvas = GetComponentInParent<Canvas>();
         if (canvas != null && canvas.scaleFactor > 0f) inset = (Screen.height - Screen.safeArea.yMax) / canvas.scaleFactor;
-        topBar.sizeDelta = new Vector2(0, 148 + inset);
-        topBar.anchoredPosition = Vector2.zero;
 
         int level = Mathf.Min(LUSave.level, LULevels.Total);
         bool walk = LUSave.mapLevel < level && LUSave.mapLevel >= 0;

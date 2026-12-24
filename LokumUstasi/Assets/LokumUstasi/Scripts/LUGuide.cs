@@ -24,7 +24,7 @@ public class LUGuide : LUScreen
         foreach (var sec in LUInfo.Guide)
         {
             var h = LUUI.Txt(content, "Bolum", LULoc.T(sec.title), 52, LUUI.Cream, true);
-            LUUI.DropShadow(h, LUUI.A(Color.black, 0.6f), 4f);
+            LUUI.SayfaYazi(h);
             h.gameObject.AddComponent<LayoutElement>().preferredHeight = 88;
             foreach (var it in sec.items) Row(content, it);
         }

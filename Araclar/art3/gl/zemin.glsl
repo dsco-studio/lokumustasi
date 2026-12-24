@@ -1,0 +1,4 @@
+uniform vec4 uTon, uPen; uniform sampler2D tZem; in vec3 vW, vN, vM, vNo; in vec4 vC, vE; out vec4 cikti;
+// karosiman yer: pencere isigi, golge, hafif parlama. uPen: isik deseni kaymasi (x,y), gucu, desen olcegi
+void main(){ vec4 t=texture(tZem,vW.xz*uPen.w); vec3 a=kareT(t.rgb); vec4 g=texture(tGur,vW.xz*0.11), h=texture(tGur,vW.xz*0.9); a*=(0.93+0.10*g.r+0.06*h.g)*uTon.rgb;
+  vec3 N=normalize(vec3((h.r-0.5)*0.05,1.0,(h.g-0.5)*0.05)), V=normalize(uGoz-vW); float gol=golge(vW,vec3(0.0,1.0,0.0)); vec3 is=dot(uGun,vec3(0.33,0.33,0.33))*vec3(1.05,1.0,0.92); vec2 q=vec2(0.90*vW.x+0.43*vW.z,-0.43*vW.x+0.90*vW.z)+uPen.xy; vec2 e=abs(fract(q*vec2(0.150,0.105)+0.5)-0.5); float ps=smoothstep(0.04,0.12,e.x)*smoothstep(0.03,0.10,e.y); float isi=mix(1.0,mix(0.74,1.10,ps),uPen.z); vec3 c=a*(is*(0.80*gol*isi)+uGok*0.60); float fr=0.04+0.6*pow(1.0-max(dot(N,V),0.0),4.0); c+=ortam(reflect(-V,N),0.30)*(fr*0.55*mix(0.6,1.0,gol)*t.a); cikti=vec4(c,1.0); }

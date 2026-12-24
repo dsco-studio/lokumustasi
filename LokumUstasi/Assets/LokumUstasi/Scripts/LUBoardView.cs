@@ -4,7 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Tahtayi ekrana cizer, dokunmayi okur ve LUBoard'un her adimini canlandirir.
+// Tahtayi kurar, dokunmayi okur ve LUBoard'un her adimini canlandirir. 2.0: resimler LUOge ile 2B tahta duzleminde durur (-z = tepsiden yukseklik),
+// LUTahtaG hepsini 3B kabartma olarak cizer; cerceve ve kalip gercek modeldir.
 public class LUBoardView : MonoBehaviour
 {
     public LUBoard B { get; private set; }
@@ -28,22 +29,21 @@ public class LUBoardView : MonoBehaviour
     Camera cam;
     float cell = 1f;
     float PS => cell * (LUSprites.HasArt ? 1.1f : 0.86f);   // tas boyu (cizimlerin kendi payi var)
-    SpriteRenderer bg, tray;
     Transform root, tilesRoot, floorRoot, pieceRoot, overRoot, fxRoot;
-    SpriteMask mask;
+    LUTahtaG G => LUTahtaG.I;
     readonly Dictionary<int, PieceView> views = new Dictionary<int, PieceView>();
     readonly Stack<LUBoard.Snapshot> undo = new Stack<LUBoard.Snapshot>();
-    float lastAspect;
+    int lastLayout = -1; float glint;
     float idleTime;
     Coroutine hintCo;
     PieceView selected;
-    SpriteRenderer selectRing;
+    LUOge selectRing;
 
     class PieceView
     {
         public LUPiece p;
         public Transform t;
-        public SpriteRenderer body, mark, bird;
+        public LUOge body, mark, bird;
         public LUSpecial shownSp;
         public int shownColor;
     }
@@ -61,29 +61,14 @@ public class LUBoardView : MonoBehaviour
         pieceRoot = Child(root, "Taslar");
         overRoot = Child(root, "Engeller");
         fxRoot = Child(transform, "Efektler");
-        var m = new GameObject("Maske");
-        m.transform.SetParent(root, false);
-        mask = m.AddComponent<SpriteMask>();
-        mask.sprite = LUSprites.Square;
         var sel = new GameObject("Secim");
         sel.transform.SetParent(root, false);
-        selectRing = sel.AddComponent<SpriteRenderer>();
+        selectRing = sel.AddComponent<LUOge>();
         selectRing.sprite = LUSprites.Select;
-
-        // oyun arka plani (kameraya bagli)
-        var bgo = new GameObject("ArkaPlan");
-        bgo.transform.SetParent(transform, false);
-        bg = bgo.AddComponent<SpriteRenderer>();
-        bg.sortingOrder = -100;
-        if (LUArt.Exists("Backgrounds/arka_oyun")) bg.sprite = LUArt.World("Backgrounds/arka_oyun", 1f, new Vector2(0.5f, 0.5f));
-        // bakir tepsi cercevesi
-        var tg = new GameObject("TepsiCerceve");
-        tg.transform.SetParent(root, false);
-        tray = tg.AddComponent<SpriteRenderer>();
-        tray.sortingOrder = OTile - 3;
-        selectRing.color = new Color(1f, 0.95f, 0.7f, 0.9f);
+        selectRing.color = new Color(1f, 0.95f, 0.7f, 0.95f);
         selectRing.sortingOrder = OSelect;
         selectRing.enabled = false;
+        G.Kok = root;
     }
 
     static Transform Child(Transform parent, string name)
@@ -108,6 +93,9 @@ public class LUBoardView : MonoBehaviour
         Active = true;
         selected = null;
         gameObject.SetActive(true);
+        LUDuzen.Hesapla(B.N);
+        LUDunya.I.Git(LUDunya.Bakis.Tahta);
+        LUAtolye.I.Hazirla(def);
         Layout();
         Rebuild();
         Changed?.Invoke();
@@ -127,40 +115,16 @@ public class LUBoardView : MonoBehaviour
 
     // ---------- Yerlesim ----------
 
-    // kamera: yukseklik 20 birim. Ust HUD ~%20, alt cubuk ~%15 yer kaplar.
+    // ekran 20 birim yuksek; tepsinin yeri ve hucre boyu LUDuzen'den gelir (gosterge paneli ve dugmelerle ayni hesap)
     void Layout()
     {
-        lastAspect = cam.aspect;
-        cam.orthographicSize = 10f;
-        float h = 20f, w = h * cam.aspect;
-        int n = B.N;
-        // arayuz en az 1080x1920 olacak sekilde olceklenir (LUApp): ekran yuksekligi H arayuz birimi
-        float H = Mathf.Max(1920f, 1080f / Mathf.Max(0.3f, cam.aspect));
-        const float top = 340f, bottom = 300f;
-        float centerUI = (bottom + H - top) * 0.5f;
-        float avail = (H - top - bottom - 30f) * h / H;
-        cell = Mathf.Min(w * 0.905f / n, avail / n);
-        root.localPosition = new Vector3(0, (centerUI - H * 0.5f) * h / H, 0);
+        LUDuzen.Hesapla(B.N);
+        lastLayout = LUDuzen.Surum;
+        cell = LUDuzen.C;
+        root.localPosition = new Vector3(0, LUDuzen.TepsiY, 0);
         root.localRotation = Quaternion.identity;
         root.localScale = Vector3.one;
-        mask.transform.localScale = new Vector3(n * cell, n * cell, 1);
-        // arka plan ekrani kaplasin
-        if (bg.sprite != null)
-        {
-            float bw = bg.sprite.bounds.size.x, bh = bg.sprite.bounds.size.y;
-            float k = Mathf.Max(w / bw, h / bh);
-            bg.transform.localScale = new Vector3(k, k, 1);
-            bg.transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y, 5f);
-        }
-        // tepsi: kenar kalinligi ~0.5 hucre
-        if (LUArt.Exists("Board/tepsi"))
-        {
-            var t = LUArt.Tex("Board/tepsi");
-            // cerceve tek parca (kalinlik/kenar orani ArtAI/isle_ui.py'de: 0.046); ic kenari karolarin altina biraz girer
-            float side = n * cell / (1f - 2f * 0.046f) - cell * 0.04f;
-            tray.sprite = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), t.width / side, 0, SpriteMeshType.FullRect);
-            tray.transform.localPosition = new Vector3(0, 0, 0.01f);
-        }
+        G.Hazirla(B, cell, LUDuzen.TepsiY);
         selectRing.transform.localScale = Vector3.one * cell * 1.05f;
     }
 
@@ -172,8 +136,7 @@ public class LUBoardView : MonoBehaviour
 
     public bool CellAt(Vector2 screen, out Vector2Int c)
     {
-        Vector3 w = cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10f));
-        Vector3 l = root.InverseTransformPoint(w);
+        Vector3 l = root.InverseTransformPoint(G.Tahtada(screen));
         float o = (B.N - 1) * 0.5f;
         int x = Mathf.RoundToInt(l.x / cell + o), y = Mathf.RoundToInt(l.y / cell + o);
         c = new Vector2Int(x, y);
@@ -184,8 +147,8 @@ public class LUBoardView : MonoBehaviour
     public Rect ScreenRect()
     {
         float half = B.N * cell * 0.5f;
-        var a = cam.WorldToScreenPoint(root.position + new Vector3(-half, -half));
-        var b = cam.WorldToScreenPoint(root.position + new Vector3(half, half));
+        var a = cam.WorldToScreenPoint(G.D(root.position + new Vector3(-half, -half)));
+        var b = cam.WorldToScreenPoint(G.D(root.position + new Vector3(half, half)));
         return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
     }
 
@@ -198,19 +161,22 @@ public class LUBoardView : MonoBehaviour
         foreach (Transform t in pieceRoot) Destroy(t.gameObject);
         foreach (Transform t in overRoot) Destroy(t.gameObject);
         foreach (Transform t in fxRoot) Destroy(t.gameObject);
+        // yarim kalmis ucan parcalar (kasik, kus, servis) bir sonraki bolume kalmasin
+        foreach (Transform t in root) if (t != tilesRoot && t != floorRoot && t != pieceRoot && t != overRoot && t != selectRing.transform && (hand == null || t != hand.transform)) Destroy(t.gameObject);
+        if (hand != null) hand.color = new Color(1, 1, 1, 0);
         views.Clear();
         statics.Clear(); timers.Clear();
     }
 
-    readonly Dictionary<string, SpriteRenderer> statics = new Dictionary<string, SpriteRenderer>();
+    readonly Dictionary<string, LUOge> statics = new Dictionary<string, LUOge>();
 
-    SpriteRenderer Sr(Transform parent, string name, Sprite s, int order, Vector3 pos, float scale, Color? col = null)
+    LUOge Sr(Transform parent, string name, Sprite s, int order, Vector3 pos, float scale, Color? col = null)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
         go.transform.localPosition = pos;
         go.transform.localScale = Vector3.one * scale;
-        var sr = go.AddComponent<SpriteRenderer>();
+        var sr = go.AddComponent<LUOge>();
         sr.sprite = s;
         sr.sortingOrder = order;
         if (col.HasValue) sr.color = col.Value;
@@ -236,31 +202,16 @@ public class LUBoardView : MonoBehaviour
         foreach (Transform t in floorRoot) Destroy(t.gameObject);
         foreach (Transform t in overRoot) Destroy(t.gameObject);
         statics.Clear(); timers.Clear();
-        var frame = LUUI.Hex("8A4A1F");
         for (int y = 0; y < B.N; y++)
             for (int x = 0; x < B.N; x++)
             {
-                var cl = B.c[x, y];
-                if (!cl.on) { Sr(tilesRoot, "Dolgu", LUSprites.Marble((x + y) % 2 == 0), OVoid, Pos(x, y), cell * 1.0f, Stone); continue; }
-                var p = Pos(x, y);
-                // cerceve hissi icin biraz buyuk koyu karo, ustune acik karo
-                var art = LUSprites.TileArt((x + y) % 2 == 1);
-                if (art != null)
-                {
-                    Sr(tilesRoot, "Kenar", LUSprites.Tile, OTile - 1, p, cell * 1.08f, LUUI.Hex("2A0E1E"));
-                    Sr(tilesRoot, "Karo", art, OTile, p + new Vector3(0, 0, -0.001f), cell * 1.0f);
-                    UpdateStatic(x, y);
-                    continue;
-                }
-                Sr(tilesRoot, "Kenar", LUSprites.Tile, OTile - 1, p, cell * 1.1f, frame);
-                Sr(tilesRoot, "Karo", LUSprites.Tile, OTile, p + new Vector3(0, 0, -0.001f), cell * 0.98f,
-                   (x + y) % 2 == 0 ? LUUI.Hex("5A2E44") : LUUI.Hex("663650")).sortingOrder = OTile + 0;
-                UpdateStatic(x, y);
+                if (B.c[x, y].on) UpdateStatic(x, y);
+                else Sr(tilesRoot, "Dolgu", LUSprites.Marble((x + y) % 2 == 0), OVoid, Pos(x, y), cell * 1.02f, Stone);
             }
     }
 
     // oynanmayan kareler: yalniz mermer bloklar (Serkan: ustune sus konmasin)
-    static readonly Color Stone = new Color(0.62f, 0.66f, 0.82f);
+    static readonly Color Stone = new Color(1f, 0.955f, 0.925f);
 
     static float ObsScale(LUCell cl) => cl.obs == LUObs.None ? 0.98f : cl.obs == LUObs.Samovar || cl.obs == LUObs.Mill ? 1.2f : cl.obs == LUObs.Bean ? 0.94f : 1.12f;
 
@@ -281,9 +232,6 @@ public class LUBoardView : MonoBehaviour
                   p + new Vector3(cell * 0.27f, -cell * 0.27f), cell * 0.46f);
         if (statics.TryGetValue(K("d", x, y), out var dsr) && dsr != null) dsr.color = new Color(1, 1, 1, cl.ovenStage > 0 ? 1f : 0.55f);
         SetStatic(K("b", x, y), cl.box > 0, overRoot, cl.box > 0 ? (cl.honey ? LUSprites.Honey : cl.obs != LUObs.None ? LUSprites.Obs(cl.obs, cl.box, cl.tint, cl.timer) : LUSprites.Box(cl.box)) : null, OBox, p, cell * ObsScale(cl));
-        // engelin altinda sicak isikli zemin: koyu karoda kaybolmasin
-        SetStatic(K("z", x, y), cl.box > 0 && cl.obs != LUObs.None, floorRoot, LUSprites.Tile, OSyrup, p, cell * 0.94f);
-        if (statics.TryGetValue(K("z", x, y), out var zs) && zs != null) zs.color = new Color(1f, 0.82f, 0.55f, 0.34f);
         SetStatic(K("j", x, y), cl.jar, overRoot, LUSprites.Jar, OJar, p, cell);
         SetStatic(K("v", x, y), cl.fog, overRoot, LUSprites.Fog, OFog, p, cell * 1.25f);
         SetTimer(x, y, cl.box > 0 && cl.obs == LUObs.Samovar ? cl.timer : 0);
@@ -304,31 +252,16 @@ public class LUBoardView : MonoBehaviour
         }
     }
 
-    // semaverin ustundeki geri sayim
-    readonly Dictionary<string, TextMesh> timers = new Dictionary<string, TextMesh>();
+    // semaverin ustundeki geri sayim: atlastaki rakam
+    readonly Dictionary<string, LUOge> timers = new Dictionary<string, LUOge>();
     void SetTimer(int x, int y, int n)
     {
         string k = K("t", x, y);
         timers.TryGetValue(k, out var tm);
-        if (n <= 0) { if (tm != null) Destroy(tm.transform.parent.gameObject); timers.Remove(k); return; }
-        if (tm == null)
-        {
-            var go = new GameObject(k);
-            go.transform.SetParent(overRoot, false);
-            go.transform.localPosition = Pos(x, y) + new Vector3(cell * 0.27f, -cell * 0.24f);
-            var disc = Sr(go.transform, "Plaka", LUSkin.Art("UI/rozet_pembe") ?? LUSprites.Tile, OJar + 1, Vector3.zero, 1f);
-            disc.transform.localScale = Vector3.one * cell * 0.46f / Mathf.Max(0.01f, disc.sprite.bounds.size.x);
-            var txt = new GameObject("Sayi");
-            txt.transform.SetParent(go.transform, false);
-            tm = txt.AddComponent<TextMesh>();
-            tm.font = LUUI.TitleFont; tm.fontSize = 72; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
-            tm.characterSize = cell * 0.048f;
-            txt.transform.localPosition = new Vector3(0, cell * 0.025f, 0);
-            var mr = txt.GetComponent<MeshRenderer>(); mr.sharedMaterial = tm.font.material; mr.sortingOrder = OJar + 2;
-        }
-        tm.text = n.ToString();
+        if (n <= 0) { if (tm != null) Destroy(tm.gameObject); timers.Remove(k); return; }
+        if (tm == null) timers[k] = tm = Sr(overRoot, k, null, OJar + 2, Pos(x, y) + new Vector3(cell * 0.27f, -cell * 0.24f, -cell * 0.24f), cell * 0.62f);
+        tm.Resim = "rakam" + Mathf.Clamp(n, 0, 9);
         tm.color = n <= 2 ? LUUI.Hex("FFE08A") : Color.white;
-        timers[k] = tm;
     }
 
     void SetStatic(string key, bool on, Transform parent, Sprite s, int order, Vector3 pos, float scale)
@@ -352,14 +285,15 @@ public class LUBoardView : MonoBehaviour
         go.transform.SetParent(pieceRoot, false);
         go.transform.localPosition = Pos(x, y);
         var v = new PieceView { p = p, t = go.transform };
-        v.body = go.AddComponent<SpriteRenderer>();
+        v.body = go.AddComponent<LUOge>();
         v.body.sortingOrder = OPiece;
-        v.body.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+        v.body.kes = true;
         var mk = new GameObject("Isaret");
         mk.transform.SetParent(go.transform, false);
-        v.mark = mk.AddComponent<SpriteRenderer>();
+        mk.transform.localPosition = new Vector3(0, 0, -0.20f);   // tasin ustunde durur
+        v.mark = mk.AddComponent<LUOge>();
         v.mark.sortingOrder = OMark;
-        v.mark.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+        v.mark.kes = true;
         go.transform.localScale = Vector3.one * PS;
         views[p.id] = v;
         Refresh(v);
@@ -375,11 +309,11 @@ public class LUBoardView : MonoBehaviour
         {
             var bg2 = new GameObject("Guvercin");
             bg2.transform.SetParent(v.t, false);
-            bg2.transform.localPosition = new Vector3(-0.06f, 0.14f, 0);
+            bg2.transform.localPosition = new Vector3(-0.06f, 0.10f, -0.20f);
             bg2.transform.localScale = Vector3.one * 0.68f;
-            v.bird = bg2.AddComponent<SpriteRenderer>();
+            v.bird = bg2.AddComponent<LUOge>();
             v.bird.sprite = LUSprites.Bird; v.bird.sortingOrder = OJar + 1;
-            v.bird.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            v.bird.kes = true;
         }
         if (v.bird != null) v.bird.enabled = v.p.bird;
         v.mark.transform.localRotation = Quaternion.identity;
@@ -412,6 +346,7 @@ public class LUBoardView : MonoBehaviour
                 v.p = cl.p;
                 v.t.localPosition = Pos(x, y);
                 v.t.localScale = Vector3.one * PS;
+                v.t.localRotation = Quaternion.identity;
                 Refresh(v);
             }
         var dead = new List<int>();
@@ -429,7 +364,8 @@ public class LUBoardView : MonoBehaviour
     {
         if (!Active || B == null) return;
         if (finale && Pointer.current != null && Pointer.current.press.wasPressedThisFrame) Time.timeScale = FastFinale;
-        if (!Mathf.Approximately(cam.aspect, lastAspect) && !Busy) { Layout(); Rebuild(); }
+        if (!Busy) { LUDuzen.Hesapla(B.N); if (lastLayout != LUDuzen.Surum) { Layout(); Rebuild(); } }
+        Yasat();
 
         if (!Busy && InputEnabled)
         {
@@ -455,7 +391,7 @@ public class LUBoardView : MonoBehaviour
         else if (ptr.press.isPressed && downCell.HasValue && !dragged)
         {
             Vector2 d = pos - downPos;
-            float px = Mathf.Abs(cam.WorldToScreenPoint(Vector3.right * cell).x - cam.WorldToScreenPoint(Vector3.zero).x);
+            float px = Mathf.Abs(cam.WorldToScreenPoint(G.D(cell, root.position.y)).x - cam.WorldToScreenPoint(G.D(0, root.position.y)).x);
             if (d.magnitude > px * 0.35f && PendingTool == Tool.None)
             {
                 dragged = true;
@@ -475,10 +411,29 @@ public class LUBoardView : MonoBehaviour
 
     void Select(PieceView v)
     {
+        if (selected != null && selected != v && selected.t != null) { var o = selected.t.localPosition; o.z = 0; selected.t.localPosition = o; selected.t.localRotation = Quaternion.identity; }
         selected = v;
         selectRing.enabled = v != null;
-        if (v != null) selectRing.transform.localPosition = v.t.localPosition;
+        if (v != null) { var o = v.t.localPosition; o.z = 0; selectRing.transform.localPosition = o; }
     }
+
+    // secili tas havalanip hafifce sallanir; tahta dururken arada bir seker parildar
+    void Yasat()
+    {
+        if (selected != null && selected.t != null && !Busy)
+        {
+            float t = Time.time; var o = selected.t.localPosition; o.z = -(0.16f + 0.05f * Mathf.Sin(t * 6f)) * cell; selected.t.localPosition = o;
+            if (!LUSave.calm) selected.t.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 5f) * 3.5f);
+            selectRing.color = new Color(1f, 0.95f, 0.7f, 0.80f + 0.15f * Mathf.Sin(t * 6f));
+        }
+        if (Busy || LUSave.calm || views.Count == 0 || (glint -= Time.deltaTime) > 0) return;
+        glint = UnityEngine.Random.Range(0.35f, 0.9f);
+        int k = UnityEngine.Random.Range(0, views.Count);
+        foreach (var v in views.Values) if (k-- == 0) { if (v.t != null) LUEfekt.Pirilti(Dunya(v.t.localPosition + new Vector3(-0.22f, 0.24f) * cell, 0.26f), cell); break; }
+    }
+
+    // tepsinin icindeki nokta (kok kordinati) -> dunya; h: hucre biriminde yukseklik
+    Vector3 Dunya(Vector3 p, float h = 0.12f) => G.D(root.TransformPoint(p)) + Vector3.up * (h * cell);
 
     void Tap(Vector2Int c)
     {
@@ -613,10 +568,10 @@ public class LUBoardView : MonoBehaviour
         for (float t = 0; t < dur; t += Time.deltaTime)
         {
             float e = LUUI.EaseInOut(t / dur);
-            foreach (var kv in from) if (kv.Key.t != null) kv.Key.t.localScale = Vector3.one * Mathf.Lerp(kv.Value, s * k, e);
+            foreach (var kv in from) if (kv.Key.t != null) { float b = Mathf.Lerp(kv.Value, s * k, e); kv.Key.t.localScale = Vector3.one * b; var o = kv.Key.t.localPosition; o.z = -(1f - b / s) * cell * 0.5f; kv.Key.t.localPosition = o; }
             yield return null;
         }
-        foreach (var kv in from) if (kv.Key.t != null) kv.Key.t.localScale = Vector3.one * s * k;
+        foreach (var kv in from) if (kv.Key.t != null) { kv.Key.t.localScale = Vector3.one * s * k; var o = kv.Key.t.localPosition; o.z = -(1f - k) * cell * 0.5f; kv.Key.t.localPosition = o; }
     }
 
     // ---------- Tepsiyi Cevir ----------
@@ -635,7 +590,8 @@ public class LUBoardView : MonoBehaviour
         undo.Push(B.Take());
         LUAudio.Rotate();
         LUAudio.Vibe();
-        float target = cw ? -90f : 90f;
+        LUAtolye.I.Bak(0, root.position.y); LUAtolye.I.Sevin(2);
+        float target = cw ? -90f : 90f; float y0 = root.localPosition.y;
         const float dur = 0.5f;
         for (float t = 0; t < dur; t += Time.deltaTime)
         {
@@ -643,13 +599,19 @@ public class LUBoardView : MonoBehaviour
             root.localRotation = Quaternion.Euler(0, 0, target * e);
             float lift = Mathf.Sin(Mathf.Clamp01(t / dur) * Mathf.PI) * 0.06f;
             root.localScale = Vector3.one * (1f - lift);
+            root.localPosition = new Vector3(0, y0, -lift * 9f);
             yield return null;
         }
         B.Rotate(cw);
         root.localRotation = Quaternion.identity;
         root.localScale = Vector3.one;
+        root.localPosition = new Vector3(0, y0, 0);
+        G.Hazirla(B, cell, y0);
         RebuildStatic();
         SyncPieces();
+        float kose = (B.N * 0.5f + 0.2f) * cell;
+        for (int i = 0; i < 4; i++) LUEfekt.Pudra(Dunya(new Vector3((i & 1) == 0 ? -kose : kose, i < 2 ? -kose : kose), 0f), cell * 0.8f, 4, new Color(1f, 0.97f, 0.93f, 0.5f));
+        LUDunya.I.Sars(0.05f, 0.2f); LUAtolye.I.Sarsil(0.6f);
         Changed?.Invoke();
         yield return new WaitForSeconds(0.08f);
         // alt siradaki tatlilar tabaga dokulur
@@ -676,24 +638,39 @@ public class LUBoardView : MonoBehaviour
     public void AddMoves(int k)
     {
         B.AddMoves(k);
+        LUAtolye.I.Telas(B.moves <= 5); LUAtolye.I.Sevin(2);
         Changed?.Invoke();
     }
 
     // ---------- Adim canlandirma ----------
+
+    // atolye tahtayi izler: patlayan yere bakar; buyuk eslesmede, zincirde ve ozel tasta sevinir
+    void Tepki(LUStep st)
+    {
+        int n = st.destroyed.Count; if (n == 0 && st.effects.Count == 0) return;
+        float x = 0, y = root.position.y;
+        if (n > 0) { x = y = 0; foreach (var g in st.destroyed) { var p = root.TransformPoint(Pos(g.x, g.y)); x += p.x; y += p.y; } x /= n; y /= n; }
+        LUAtolye.I.Bak(x, y);
+        bool buyuk = false; foreach (var fx in st.effects) buyuk |= fx.sp == LUSpecial.Bomb || fx.sp == LUSpecial.Rainbow;
+        if (n >= 9 || B.cascadeDepth >= 4 || buyuk) LUAtolye.I.Sevin(2);
+        else if (n >= 5 || B.cascadeDepth >= 2 || st.effects.Count > 0) LUAtolye.I.Sevin(1, x);
+        if (buyuk) { LUDunya.I.Sars(0.10f, 0.28f); LUAtolye.I.Sarsil(0.8f); }
+    }
 
     IEnumerator PlayStep(LUStep st, bool spill = false)
     {
         if (st == null) yield break;
         float wait = 0.2f;
 
+        Tepki(st);
         foreach (var fx in st.effects)
         {
             switch (fx.sp)
             {
                 case LUSpecial.LineH: StartCoroutine(Beam(fx.x, fx.y, true)); break;
                 case LUSpecial.LineV: StartCoroutine(Beam(fx.x, fx.y, false)); break;
-                case LUSpecial.Bomb: StartCoroutine(Shock(Pos(fx.x, fx.y), 2.6f, new Color(1f, 0.85f, 0.5f))); break;
-                case LUSpecial.Rainbow: StartCoroutine(Shock(Pos(fx.x, fx.y), 4f, new Color(0.45f, 0.95f, 0.88f))); break;
+                case LUSpecial.Bomb: Shock(Pos(fx.x, fx.y), 2.6f, new Color(1f, 0.85f, 0.5f)); LUEfekt.Pudra(Dunya(Pos(fx.x, fx.y)), cell * 1.9f, 7, new Color(1f, 0.97f, 0.93f, 0.8f)); LUEfekt.Yildizlar(Dunya(Pos(fx.x, fx.y)), cell * 1.3f, 9); break;
+                case LUSpecial.Rainbow: Shock(Pos(fx.x, fx.y), 4f, new Color(0.45f, 0.95f, 0.88f)); Serbet(Pos(fx.x, fx.y), st); break;
                 case LUSpecial.Spoon: StartCoroutine(SpoonFly(Pos(fx.x, fx.y), Pos(fx.tx, fx.ty))); wait = 0.34f; break;
             }
         }
@@ -711,19 +688,20 @@ public class LUBoardView : MonoBehaviour
         }
         if (st.destroyed.Count > 0) LUAudio.Pop(B.cascadeDepth);
 
-        foreach (var q in st.boxHit) { Burst(Pos(q.x, q.y), LUUI.Hex("C9965A"), 8); UpdateStatic(q.x, q.y); LUAudio.Box(); }
+        foreach (var q in st.boxHit) { Burst(Pos(q.x, q.y), LUUI.Hex("C9965A"), 8); UpdateStatic(q.x, q.y); if (statics.TryGetValue(K("b", q.x, q.y), out var ks) && ks != null) StartCoroutine(Shake(ks.transform)); LUAudio.Box(); }
         foreach (var q in st.jarHit) { Burst(Pos(q.x, q.y), new Color(0.85f, 0.95f, 1f), 8); UpdateStatic(q.x, q.y); LUAudio.Jar(); }
-        foreach (var q in st.honeyHit) { Burst(Pos(q.x, q.y), LUUI.Hex("F2B233"), 8); UpdateStatic(q.x, q.y); LUAudio.Honey(); }
+        foreach (var q in st.honeyHit) { Sicrat(Pos(q.x, q.y), LUUI.Hex("F2B233"), 7); UpdateStatic(q.x, q.y); LUAudio.Honey(); }
         foreach (var o in st.obsHit)
         {
             var col = o.kind == LUObs.Samovar ? LUUI.Hex("E98A4A") : o.kind == LUObs.Fabric ? LUUI.Hex("F3D9A0") : o.kind == LUObs.Chest ? LUUI.Hex("E0B04A") : LUUI.Hex("8A5A34");
             Burst(Pos(o.x, o.y), col, o.gone ? 14 : 7); UpdateStatic(o.x, o.y); LUAudio.Obstacle(o.kind, o.gone);
             if (!o.gone && statics.TryGetValue(K("b", o.x, o.y), out var os) && os != null) StartCoroutine(Shake(os.transform));
-            if (o.gone && o.kind != LUObs.Bean) StartCoroutine(Shock(Pos(o.x, o.y), 1.8f, col));
+            if (o.gone && o.kind != LUObs.Bean) Shock(Pos(o.x, o.y), 1.8f, col);
+            if (o.gone && o.kind == LUObs.Samovar) for (int i = 0; i < 4; i++) LUEfekt.Buhar(Dunya(Pos(o.x, o.y), 0.4f), cell * 0.7f);
         }
-        foreach (var q in st.fogHit) { Burst(Pos(q.x, q.y), new Color(1, 1, 1, 0.8f), 6); UpdateStatic(q.x, q.y); LUAudio.Steam(); }
+        foreach (var q in st.fogHit) { LUEfekt.Pudra(Dunya(Pos(q.x, q.y), 0.3f), cell * 1.5f, 5, new Color(1, 1, 1, 0.75f)); UpdateStatic(q.x, q.y); LUAudio.Steam(); }
         foreach (var q in st.birdHit) { StartCoroutine(Served(Pos(q.x, q.y), LUSprites.BirdFly)); LUAudio.Bird(); }
-        foreach (var q in st.syrupHit) { Burst(Pos(q.x, q.y), LUUI.Hex("F0A640"), 5); UpdateStatic(q.x, q.y); LUAudio.Syrup(); }
+        foreach (var q in st.syrupHit) { Sicrat(Pos(q.x, q.y), LUUI.Hex("F0A640"), 5); UpdateStatic(q.x, q.y); LUAudio.Syrup(); }
         foreach (var o in st.ovenHit)
         {
             UpdateStatic(o.x, o.y);
@@ -767,9 +745,12 @@ public class LUBoardView : MonoBehaviour
             if (!turn.Moved) break;
         }
 
+        LUAtolye.I.Telas(B.moves > 0 && B.moves <= 5 && !B.Won);
         if (B.Won)
         {
+            LUAtolye.I.Sevin(3); LUDunya.Konfeti(46);
             yield return Finale();
+            LUAtolye.I.Sevin(3); LUDunya.Konfeti(60);
             Busy = false;
             Active = false;
             Ended?.Invoke(true);
@@ -777,6 +758,7 @@ public class LUBoardView : MonoBehaviour
         }
         if (B.moves <= 0)
         {
+            LUAtolye.I.Telas(false); LUAtolye.I.Uzul();
             Busy = false;
             Ended?.Invoke(false);
             yield break;
@@ -845,11 +827,13 @@ public class LUBoardView : MonoBehaviour
             foreach (var q in t.boils)
             {
                 if (statics.TryGetValue(K("b", q.x, q.y), out var bs) && bs != null) StartCoroutine(Shake(bs.transform));
-                StartCoroutine(Shock(Pos(q.x, q.y), 3.2f, LUUI.Hex("FF8A3A")));
-                Burst(Pos(q.x, q.y), LUUI.Hex("F0A640"), 16);
+                Shock(Pos(q.x, q.y), 3.2f, LUUI.Hex("FF8A3A"));
+                Sicrat(Pos(q.x, q.y), LUUI.Hex("F0A640"), 16);
+                for (int i = 0; i < 5; i++) LUEfekt.Buhar(Dunya(Pos(q.x, q.y), 0.4f), cell * 0.8f);
+                LUDunya.I.Sars(0.08f, 0.25f); LUAtolye.I.Sarsil(0.7f);
             }
             yield return new WaitForSeconds(0.22f);
-            foreach (var q in t.spilled) { UpdateStatic(q.x, q.y); Burst(Pos(q.x, q.y), LUUI.Hex("F0A640"), 3); }
+            foreach (var q in t.spilled) { UpdateStatic(q.x, q.y); Sicrat(Pos(q.x, q.y), LUUI.Hex("F0A640"), 3); }
             foreach (var q in t.boils) UpdateStatic(q.x, q.y);
             Tip?.Invoke(LULoc.T("hud.boiled"));
             yield return new WaitForSeconds(0.2f);
@@ -878,7 +862,7 @@ public class LUBoardView : MonoBehaviour
                     if (!views.TryGetValue(s.p.id, out var v) || v.t == null) continue;
                     if (!s.wrap) { v.t.localPosition = Vector3.Lerp(Pos(s.a.x, s.a.y), Pos(s.b.x, s.b.y), k); continue; }
                     // basa donen ya da gecitten gecen: burada kuculur, orada buyur
-                    v.t.localPosition = k < 0.5f ? Pos(s.a.x, s.a.y) : Pos(s.b.x, s.b.y);
+                    v.t.localPosition = (k < 0.5f ? Pos(s.a.x, s.a.y) : Pos(s.b.x, s.b.y)) + new Vector3(0, 0, -(1f - Mathf.Abs(1f - 2f * k)) * cell * 0.4f);
                     v.t.localScale = Vector3.one * PS * Mathf.Abs(1f - 2f * k);
                 }
                 yield return null;
@@ -896,7 +880,8 @@ public class LUBoardView : MonoBehaviour
         {
             if (sr == null) yield break;
             float k = LUUI.EaseInOut(t / dur);
-            sr.transform.localPosition = Vector3.Lerp(from, to, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * cell * 0.7f;
+            float yay = Mathf.Sin(k * Mathf.PI) * cell;
+            sr.transform.localPosition = Vector3.Lerp(from, to, k) + new Vector3(0, yay * 0.35f, -yay * 0.9f - 0.2f * cell);
             yield return null;
         }
         if (sr != null) Destroy(sr.gameObject);
@@ -965,8 +950,7 @@ public class LUBoardView : MonoBehaviour
             var cand = new List<LUPiece>();
             foreach (var cl in B.c) if (cl.Movable && cl.p.Normal && !cl.p.bird) cand.Add(cl.p);
             k = Mathf.Min(n, cand.Count);
-            var from = cam.ScreenToWorldPoint(new Vector3(hud.MovesPoint.x, hud.MovesPoint.y, -cam.transform.position.z));
-            from = root.InverseTransformPoint(from); from.z = 0;
+            var from = root.InverseTransformPoint(G.Tahtada(hud.MovesPoint)); from.z = 0;
             float gap = Mathf.Clamp(1.6f / k, 0.06f, 0.17f);
             sown = 0;
             for (int i = 0; i < k; i++)
@@ -1017,7 +1001,6 @@ public class LUBoardView : MonoBehaviour
     IEnumerator Sow(LUPiece p, LUSpecial sp, Vector3 from, int i)
     {
         var sr = Sr(root, "Hamle", LUSprites.Soft, OFx + 1, from, cell * 0.6f, new Color(1f, 0.84f, 0.35f));
-        sr.maskInteraction = SpriteMaskInteraction.None;
         const float dur = 0.42f;
         float side = UnityEngine.Random.Range(-2.2f, 2.2f) * cell, puff = 0f;
         var at = FindCell(p);
@@ -1025,16 +1008,16 @@ public class LUBoardView : MonoBehaviour
         for (float t = 0; t < dur; t += Time.deltaTime)
         {
             float e = LUUI.EaseInOut(t / dur);
-            var pos = Vector3.Lerp(from, to, e) + new Vector3(side, cell * 0.8f) * Mathf.Sin(e * Mathf.PI);
-            sr.transform.localPosition = pos;
-            if ((puff += Time.deltaTime) > 0.045f) { puff = 0f; StartCoroutine(Particle(pos, new Color(1f, 0.88f, 0.5f))); }
+            var pos = Vector3.Lerp(from, to, e) + new Vector3(side, cell * 0.8f, -cell * 1.4f) * Mathf.Sin(e * Mathf.PI);
+            sr.transform.localPosition = pos; sr.transform.localRotation = Quaternion.Euler(0, 0, t * 500f);
+            if ((puff += Time.deltaTime) > 0.045f) { puff = 0f; LUEfekt.At(Dunya(pos), Vector3.zero, LUEfekt.Goz.Isik, cell * 0.5f, cell * 0.15f, 0.35f, new Color(1f, 0.88f, 0.5f, 0.9f)); }
             yield return null;
         }
         Destroy(sr.gameObject);
         p.sp = sp;
         if (sp == LUSpecial.Rainbow) p.color = -1;
         if (views.TryGetValue(p.id, out var v)) { Refresh(v); StartCoroutine(Punch(v.t)); }
-        Burst(to, new Color(1f, 0.84f, 0.35f), 7);
+        LUEfekt.Yildizlar(Dunya(to), cell * 0.8f, 5); LUEfekt.Isik(Dunya(to), cell * 1.8f, new Color(1f, 0.9f, 0.6f, 0.8f), 0.3f);
         LUAudio.Sow(i);
         sown++;
     }
@@ -1052,7 +1035,7 @@ public class LUBoardView : MonoBehaviour
     IEnumerator AnimateFalls(List<LUFall> falls)
     {
         float longest = 0f;
-        var list = new List<(PieceView v, Vector3 from, Vector3 to, float dur, float delay)>();
+        var list = new List<(PieceView v, Vector3 from, Vector3 to, float dur, float delay)>(); var kondu = new HashSet<int>(); int toz = 0;
         foreach (var f in falls)
         {
             if (!views.TryGetValue(f.p.id, out var v)) v = MakeView(f.p, f.fx, f.fy);
@@ -1076,8 +1059,9 @@ public class LUBoardView : MonoBehaviour
                 it.v.t.localPosition = Vector3.LerpUnclamped(it.from, it.to, e);
                 // inince kucuk ezilme
                 float after = (t - it.delay - it.dur);
-                float sq = after > 0 && after < 0.08f ? Mathf.Sin(after / 0.08f * Mathf.PI) * 0.08f : 0f;
-                it.v.t.localScale = new Vector3(PS * (1f + sq), PS * (1f - sq), 1);
+                float sq = after > 0 && after < 0.08f ? Mathf.Sin(after / 0.08f * Mathf.PI) * 0.08f : 0f, uz = after <= 0 ? k * 0.05f : 0f;   // duserken uzar, konunca yassilir
+                it.v.t.localScale = new Vector3(PS * (1f + sq - uz), PS * (1f - sq + uz), PS * (1f - sq * 4f + uz));
+                if (after > 0 && kondu.Add(it.v.p.id) && toz < 10 && (it.from - it.to).sqrMagnitude > 1.5f * cell * cell) { toz++; LUEfekt.Konma(Dunya(it.to, 0.04f), cell); }
             }
             yield return null;
         }
@@ -1088,12 +1072,13 @@ public class LUBoardView : MonoBehaviour
 
     IEnumerator MoveTwo(PieceView a, Vector3 pa, PieceView b, Vector3 pb, float dur)
     {
-        Vector3 fa = a.t.localPosition, fb = b.t.localPosition;
+        Vector3 fa = a.t.localPosition, fb = b.t.localPosition; fa.z = fb.z = 0;
+        a.t.localRotation = b.t.localRotation = Quaternion.identity;
         for (float t = 0; t < dur; t += Time.deltaTime)
         {
-            float e = LUUI.EaseInOut(t / dur);
-            a.t.localPosition = Vector3.Lerp(fa, pa, e);
-            b.t.localPosition = Vector3.Lerp(fb, pb, e);
+            float e = LUUI.EaseInOut(t / dur), z = Mathf.Sin(e * Mathf.PI) * cell;
+            a.t.localPosition = Vector3.Lerp(fa, pa, e) + new Vector3(0, 0, -0.34f * z);
+            b.t.localPosition = Vector3.Lerp(fb, pb, e) + new Vector3(0, 0, -0.04f * z);
             yield return null;
         }
         a.t.localPosition = pa;
@@ -1103,14 +1088,15 @@ public class LUBoardView : MonoBehaviour
     IEnumerator PopOut(PieceView v, int color)
     {
         var col = color >= 0 ? LUSprites.Palette[color][0] : Color.white;
-        Burst(v.t.localPosition, col, 6);
-        float s = v.t.localScale.x;
+        LUEfekt.Patla(Dunya(v.t.localPosition, 0.18f), col, cell, B.cascadeDepth);
+        float s = v.t.localScale.x; var yer0 = v.t.localPosition; yer0.z = 0;
         const float dur = 0.18f;
         for (float t = 0; t < dur; t += Time.deltaTime)
         {
             if (v.t == null) yield break;
             float k = t / dur;
-            v.t.localScale = Vector3.one * s * (k < 0.35f ? 1f + k * 0.6f : (1f - k) * 1.6f);
+            float b = s * (k < 0.35f ? 1f + k * 0.6f : (1f - k) * 1.6f);
+            v.t.localScale = new Vector3(b, b, b * (1f + k)); v.t.localPosition = yer0 + new Vector3(0, 0, -k * cell * 0.30f); v.body.parla = Mathf.Clamp01(k * 2.2f) * 0.75f;
             yield return null;
         }
         if (v.t != null) Destroy(v.t.gameObject);
@@ -1120,16 +1106,17 @@ public class LUBoardView : MonoBehaviour
     {
         Vector3 from = v.t.localPosition;
         Vector3 to = from + new Vector3(0, -cell * 2.2f, 0);
-        v.body.maskInteraction = SpriteMaskInteraction.None;
-        v.mark.maskInteraction = SpriteMaskInteraction.None;
+        v.body.kes = v.mark.kes = false; from.z = 0;
+        float don = UnityEngine.Random.Range(-140f, 140f);   // tepsinin kenarindan asip tezgaha yuvarlanir
         const float dur = 0.4f;
         for (float t = 0; t < dur; t += Time.deltaTime)
         {
             if (v.t == null) yield break;
             float k = t / dur;
-            v.t.localPosition = Vector3.Lerp(from, to, k * k);
-            v.body.color = new Color(1, 1, 1, 1f - k);
-            v.mark.color = new Color(1, 1, 1, 1f - k);
+            v.t.localPosition = Vector3.Lerp(from, to, k * k) + new Vector3(0, 0, -Mathf.Sin(Mathf.Min(1f, k * 1.25f) * Mathf.PI) * cell * 0.7f);
+            v.t.localRotation = Quaternion.Euler(0, 0, don * k * k); float al = 1f - Mathf.Clamp01((k - 0.62f) / 0.38f);
+            v.body.color = new Color(1, 1, 1, al);
+            v.mark.color = new Color(1, 1, 1, al);
             yield return null;
         }
         if (v.t != null) Destroy(v.t.gameObject);
@@ -1161,61 +1148,46 @@ public class LUBoardView : MonoBehaviour
         if (t != null) t.localScale = Vector3.one * s;
     }
 
-    void Burst(Vector3 localPos, Color col, int count)
+    // kirinti, sicrayan serbet, genisleyen halka: parcaciklar LUEfekt'te
+    void Burst(Vector3 localPos, Color col, int count) => LUEfekt.Kirik(Dunya(localPos), col, cell, count);
+    void Sicrat(Vector3 localPos, Color col, int count)
     {
-        for (int i = 0; i < count; i++) StartCoroutine(Particle(localPos, col));
+        for (int i = 0; i < count; i++) { float a = UnityEngine.Random.value * 6.283f, h = UnityEngine.Random.Range(0.8f, 2.0f) * cell; LUEfekt.Damla(Dunya(localPos), new Vector3(Mathf.Cos(a) * h, UnityEngine.Random.Range(2.0f, 3.6f) * cell, Mathf.Sin(a) * h), cell * 1.1f, col); }
     }
-
-    IEnumerator Particle(Vector3 localPos, Color col)
+    void Shock(Vector3 localPos, float size, Color col)
     {
-        var sr = Sr(fxRoot, "Kirinti", LUSprites.Soft, OFx, root.TransformPoint(localPos), cell * UnityEngine.Random.Range(0.18f, 0.32f), col);
-        var vel = (Vector3)(UnityEngine.Random.insideUnitCircle.normalized * UnityEngine.Random.Range(2.5f, 5.5f) * cell);
-        float life = UnityEngine.Random.Range(0.3f, 0.5f);
-        for (float t = 0; t < life; t += Time.deltaTime)
+        var p = Dunya(localPos, 0.22f); LUEfekt.Halka(p, cell * size, new Color(col.r, col.g, col.b, 0.9f), 0.35f); LUEfekt.Halka(p, cell * size * 0.66f, new Color(1f, 1f, 1f, 0.7f), 0.28f); LUEfekt.Isik(p, cell * size * 0.9f, new Color(col.r, col.g, col.b, 0.75f), 0.30f);
+    }
+    // surahi: patlayacak her tasa renkli serbet damlasi gider
+    void Serbet(Vector3 localPos, LUStep st)
+    {
+        int n = 0; foreach (var g in st.destroyed)
         {
-            if (sr == null) yield break;
-            sr.transform.position += vel * Time.deltaTime;
-            vel += Vector3.down * 9f * cell * Time.deltaTime;
-            var c = col; c.a = 1f - t / life;
-            sr.color = c;
-            yield return null;
+            if (n++ > 26) break; var a = Dunya(localPos, 0.4f); var b = Dunya(Pos(g.x, g.y), 0.2f); var c = Color.HSVToRGB(Mathf.Repeat(n * 0.137f, 1f), 0.45f, 1f);
+            for (int i = 1; i <= 4; i++) LUEfekt.At(Vector3.Lerp(a, b, i / 4f) + Vector3.up * Mathf.Sin(i / 4f * Mathf.PI) * cell * 0.4f, Vector3.zero, LUEfekt.Goz.Isik, cell * 0.42f, cell * 0.10f, 0.16f + i * 0.06f, new Color(c.r, c.g, c.b, 0.85f));
         }
-        if (sr != null) Destroy(sr.gameObject);
     }
 
+    // oklava: tastan iki yana birer merdane yuvarlanir, siradaki her seyi acip gecer
     IEnumerator Beam(int x, int y, bool horizontal)
     {
-        var sr = Sr(root, "Isin", LUSprites.Soft, OFx, Pos(x, y), 1f, new Color(1f, 0.97f, 0.8f, 0.95f));
-        float len = B.N * cell * 1.1f;
+        var bas = Pos(x, y); float o = (B.N - 1) * 0.5f; var ucA = horizontal ? Pos(-0.8f, y) : Pos(x, -0.8f); var ucB = horizontal ? Pos(B.N - 0.2f, y) : Pos(x, B.N - 0.2f);
+        LUEfekt.Isik(Dunya(bas), cell * 1.6f, new Color(1f, 0.95f, 0.8f, 0.8f), 0.25f);
+        var ma = LUModel.Koy(fxRoot, "merdane"); var mb = LUModel.Koy(fxRoot, "merdane"); float r = cell * 0.80f; ma.localScale = mb.localScale = Vector3.one * r; float iz = 0;
         const float dur = 0.3f;
         for (float t = 0; t < dur; t += Time.deltaTime)
         {
-            if (sr == null) yield break;
-            float k = t / dur;
-            float along = len * LUUI.EaseOut(Mathf.Min(1f, k * 2.2f));
-            float across = cell * (0.9f - k * 0.7f);
-            sr.transform.localScale = horizontal ? new Vector3(along, across, 1) : new Vector3(across, along, 1);
-            sr.color = new Color(1f, 0.97f, 0.8f, 1f - k * k);
+            if (ma == null || mb == null) yield break;
+            float k = Mathf.Clamp01(t / dur * 1.15f); k = k * (2f - k);
+            var pa = Vector3.Lerp(bas, ucA, k); var pb = Vector3.Lerp(bas, ucB, k); float da = Vector3.Distance(bas, pa), db = Vector3.Distance(bas, pb);
+            Yuvarla(ma, pa, horizontal, -da / (0.135f * r)); Yuvarla(mb, pb, horizontal, db / (0.135f * r));
+            if ((iz -= Time.deltaTime) <= 0) { iz = 0.022f; LUEfekt.Pudra(Dunya(pa, 0.1f), cell * 0.7f, 1, new Color(1f, 0.98f, 0.95f, 0.7f)); LUEfekt.Pudra(Dunya(pb, 0.1f), cell * 0.7f, 1, new Color(1f, 0.98f, 0.95f, 0.7f)); }
             yield return null;
         }
-        if (sr != null) Destroy(sr.gameObject);
+        if (ma != null) Destroy(ma.gameObject);
+        if (mb != null) Destroy(mb.gameObject);
     }
-
-    IEnumerator Shock(Vector3 localPos, float size, Color col)
-    {
-        var sr = Sr(root, "Halka", LUSprites.Ring, OFx, localPos, cell, col);
-        const float dur = 0.35f;
-        for (float t = 0; t < dur; t += Time.deltaTime)
-        {
-            if (sr == null) yield break;
-            float k = t / dur;
-            sr.transform.localScale = Vector3.one * cell * Mathf.Lerp(0.6f, size, LUUI.EaseOut(k));
-            var c = col; c.a = 1f - k;
-            sr.color = c;
-            yield return null;
-        }
-        if (sr != null) Destroy(sr.gameObject);
-    }
+    void Yuvarla(Transform m, Vector3 p, bool yatay, float aci) { m.position = Dunya(p, 0.42f); m.rotation = (yatay ? Quaternion.Euler(0, 90, 0) : Quaternion.identity) * Quaternion.Euler(aci * Mathf.Rad2Deg, 0, 0); }
 
     IEnumerator SpoonFly(Vector3 from, Vector3 to)
     {
@@ -1225,26 +1197,26 @@ public class LUBoardView : MonoBehaviour
         {
             if (sr == null) yield break;
             float k = LUUI.EaseInOut(t / dur);
-            var p = Vector3.Lerp(from, to, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * cell * 1.2f;
-            sr.transform.localPosition = p;
+            float yay = Mathf.Sin(k * Mathf.PI) * cell;
+            var p = Vector3.Lerp(from, to, k) + new Vector3(0, yay * 0.5f, -yay * 1.5f - 0.2f * cell);
+            sr.transform.localPosition = p; LUEfekt.At(Dunya(p), Vector3.zero, LUEfekt.Goz.Isik, cell * 0.40f, cell * 0.08f, 0.24f, new Color(1f, 0.90f, 0.62f, 0.8f));
             sr.transform.localRotation = Quaternion.Euler(0, 0, k * 540f);
             yield return null;
         }
         if (sr != null) Destroy(sr.gameObject);
-        Burst(to, Color.white, 6);
+        LUEfekt.Yildizlar(Dunya(to), cell * 0.9f, 6); LUEfekt.Pudra(Dunya(to), cell, 3, new Color(1f, 0.98f, 0.95f, 0.6f));
     }
 
     IEnumerator Served(Vector3 localPos, Sprite sprite = null)
     {
         var sr = Sr(root, "Servis", sprite != null ? sprite : LUSprites.Pastry(3), OFx, localPos, cell * 0.8f);
-        sr.maskInteraction = SpriteMaskInteraction.None;
-        Burst(localPos, LUUI.Hex("FFD36A"), 10);
+        LUEfekt.Yildizlar(Dunya(localPos), cell, 8); LUAtolye.I.Sevin(1, root.TransformPoint(localPos).x);
         const float dur = 0.7f;
         for (float t = 0; t < dur; t += Time.deltaTime)
         {
             if (sr == null) yield break;
             float k = t / dur;
-            sr.transform.localPosition = localPos + Vector3.up * cell * 3f * LUUI.EaseOut(k);
+            sr.transform.localPosition = localPos + new Vector3(0, cell * 2.2f, -cell * 2.4f) * LUUI.EaseOut(k);
             sr.transform.localScale = Vector3.one * cell * (0.8f + Mathf.Sin(k * Mathf.PI) * 0.5f);
             sr.color = new Color(1, 1, 1, k < 0.7f ? 1f : 1f - (k - 0.7f) / 0.3f);
             yield return null;
@@ -1265,13 +1237,14 @@ public class LUBoardView : MonoBehaviour
         // ilk iki bolumde hamleyi parmakla goster
         if (Def.number <= 2 && LUSkin.Art("Icons/el") != null)
         {
-            if (hand == null) hand = Sr(fxRoot, "El", LUArt.World("Icons/el", 1f, new Vector2(0.32f, 0.94f)), OFx + 2, Vector3.zero, cell * 1.25f);
+            if (hand == null) hand = Sr(root, "El", null, OFx + 2, Vector3.zero, cell * 1.25f);
+            hand.Resim = "el"; var ucu = new Vector3(0.18f, -0.44f, 0) * cell * 1.25f;   // parmak ucu resmin (0.32, 0.94) noktasinda
             for (int loop = 0; loop < 2 && !Busy; loop++)
             {
                 for (float t = 0; t < 1.1f; t += Time.deltaTime)
                 {
                     float k = LUUI.EaseInOut(Mathf.Clamp01((t - 0.25f) / 0.55f));
-                    hand.transform.localPosition = root.localPosition + Pos(mv[0].x, mv[0].y) + dir * (k * cell);
+                    hand.transform.localPosition = Pos(mv[0].x, mv[0].y) + dir * (k * cell) + ucu + new Vector3(0, 0, -(0.55f - 0.2f * k) * cell);
                     hand.color = new Color(1, 1, 1, Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((1.1f - t) / 0.2f));
                     float b = k * cell * 0.22f;
                     if (v1 != null && v1.t != null) v1.t.localPosition = Pos(mv[0].x, mv[0].y) + dir * b;
@@ -1288,9 +1261,9 @@ public class LUBoardView : MonoBehaviour
         {
             for (float t = 0; t < 0.5f; t += Time.deltaTime)
             {
-                float k = Mathf.Sin(t / 0.5f * Mathf.PI) * cell * 0.12f;
-                if (v1 != null && v1.t != null) v1.t.localPosition = Pos(mv[0].x, mv[0].y) + dir * k;
-                if (v2 != null && v2.t != null) v2.t.localPosition = Pos(mv[1].x, mv[1].y) - dir * k;
+                float k = Mathf.Sin(t / 0.5f * Mathf.PI) * cell * 0.12f; var kalk = new Vector3(0, 0, -k * 1.6f);
+                if (v1 != null && v1.t != null) v1.t.localPosition = Pos(mv[0].x, mv[0].y) + dir * k + kalk;
+                if (v2 != null && v2.t != null) v2.t.localPosition = Pos(mv[1].x, mv[1].y) - dir * k + kalk;
                 yield return null;
             }
             yield return new WaitForSeconds(0.3f);
@@ -1299,7 +1272,7 @@ public class LUBoardView : MonoBehaviour
         idleTime = 0f;
     }
 
-    SpriteRenderer hand;
+    LUOge hand;
 
     void StopHint()
     {

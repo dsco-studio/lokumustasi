@@ -134,12 +134,8 @@ public class LUApp : MonoBehaviour
             go.tag = "MainCamera";
             cam = go.AddComponent<Camera>();
         }
-        cam.orthographic = true;
-        cam.orthographicSize = 10f;
-        cam.transform.position = new Vector3(0, 0, -10);
-        cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = LUUI.Walnut;
         foreach (var v in FindObjectsByType<UnityEngine.Rendering.Volume>()) v.enabled = false;
+        LUDunya.Kur(transform, cam);   // 2.0: 3B seker atolyesi
     }
 
     void EnsureEventSystem()

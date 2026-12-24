@@ -37,6 +37,12 @@ public class LUAtolye : MonoBehaviour
         // ---- alt: hamur tezgahi, paket bandi
         float ya = -1.18f; bantO = Yer(.30f * ex, A + ya * ka); yigin.Ekle("bant", bantO, 0, .92f * ka); cita.localScale = Vector3.one * (.92f * ka); K(paketci, 3.52f * ex, A + (ya - .72f) * ka, 0, -10, 1.05f * ka, 22); if (ex > 1.05f) paketci.Yer = Yer(.30f * ex + 3.22f * ka, A + (ya - .72f) * ka);
         A_("masa_k", -3.32f, ya - 1.28f, 0, 0, .98f); A_("hamur_top", -3.32f, ya - 1.26f, .66f, 0, .98f); tezgahYer = Yer(-3.32f * ex, A + (ya - 1.26f) * ka) + Vector3.up * (.66f * ka); hamur.position = tezgahYer; K(hamurcu, -3.30f * ex, A + (ya - .36f) * ka, 0, 6, 1.05f * ka, 22);
+        // kisa ve genis ekranda bant kuculur: iki yanina cuval ve hediye yigini
+        {
+            float so = -3.32f * ex + .95f * ka, sg = bantO.x - 2.72f * ka, px = paketci.Yer.x + .85f * ka, pg = VW * .5f - .15f, yy = A + (ya - .75f) * ka, b = 1.15f * ka;
+            if (sg - so > 1.3f * ka) { float o = (so + sg) * .5f; yigin.Ekle("cuval_f", Yer(o - .50f * ka, yy - .18f * ka), 20, .74f * b); if (sg - so > 2.1f * ka) yigin.Ekle("cuval_s", Yer(o + .52f * ka, yy + .22f * ka), 0, .80f * b); }
+            if (pg - px > 1.4f * ka) { float o = (px + pg) * .5f, kb = .98f * ka; yigin.Ekle("kutu_n", Yer(o - .52f * ka, yy), 8, kb); yigin.Ekle("kutu_p", Yer(o + .56f * ka, yy - .06f * ka), -10, kb); yigin.Ekle("kutu_s", Yer(o, yy) + new Vector3(0, .74f * ka, 0), 24, kb * .92f); if (pg - px > 3.2f * ka) yigin.Ekle("kav_1", Yer(o + 1.62f * ka, yy + .1f * ka), 40, .92f * ka); }
+        }
         // genis ekranda (tablet) tepsinin iki yani bos kalmasin
         float bosluk = VW * .5f - (sonN + LUDuzen.Topuz) * LUDuzen.C * .5f; if (bosluk > 1.25f)
         {

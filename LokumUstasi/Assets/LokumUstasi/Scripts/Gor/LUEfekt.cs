@@ -37,7 +37,7 @@ public class LUEfekt : MonoBehaviour
     {
         Pudra(p, .80f * o, 3, new Color(1, .985f, .97f, .62f)); var a1 = Color.Lerp(c, Color.white, .22f); int n = Say(5 + Mathf.Min(zincir, 4));
         for (int i = 0; i < n; i++) { float a = (i + R(-.3f, .3f)) * 6.283f / n, h = R(1.3f, 2.9f) * o; At(p, Yatay(a, h) + Vector3.up * R(1.8f, 3.8f) * o, i % 4 == 3 ? Goz.Pirilti : Goz.Kirik, i % 4 == 3 ? .46f * o : R(.13f, .25f) * o, .05f * o, R(.42f, .72f), i % 4 == 3 ? Color.Lerp(a1, Color.white, .6f) : Color.Lerp(c, a1, R(0, 1)), .95f, R(-420, 420), .9f); }
-        if (zincir > 1 || Random.value < .35f) At(p + Vector3.up * .3f * o, Vector3.up * 1.2f * o, Goz.Kup, .24f * o, .16f * o, .6f, Color.white, .7f, R(-300, 300));
+        if (zincir > 1 || Random.value < .35f) { float a = R(0, 6.283f); At(p + Vector3.up * .2f * o, Yatay(a, R(1.4f, 2.6f) * o) + Vector3.up * R(2.6f, 3.8f) * o, Goz.Kup, .22f * o, .13f * o, .62f, Color.white, .95f, R(-420, 420), .6f); }
     }
     // kutu, sandik, semaver.. kirilinca
     public static void Kirik(Vector3 p, Color c, float o, int n) { n = Say(n); for (int i = 0; i < n; i++) { float a = R(0, 6.283f), h = R(.9f, 2.8f) * o; At(p + Vector3.up * .15f * o, Yatay(a, h) + Vector3.up * R(2.0f, 4.4f) * o, Goz.Kirik, R(.16f, .34f) * o, .10f * o, R(.5f, .85f), Color.Lerp(c, Color.white, R(-.1f, .35f)), 1.15f, R(-460, 460), .5f); } Pudra(p, o, 2, new Color(1, .97f, .92f, .40f)); }

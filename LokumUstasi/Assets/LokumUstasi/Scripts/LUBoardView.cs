@@ -233,7 +233,8 @@ public class LUBoardView : MonoBehaviour
         if (statics.TryGetValue(K("d", x, y), out var dsr) && dsr != null) dsr.color = new Color(1, 1, 1, cl.ovenStage > 0 ? 1f : 0.55f);
         SetStatic(K("b", x, y), cl.box > 0, overRoot, cl.box > 0 ? (cl.honey ? LUSprites.Honey : cl.obs != LUObs.None ? LUSprites.Obs(cl.obs, cl.box, cl.tint, cl.timer) : LUSprites.Box(cl.box)) : null, OBox, p, cell * ObsScale(cl));
         SetStatic(K("j", x, y), cl.jar, overRoot, LUSprites.Jar, OJar, p, cell);
-        SetStatic(K("v", x, y), cl.fog, overRoot, LUSprites.Fog, OFog, p, cell * 1.25f);
+        SetStatic(K("v", x, y), cl.fog, overRoot, LUSprites.Fog, OFog, p, cell * 1.50f);   // buhar obekleri birbirine karissin: her karede baska yone doner
+        if (cl.fog && statics.TryGetValue(K("v", x, y), out var bu) && bu != null) { int h = x * 7 + y * 13 + x * y; bu.transform.localRotation = Quaternion.Euler(0, 0, 90f * (h % 4)); bu.flipX = h % 3 == 1; bu.color = new Color(1f, 0.975f, 0.98f, 0.97f); }
         SetTimer(x, y, cl.box > 0 && cl.obs == LUObs.Samovar ? cl.timer : 0);
         // yuruyen tezgah: zemin ve kareler arasinda altin ok
         if (cl.belt >= 0)
@@ -241,7 +242,7 @@ public class LUBoardView : MonoBehaviour
             var turn = Quaternion.Euler(0, 0, cl.belt * 90f - 90f);
             Vector3 dir = turn * Vector3.up;
             SetStatic(K("w", x, y), true, floorRoot, LUSprites.Belt, OSyrup, p, cell); statics[K("w", x, y)].transform.localRotation = turn;
-            SetStatic(K("W", x, y), true, overRoot, LUSprites.BeltArrow, OMark + 1, p - dir * cell * 0.5f, cell * 0.5f); statics[K("W", x, y)].transform.localRotation = turn;
+            SetStatic(K("W", x, y), true, overRoot, LUSprites.BeltArrow, OMark + 1, p - dir * cell * 0.5f, cell * 0.40f); statics[K("W", x, y)].transform.localRotation = turn;
         }
         // carsi gecidi: renkli halka ve kosede kucuk kapi
         if (cl.gate > 0)

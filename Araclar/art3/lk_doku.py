@@ -118,7 +118,7 @@ Board/degirmen .13 .8 .1 .8
 Board/degirmen_catlak .13 .8 .1 .8
 Board/cekirdek .12 .8 .1 .8
 Board/kavanoz .10 1.2 .2 .5
-Board/buhar .12 0 .5 .35
+Board/buhar .16 .1 .5 .45
 Board/serbet .07 1.2 .9 .45
 Board/serbet_ust .12 1.2 .9 .45 18
 Board/ocak .06 .6 0 .35 14
@@ -142,6 +142,12 @@ def kabart_(im,yuk,Rr=52.,det=.45,yum=2.4):
     return np.dstack([np.clip(h/1.3,0,1),ny*.5+.5,nx*.5+.5,np.clip(A2*1.05,0,1)])
 def oku(yol):
     im=cv2.imread(RES+'Art/'+yol+'.png',-1); h0,w0=im.shape[:2]; q=max(h0,w0); Z=np.zeros((q,q,4),np.float32); Z[(q-h0)//2:(q-h0)//2+h0,(q-w0)//2:(q-w0)//2+w0]=im; Z[...,:3]*=Z[...,3:]/255; Z=cv2.resize(Z,(IC,IC),interpolation=cv2.INTER_AREA); return Z   # on carpilmis
+def bulut():   # buhar obegi: ic ice yumusak kureler (kareler birbirine karisinca tek pamuk bulut olur)
+    r=np.random.default_rng(11); y,x=np.mgrid[0:IC,0:IC].astype(np.float32)+.5; H=np.zeros((IC,IC),np.float32); m=IC/2
+    for k in range(13):
+        a=k*2.4; q=0 if k==0 else (34 if k<6 else 58); R=62 if k==0 else (r.uniform(44,54) if k<6 else r.uniform(30,40)); cx=m+q*np.cos(a); cy=m+q*np.sin(a); q2=np.sqrt(np.maximum(0,R*R-(x-cx)**2-(y-cy)**2)); H=np.maximum(H,q2*(1.12 if k==0 else 1.06 if k<6 else 1))
+    a=gf(np.clip(H/16,0,1),2.2); h=gf(H,2.6); gy,gx=np.gradient(h); n=np.sqrt(gx*gx+gy*gy+1); d=np.clip((gx*.45+gy*.62+.65)/n,0,1); d=np.clip(.30+.78*d,0,1); ust=np.array([252,250,255.]); alt=np.array([214,196,226.])   # BGR: beyaz -> soluk lila
+    c=alt+(ust-alt)*gf(d,1.2)[...,None]; return np.dstack([c*a[...,None],a*255]).astype(np.float32)
 def tasir(o):   # saydam yerlerin rengini komsudan doldur (mipmap kenari kararmasin)
     a=o[...,3:]/255; rgb=o[...,:3]/np.maximum(a,1e-3); m=(o[...,3]>12)
     if not m.any(): return np.dstack([np.full((G,G,3),255.),o[...,3]])
@@ -151,7 +157,7 @@ def atlas():
     def yerles(i,Z,yuk,Rr,det):
         o=np.zeros((G,G,4),np.float32); o[PAY:PAY+IC,PAY:PAY+IC]=Z; y,x=(i//8)*G,(i%8)*G; kb=kabart_(np.dstack([o[...,:3]/np.maximum(o[...,3:]/255,1e-3),o[...,3]]),yuk,Rr,det); A[y:y+G,x:x+G]=tasir(o); y//=2;x//=2; B[y:y+G//2,x:x+G//2]=np.dstack([cv2.resize(kb[...,k].astype(np.float32),(G//2,G//2),interpolation=cv2.INTER_AREA) for k in range(4)])
     for i,l in enumerate(LISTE):
-        p=l.split(); v=[float(q) for q in p[1:]]; yerles(i,oku(p[0]),v[0],v[4] if len(v)>4 else 52.,v[5] if len(v)>5 else .45); ad.append(p[0].split('/')[1]); veri.append(v[:4])
+        p=l.split(); v=[float(q) for q in p[1:]]; yerles(i,bulut() if p[0]=='Board/buhar' else oku(p[0]),v[0],v[4] if len(v)>4 else 52.,v[5] if len(v)>5 else .45); ad.append(p[0].split('/')[1]); veri.append(v[:4])
     f=ImageFont.truetype(RES+'Fonts/Sansita-ExtraBold.ttf',190)
     for n in range(10):   # semaver sayaci
         im=Image.new('RGBA',(IC,IC),(0,0,0,0)); d=ImageDraw.Draw(im); d.text((IC/2,IC/2),str(n),font=f,fill=(255,250,238,255),anchor='mm',stroke_width=15,stroke_fill=(110,30,22,255)); Z=np.array(im).astype(np.float32)[...,[2,1,0,3]]; Z[...,:3]*=Z[...,3:]/255; yerles(len(ad),Z,.08,14.,.2); ad.append('rakam'+str(n)); veri.append([.08,.5,0,.6])

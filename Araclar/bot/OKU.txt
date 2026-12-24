@@ -3,3 +3,10 @@ Zorluk botunu Unity'siz calistirir (Unity icinde 1,5 saat suren olcum burada ~7 
 2) dotnet build -c Release -o out   (.NET SDK 8)
 3) dotnet out/bot.dll 1 500 200 > son_olcum.txt
 4) Build/LULevelTable.cs dosyasini Assets/LokumUstasi/Scripts icine kopyala, Unity'de Ctrl+R
+
+24.12.2026 — NuGet'siz ve daha hizli yol (kopyalama gerekmez):
+1) bash derle.sh
+2) dotnet out/bot.dll dag 1 500 400 dag.txt        -> her oyunda kac hamlede bittigi (bolum basina 400 oyun)
+3) python3 ../bolum/hamle_sec.py dag.txt           -> once/sonra tablosu;  --yaz eklenirse Scripts/LULevelTable.cs icindeki hamleleri degistirir
+4) Dogrulama: dotnet out/bot.dll dag 1 500 200 dogrula.txt 90000   (baska tohum)
+Hedef oranlar LULevels.TargetRate ve hamle_sec.py icinde AYNI olmali. Hamleler degisince Araclar/ekonomi/dag.txt'nin 3. sutunu da (hamle) guncellenir.

@@ -8,5 +8,9 @@ namespace UnityEngine {
  public static class Debug { public static void Log(object o)=>Console.WriteLine(o); }
 }
 namespace UnityEditor { public class InitializeOnLoadAttribute:Attribute{} public class MenuItem:Attribute{ public MenuItem(string s){} } public static class EditorApplication { public static Action update; public static bool isPlayingOrWillChangePlaymode,isCompiling; public static double timeSinceStartup; } }
-static class P { static void Main(string[] a){ var t=typeof(LUBot); var f=BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public; int x=int.Parse(a[0]),y=int.Parse(a[1]),g=int.Parse(a[2]); t.GetMethod("Begin",f).Invoke(null,new object[]{x,y,g}); var run=t.GetMethod("RunLevel",f); var rows=(List<string>)t.GetField("rows",f).GetValue(null);
+static class P {
+ // dagilim: dotnet out/bot.dll dag <ilk> <son> <oyun> <cikti> [tohum]  -> bolum, zorluk, tablodaki hamle, her oyunda kac hamlede bitti (-1 = 70 hamlede bitmedi). Hamle tablosu bu dosyadan her hedefe gore secilebilir (Araclar/bolum/hamle_sec.py)
+ static void Dag(string[] a){ int x=int.Parse(a[1]),y=int.Parse(a[2]),g=int.Parse(a[3]),tz=a.Length>5?int.Parse(a[5]):50000; using var w=new System.IO.StreamWriter(a[4],false); for(int n=x;n<=y;n++){ var r=new int[g]; int m0=LULevels.Get(n).moves,t0=LULevels.TierOf(n); int nn=n;
+  System.Threading.Tasks.Parallel.For(0,g,i=>{ var d=LULevels.Get(nn); d.moves=70; var b=new LUBoard(d,(uint)(nn*1000003+(i+tz)*7919+1)); r[i]=LUBot.PlayGame(b,70,(uint)((i+tz)*31+nn)); }); w.WriteLine(n+"\t"+t0+"\t"+m0+"\t"+string.Join(",",r)); w.Flush(); } }
+ static void Main(string[] a){ if(a[0]=="dag"){ Dag(a); return; } var t=typeof(LUBot); var f=BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public; int x=int.Parse(a[0]),y=int.Parse(a[1]),g=int.Parse(a[2]); t.GetMethod("Begin",f).Invoke(null,new object[]{x,y,g}); var run=t.GetMethod("RunLevel",f); var rows=(List<string>)t.GetField("rows",f).GetValue(null);
  for(int i=x;i<=y;i++){ run.Invoke(null,new object[]{i}); Console.WriteLine(rows[rows.Count-1]); } t.GetMethod("Finish",f).Invoke(null,null); } }

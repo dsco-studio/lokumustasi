@@ -84,40 +84,40 @@ def parca(G=128):
 
 # ---- tahta atlasi: 8x8 goz, 256 piksel; resim gozun ortasinda 216 piksel (kenar payi golge icin)
 # ad: klasor/dosya  yukseklik parlaklik jole golge  [Rr det]
-LISTE='''Pieces/lokum_gul .26 .85 1 .75
-Pieces/lokum_fistik .26 .85 1 .75
-Pieces/akide_limon .24 1.1 1 .75 40
-Pieces/akide_nane .24 1.1 .6 .75
-Pieces/cezerye .24 .85 .9 .75
-Pieces/pismaniye .24 .15 .6 .75
-Pieces/surahi .26 1.1 .7 .75
-Pieces/paket .28 .40 .1 .8
-Pieces/ozel_cizgi .17 .75 0 .85 26
-Pieces/ozel_bomba .28 1.1 .1 .85
-Pieces/ozel_kasik .17 1.1 0 .85 26
+LISTE='''Pieces/lokum_gul .177 .85 1 .75
+Pieces/lokum_fistik .177 .85 1 .75
+Pieces/akide_limon .163 1.1 1 .75 40
+Pieces/akide_nane .163 1.1 .6 .75
+Pieces/cezerye .163 .85 .9 .75
+Pieces/pismaniye .163 .15 .6 .75
+Pieces/surahi .177 1.1 .7 .75
+Pieces/paket .19 .40 .1 .8
+Pieces/ozel_cizgi .116 .75 0 .85 26
+Pieces/ozel_bomba .19 1.1 .1 .85
+Pieces/ozel_kasik .116 1.1 0 .85 26
 Pieces/halka 0 0 0 0
 Pieces/isilti 0 0 0 0
-Pieces/seker .16 .6 .5 .6
-Board/hamur .22 .15 .4 .75
-Board/yufka .20 .25 .4 .75
-Board/baklava .20 .8 .6 .8
-Board/bal .17 1.1 .9 .7
-Board/kutu1 .28 .25 0 .85 34
-Board/kutu2 .28 .45 0 .85 34
-Board/kutu3 .28 .55 0 .85 34
-Board/sandik1 .28 .40 0 .85
-Board/sandik2 .28 .40 0 .85
-Board/kumas0 .24 .25 .2 .8
-Board/kumas1 .24 .25 .2 .8
-Board/kumas2 .24 .25 .2 .8
-Board/kumas3 .24 .25 .2 .8
-Board/kumas4 .24 .25 .2 .8
-Board/semaver .26 1.0 .1 .8
-Board/semaver_kizgin .26 1.0 .3 .8
-Board/degirmen .26 .8 .1 .8
-Board/degirmen_catlak .26 .8 .1 .8
-Board/cekirdek .18 .8 .1 .8
-Board/kavanoz .20 1.2 .2 .5
+Pieces/seker .109 .6 .5 .6
+Board/hamur .15 .15 .4 .75
+Board/yufka .13 .25 .4 .75
+Board/baklava .13 .8 .6 .8
+Board/bal .11 1.1 .9 .7
+Board/kutu1 .15 .25 0 .85 34
+Board/kutu2 .15 .45 0 .85 34
+Board/kutu3 .15 .55 0 .85 34
+Board/sandik1 .09 .40 0 .85
+Board/sandik2 .09 .40 0 .85
+Board/kumas0 .14 .25 .2 .8
+Board/kumas1 .14 .25 .2 .8
+Board/kumas2 .14 .25 .2 .8
+Board/kumas3 .14 .25 .2 .8
+Board/kumas4 .14 .25 .2 .8
+Board/semaver .13 1.0 .1 .8
+Board/semaver_kizgin .13 1.0 .3 .8
+Board/degirmen .13 .8 .1 .8
+Board/degirmen_catlak .13 .8 .1 .8
+Board/cekirdek .12 .8 .1 .8
+Board/kavanoz .10 1.2 .2 .5
 Board/buhar .12 0 .5 .35
 Board/serbet .07 1.2 .9 .45
 Board/serbet_ust .12 1.2 .9 .45 18
@@ -125,10 +125,10 @@ Board/ocak .06 .6 0 .35 14
 Board/ocak_ust .12 .9 .1 .5 18
 Board/bant .06 .45 0 .5 14
 Board/bant_ok .05 .8 0 .6 14
-Board/guvercin .20 .25 .1 .8
-Board/guvercin_ucan .16 .25 .1 .6
-Board/kapi_mavi .16 .6 .3 .7 26
-Board/kapi_turuncu .16 .6 .3 .7 26
+Board/guvercin .12 .25 .1 .8
+Board/guvercin_ucan .10 .25 .1 .6
+Board/kapi_mavi .11 .6 .3 .7 26
+Board/kapi_turuncu .11 .6 .3 .7 26
 Board/secim .05 .6 .4 .0 14
 Board/dolgu_mermer1 .20 .7 0 .9 24
 Board/dolgu_mermer2 .20 .7 0 .9 24

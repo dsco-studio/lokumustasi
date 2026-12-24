@@ -29,7 +29,7 @@ Shader "LK/Nesne"
   if(m==2||m==3||m==13){ float2 q=m==2?float2(gir.vM.x,gir.vM.y+gir.vM.z):m==3?float2(gir.vM.y,gir.vM.x+gir.vM.z):float2(gir.vM.z,gir.vM.x+gir.vM.y); g=SAMPLE_TEXTURE2D(tGur, sampler_tGur, q*float2(0.08,1.0)); h=SAMPLE_TEXTURE2D(tGur, sampler_tGur, q*float2(0.2,3.2)+0.3); alb*=0.80+0.28*g.r+0.14*h.g; bmp=0.10; }
   else if(m==4){ g=SAMPLE_TEXTURE2D(tGur, sampler_tGur, uv*2.6); alb*=0.90+0.12*g.r+0.08*d1.g; kad=0.45; sar=0.48; bmp=0.10; }
   else if(m==6){ met=1.0; alb*=0.90+0.18*d1.r; bmp=0.05; g=d1; sar=0.0; }
-  else if(m==27){ met=1.0; sar=0.0; float4 k=SAMPLE_TEXTURE2D(tDov, sampler_tDov, uv*0.42); N=normalize(N+(T1*(k.r-0.5)+T2*(k.g-0.5))*1.15); alb*=0.84+0.30*k.b; }
+  else if(m==27){ met=1.0; sar=0.0; float4 k=SAMPLE_TEXTURE2D(tDov, sampler_tDov, uv*0.34); N=normalize(N+(T1*(k.r-0.5)+T2*(k.g-0.5))*0.58); alb*=0.90+0.16*k.b; }
   else if(m==8){ sar=0.60; alb*=0.92+0.16*d1.g; kad=0.15; }
   else if(m==9){ sar=0.50; kad=0.22; }
   else if(m==10){ isi=1.0; alb*=0.7+0.6*d2.r; }

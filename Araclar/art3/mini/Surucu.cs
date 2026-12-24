@@ -4,7 +4,7 @@
 using System; using System.Collections.Generic; using System.Globalization; using System.IO; using System.Linq; using System.Reflection; using System.Text; using UnityEngine; using UnityEngine.UI;
 public static class Surucu
 {
-    static readonly CultureInfo IC = CultureInfo.InvariantCulture; static string Cik; static float dt = 1 / 60f; static readonly Dictionary<Texture2D, string> uretilen = new Dictionary<Texture2D, string>(); static int hata;
+    static readonly CultureInfo IC = CultureInfo.InvariantCulture; static string Cik; static float dt = 1 / 60f; static readonly Dictionary<Texture2D, string> uretilen = new Dictionary<Texture2D, string>(); static int hata; static bool kartYok;
     static LUApp A => LUApp.I; static LUBoardView V => LUApp.I.Board;
     public static int Main(string[] a)
     {
@@ -17,7 +17,7 @@ public static class Surucu
     static void Boy(int w, int h, float us, float al) { Screen.width = w; Screen.height = h; float k = Math.Max(1920f, 1080f * h / w) / h; Screen.safeArea = new Rect(0, al / k, w, h - (us + al) / k); }
     static void Kayit(Dictionary<string, string> sec, Func<string, float, float> F)
     {
-        LUSave.level = (int)F("bolum", 39); LUSave.mapLevel = (int)F("harita", LUSave.level); LUSave.coins = (int)F("altin", 1250); LUSave.stars = (int)F("yildiz", 5); LUSave.winStreak = (int)F("seri", 2); LUSave.tasksDone = (int)F("onarim", 9); LUSave.chest = 2; for (int i = 0; i < LUSave.boosters.Length; i++) LUSave.boosters[i] = (int)F("guc", 3); if (F("kart", 0) == 0) LUSave.tipsSeen = -1; LUSave.bigText = F("buyuk", 0) > 0; LUSave.calm = F("sakin", 0) > 0; LUApp.Touring = F("tur", 1) > 0;
+        LUSave.level = (int)F("bolum", 39); LUSave.mapLevel = (int)F("harita", LUSave.level); LUSave.coins = (int)F("altin", 1250); LUSave.stars = (int)F("yildiz", 5); LUSave.winStreak = (int)F("seri", 2); LUSave.tasksDone = (int)F("onarim", 9); LUSave.chest = 2; for (int i = 0; i < LUSave.boosters.Length; i++) LUSave.boosters[i] = (int)F("guc", 3); kartYok = F("kart", 0) == 0; if (kartYok) LUSave.tipsSeen = -1; LUSave.bigText = F("buyuk", 0) > 0; LUSave.calm = F("sakin", 0) > 0; LUApp.Touring = F("tur", 1) > 0;
     }
     static void Bekle(float s) { for (float t = 0; t < s - 1e-4f; t += dt) Dongu.Kare(dt); }
     static object Ozel(object o, string ad, params object[] p) { var m = o.GetType().GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).First(q => q.Name == ad && q.GetParameters().Length == p.Length); return m.Invoke(o, p); }
@@ -29,8 +29,8 @@ public static class Surucu
             case "bekle": Bekle(S(1, 1)); break;
             case "menu": A.Map.Hide(0); A.Result.Hide(0); A.Hud.Hide(0); if (V.Active) V.End(); A.Menu.Show(0); A.Menu.Refresh(); break;
             case "harita": A.Map.Show(0); break;
-            case "oyna": LUSave.level = (int)S(1, 40) - 1; A.StartLevel(q.Length > 2 ? q.Skip(2).Select(x => (LUSpecial)int.Parse(x)).ToList() : null); Bekle(1.0f); break;
-            case "gun": A.StartDaily(); Bekle(1.0f); break;
+            case "oyna": if (kartYok) LUSave.tipsSeen = -1; LUSave.level = (int)S(1, 40) - 1; A.StartLevel(q.Length > 2 ? q.Skip(2).Select(x => (LUSpecial)int.Parse(x)).ToList() : null); Bekle(1.0f); break;
+            case "gun": if (kartYok) LUSave.tipsSeen = -1; A.StartDaily(); Bekle(1.0f); break;
             case "hamle": for (int i = 0; i < (int)S(1, 1); i++) { var m = V.B.ValidMoves()[0]; var en = -1; foreach (var x in V.B.ValidMoves()) { var b = new LUBoard(V.Def, 1); b.Restore(V.B.Take()); int n0 = b.Take().nextId; if (!b.PlayHeadless(x.a, x.b)) continue; int s = b.Take().nextId - n0; if (s > en) { en = s; m = x; } } V.TryMove(m.a, m.b); if (q.Length > 2) Bekle(S(2)); else { Bekle(.1f); for (int k = 0; k < 1200 && V.Busy; k++) Dongu.Kare(dt); } } break;
             case "takas": V.TryMove(new Vector2Int((int)S(1), (int)S(2)), new Vector2Int((int)S(3), (int)S(4))); break;
             case "tas": { var c = V.B.c[(int)S(1), (int)S(2)]; if (c.p != null) { c.p.sp = (LUSpecial)(int)S(3); if (c.p.sp == LUSpecial.Rainbow) c.p.color = -1; if (q.Length > 4) c.p.color = (int)S(4); Ozel(V, "Rebuild"); } break; }
@@ -49,10 +49,18 @@ public static class Surucu
             case "dil": LUSave.lang = q[1]; A.RebuildScreens(); Bekle(1f); break;
             case "boy": Boy((int)S(1), (int)S(2), S(3), S(4)); Bekle(.1f); break;
             case "kod": Kod(isi.Substring(4)); break;
+            case "sinir": Sinir(); break;
             case "tikla": Tikla(isi.Substring(6).Trim()); break;
             case "kare": Dok(Cik + "/" + q[1]); break;
             default: Console.WriteLine("bilinmeyen is: " + isi); hata++; break;
         }
+    }
+    // atolyedeki her govdenin ekrandaki kutusu (piksel, ustten): panel, tepsi ve dugmelerle cakisma denetimi
+    static void Sinir()
+    {
+        LUDuzen.Olc(); float P(float Y) => (10 - Y) / LUDuzen.PX; Console.WriteLine($"  panel alti {P(LUDuzen.HudAlt):0} tepsi {P(LUDuzen.TepsiUst):0}-{P(LUDuzen.TepsiAlt):0} dugme ustu {P(LUDuzen.GucUst):0} hucre {LUDuzen.C / LUDuzen.PX:0} px");
+        foreach (var g in GameObject.hepsi) { var f = g.GetComponent<MeshFilter>(); var r = g.GetComponent<MeshRenderer>(); if (f == null || r == null || !g.activeInHierarchy || f.sharedMesh == null || f.sharedMesh.vb == null || f.sharedMesh.lv != null || g.name == "Zemin" || g.name == "Efekt") continue; var m = f.sharedMesh; var M = g.transform.localToWorldMatrix; float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (int i = 0; i < m.nv; i++) { var v = new Vector3(BitConverter.ToSingle(m.vb, i * m.adim), BitConverter.ToSingle(m.vb, i * m.adim + 4), BitConverter.ToSingle(m.vb, i * m.adim + 8)); var q = LUDunya.Ekrana(M.MultiplyPoint3x4(v)); x0 = Math.Min(x0, q.x); x1 = Math.Max(x1, q.x); y0 = Math.Min(y0, q.y); y1 = Math.Max(y1, q.y); }
+            Console.WriteLine($"  {(g.name == "Govde" ? g.transform.parent.gameObject.name : g.name),-10} x {x0 / LUDuzen.PX + LUDuzen.CW / 2:0}..{x1 / LUDuzen.PX + LUDuzen.CW / 2:0} y {P(y1):0}..{P(y0):0}"); }
     }
     static LUScreen Ekran(string ad) => (LUScreen)typeof(LUApp).GetProperty(ad).GetValue(A);
     static void Kod(string s) { int i = s.IndexOf('('); string yol = s.Substring(0, i), arg = s.Substring(i + 1).TrimEnd(')'); var p = yol.Split('.'); object o = null; Type t = typeof(LUApp).Assembly.GetType(p[0]); if (t == null) throw new Exception("tip yok " + p[0]); for (int k = 1; k < p.Length - 1; k++) { const BindingFlags B = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public; var f = t.GetField(p[k], B); if (f != null) o = f.GetValue(o); else o = t.GetProperty(p[k], B).GetValue(o); t = o.GetType(); } var ar = arg.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).ToArray(); var m = t.GetMethods(BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).First(x => x.Name == p[^1] && x.GetParameters().Count(z => !z.HasDefaultValue) <= ar.Length && x.GetParameters().Length >= ar.Length); var pr = m.GetParameters(); var v = pr.Select((z, k) => k < ar.Length ? Cevir(ar[k], z.ParameterType) : z.DefaultValue).ToArray(); var r = m.Invoke(o, v); if (r is System.Collections.IEnumerator e) A.StartCoroutine(e); }

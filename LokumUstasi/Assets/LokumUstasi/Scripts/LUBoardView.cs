@@ -28,7 +28,7 @@ public class LUBoardView : MonoBehaviour
 
     Camera cam;
     float cell = 1f;
-    float PS => cell * (LUSprites.HasArt ? 1.1f : 0.86f);   // tas boyu (cizimlerin kendi payi var)
+    float PS => cell * 1.0f;   // tas boyu (cizimlerin kendi payi var)
     Transform root, tilesRoot, floorRoot, pieceRoot, overRoot, fxRoot;
     LUTahtaG G => LUTahtaG.I;
     readonly Dictionary<int, PieceView> views = new Dictionary<int, PieceView>();
@@ -1095,8 +1095,8 @@ public class LUBoardView : MonoBehaviour
         {
             if (v.t == null) yield break;
             float k = t / dur;
-            float b = s * (k < 0.35f ? 1f + k * 0.6f : (1f - k) * 1.6f);
-            v.t.localScale = new Vector3(b, b, b * (1f + k)); v.t.localPosition = yer0 + new Vector3(0, 0, -k * cell * 0.30f); v.body.parla = Mathf.Clamp01(k * 2.2f) * 0.75f;
+            float b = s * (k < 0.35f ? 1f + k * 0.6f : Mathf.Lerp(1.21f, 0.50f, (k - 0.35f) / 0.65f)), al = 1f - Mathf.Clamp01((k - 0.62f) / 0.38f);   // siser, kucultulurken pudraya karisir
+            v.t.localScale = new Vector3(b, b, b * (1f + k)); v.t.localPosition = yer0 + new Vector3(0, 0, -k * cell * 0.30f); v.body.parla = Mathf.Clamp01(k * 2.2f) * 0.60f; v.body.color = new Color(1, 1, 1, al); v.mark.color = new Color(1, 1, 1, al);
             yield return null;
         }
         if (v.t != null) Destroy(v.t.gameObject);

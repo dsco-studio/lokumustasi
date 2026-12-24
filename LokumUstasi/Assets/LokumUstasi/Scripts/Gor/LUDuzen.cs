@@ -6,7 +6,7 @@ public static class LUDuzen
 {
     public static float CH = 2340, CW = 1080, PX = 20f / 2340f, VW = 9.23f;     // tuval (piksel), piksel -> birim, ekran eni (birim)
     public static float UstPay, AltPay;                                         // centik ve alt cizgi (piksel)
-    public const float HudBoy = 238, GucBoy = 262;                              // gosterge paneli ve dugme sirasi (piksel, paylar haric)
+    public const float HudBoy = 220, GucBoy = 258;                              // gosterge paneli ve dugme sirasi (piksel, paylar haric)
     public const float Kenar = .70f, Topuz = .98f;                              // tepsi cercevesi (hucre): dis boy = n + Kenar, topuzlarla en = n + Topuz
     public static float C = 1, TepsiY, TepsiUst, TepsiAlt, HudAlt, GucUst;      // hucre boyu; ekran birimi: tepsi ortasi, ustu, alti, panelin alti, dugmelerin ustu
     public static int Surum;
@@ -22,7 +22,7 @@ public static class LUDuzen
     {
         Olc(); float bos = CH - UstPay - AltPay - HudBoy - GucBoy; const float ustEnAz = 205, altEnAz = 130;
         C = Mathf.Min(VW / 9.23f * 8.98f / (n + Topuz), (bos - ustEnAz - altEnAz) * PX / (n + Kenar)); float dis = (n + Kenar) * C / PX, kal = bos - dis;
-        float ust = Mathf.Clamp(kal * .58f, ustEnAz, 480), alt = kal - ust; if (alt > 390) { float f = alt - 390; ust += f * .5f; alt = kal - ust; }
+        float ust = Mathf.Clamp(kal * .605f, ustEnAz, 480), alt = kal - ust; if (alt > 390) { float f = alt - 390; ust += f * .5f; alt = kal - ust; }
         HudAlt = 10 - (UstPay + HudBoy) * PX; TepsiUst = HudAlt - ust * PX; TepsiY = TepsiUst - dis * PX * .5f; TepsiAlt = TepsiUst - dis * PX; GucUst = -10 + (AltPay + GucBoy) * PX;
         int im = (CH, CW, UstPay, AltPay, n).GetHashCode(); if (im != imza) { imza = im; Surum++; }
     }

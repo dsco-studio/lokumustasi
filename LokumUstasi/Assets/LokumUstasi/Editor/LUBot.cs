@@ -130,9 +130,9 @@ public static class LUBot
         }
         var used = Play(number, best, games, 0);
         int need = Quantile(used, games, target), median = Quantile(used, games, 0.5f);
-        int rec = need < 0 ? 45 : Mathf.Clamp(need, number <= 5 ? 8 : 12, 45);
+        int rec = need < 0 ? 45 : Mathf.Clamp(need, number <= 5 ? 8 : 9, 45);
         int win = 0; foreach (int u in used) if (u <= rec) win++;
-        string note = need < 0 ? "BOT YETISEMEDI" : need > 45 ? "COK AGIR (" + need + ")" : need < 12 ? "KISA (" + need + ")" : "";
+        string note = need < 0 ? "BOT YETISEMEDI" : need > 45 ? "COK AGIR (" + need + ")" : need < 9 ? "KISA (" + need + ")" : "";
         tuned[number] = rec; loads[number] = best;
         rows.Add(number + "\t" + tier + "\t" + GoalsText(LULevels.Get(number, best)) + "\t" + rec + "\t" + Mathf.RoundToInt(win * 100f / games) + "%\t" + median + "\t" + Mathf.RoundToInt(target * 100) + "%\t" + best.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "\t" + note);
     }

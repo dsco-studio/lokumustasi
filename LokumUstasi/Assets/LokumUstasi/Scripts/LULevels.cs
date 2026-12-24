@@ -52,17 +52,19 @@ public static class LULevels
         return slot == 11 ? 2 : slot == 5 || slot == 8 ? 1 : 0;
     }
 
-    // LUBot'un bu bolumu kazanma orani hedefi (dusuk = zor). Hamle tablosu (LULevelTable) buna gore olculur.
+    // LUBot'un bu bolumu kazanma orani hedefi (dusuk = zor). Hamle tablosu (LULevelTable) buna gore secilir.
+    // 24.12.2026 (Serkan: "cok kolay olmasin"): 6. bolumden sonra butun hedefler indirildi (normal 0,68/0,58/0,50/0,43/0,37 idi).
+    // Ayni sayilar Araclar/bolum/hamle_sec.py icinde de var; birlikte degistir.
     public static float TargetRate(int number)
     {
         if (number <= 2) return 0.9f;
         if (number <= 5) return 0.8f;
-        float b = number <= 12 ? 0.68f : number <= 36 ? 0.58f : number <= 96 ? 0.50f : number <= 240 ? 0.43f : 0.37f;
+        float b = number <= 12 ? 0.58f : number <= 36 ? 0.45f : number <= 96 ? 0.38f : number <= 240 ? 0.33f : 0.29f;
         int tier = TierOf(number), slot = (number - 1) % 12;
-        if (IsIntro(number)) return number <= HoneyFrom ? 0.75f : 0.65f;
-        if (tier == 2) return b * 0.45f;
-        if (tier == 1) return b * 0.68f;
-        return slot <= 1 && number > 12 ? Mathf.Min(0.7f, b * 1.3f) : b;
+        if (IsIntro(number)) return number <= HoneyFrom ? 0.70f : 0.55f;
+        if (tier == 2) return b * 0.42f;
+        if (tier == 1) return b * 0.62f;
+        return slot <= 1 && number > 12 ? Mathf.Min(0.58f, b * 1.25f) : b;
     }
 
     // want: renk hedefinin tas sayisi (0 = tablodaki); bot ayar yaparken kendisi verir

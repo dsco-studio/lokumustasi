@@ -180,7 +180,7 @@ def etiket(ad): T=Tuval(641,120); m=levha(T,lambda c: yk(c,5,5,631,104,52),8,15,
 @par('gorev_serit')
 def gorev(ad):   # ana sayfa gorev seridi: seker kagidi gibi iki ucu burgulu krem levha
     T=Tuval(1180,200); m=levha(T,lambda c: yk(c,8,6,1164,180,60),12,22,(6,6,.34))
-    for x,y,a in ((40,36,0),(1140,36,90),(1140,156,180),(40,156,270)): cicek(T,x,y,60,a)
+    for x,y,a in ((38,34,0),(1142,158,180)): cicek(T,x,y,66,a)
     return T
 @par('altmenu')
 def altmenu(ad):   # alt gezinme cubugu: ustu dalgali krem ortu, altina ekran disina kadar iner

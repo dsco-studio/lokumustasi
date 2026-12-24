@@ -1,7 +1,7 @@
 //KOSE{
 void sekil(inout vec3 p, inout vec3 n, vec4 c, vec4 e){}
 //KOSE}
-// malzeme (e.w): 2/3/13 ahsap (x/z/y damar) 4 kumas 5 mine 6 metal 8 yaprak 9 mat 10 isik 26 cikolata 27 dovme bakir 28 pudra seker 29 jole 30 hamur
+// malzeme (e.w): 2/3/13 ahsap (x/z/y damar) 4 kumas 5 mine 6 metal 8 yaprak 9 mat 10 isik 11 isiksiz boya 26 cikolata 27 dovme bakir 28 pudra seker 29 jole 30 hamur
 uniform vec4 uTon; in vec3 vW, vN, vM, vNo; in vec4 vC, vE; out vec4 cikti;
 void main(){
   int m=int(vE.w*255.0+0.5); vec3 alb=kare(vC.rgb)*uTon.rgb; float sek=vC.a, ao=vE.x, par=vE.z; vec3 an=abs(vNo); vec2 uv; vec3 T1,T2;
@@ -14,6 +14,7 @@ void main(){
   else if(m==8){ sar=0.60; alb*=0.92+0.16*d1.g; kad=0.15; }
   else if(m==9){ sar=0.50; kad=0.22; }
   else if(m==10){ isi=1.0; alb*=0.7+0.6*d2.r; }
+  else if(m==11){ isi=1.0; alb*=0.385; }
   else if(m==26){ g=d1; alb*=0.90+0.18*d1.r; bmp=0.03; sar=0.20; }
   else if(m==28){ g=texture(tGur,uv*3.0); h=texture(tGur,uv*7.0); alb*=0.93+0.08*g.r; bmp=0.30; sar=0.55; kad=0.15; }
   else if(m==29){ jol=1.0; sar=0.58; }

@@ -81,9 +81,18 @@ def bandana(ren='E33A5C'):
     L.append(tup_(egri([(-.640,.30,1.255),(-.635,-.28,1.255),(-.46,-.508,1.258),(0,-.548,1.260),(.46,-.508,1.258),(.635,-.28,1.255),(.640,.30,1.255)],14),.022,6,renk=ton(ren,.86),mal=4,par=.2,w=HW))
     return L+noktalar(((-.34,-.2),(-.05,-.3),(.28,-.16),(-.2,.12),(.12,.1),(.4,.2),(-.42,.3),(0,.36)),T_+.034,'FFFFFF',.043)+[tasi(kure_((0,0,0),(.15,.05,.07),8,5,renk=ren,mal=4,par=.2,w=HW),(.64,.12,1.30),rot('y',30))]
 AW=parca(14)
+def ikram():   # ustanin elindeki kucuk bakir tepsi: rengarenk lokumlar
+    from lk_esya import jolk
+    z=.44; L=[kutu_((0,-1.02,z),(1.16,.74,.06),.028,renk='E0874A',mal=27,par=.6,w=AW)]+[kutu_((0,-1.02+s*.36,z+.05),(1.22,.055,.13),.025,renk='EFA063',mal=6,par=.6,w=AW) for s in (1,-1)]+[kutu_((s*.59,-1.02,z+.05),(.055,.76,.13),.025,renk='EFA063',mal=6,par=.6,w=AW) for s in (1,-1)]
+    ren=['FFC81F','F98BB0','8FD65A','7FDCD0','F98A3A','FFE3CF','F2487F','FFD98A']; q=np.random.RandomState(9)
+    for i in range(8): k=tasi(jolk((.235,.235,.215),.050,ren[i]),((i%4-1.5)*.268,-1.02+(i//4-.5)*.29,z+.145),rot('z',q.uniform(-10,10))); L.append(k[:6]+(np.full(len(k[0]),AW),))
+    return L
 HEPSI=dict(
  # kazani karistiran: kurek iki elin arasinda
  c_kazan=lambda ad:cocuk(ad,RENK['gul'],[(-.55,-.05,.86),(-.80,-.30,.80),(-.40,-.72,1.02)],[(.55,-.05,.92),(.74,-.36,.92),(.40,-.76,1.16)],fes(),ons='B0203A',alet=[tup_([(.24,-.62,1.60),(.02,-1.42,-.30)],np.array([.052,.052]),8,renk='B97A3E',mal=3,par=.35,w=AW),kure_((.25,-.60,1.64),(.078,.078,.078),8,6,renk='A5652E',mal=3,par=.4,w=AW)]),
+ # ana sayfa: usta (elinde ikram tepsisi) ve kazani karistiran sari cirak
+ c_usta=lambda ad:cocuk(ad,RENK['gul'],[(-.55,-.05,.84),(-.76,-.46,.58),(-.58,-.98,.45)],[(.55,-.05,.84),(.76,-.46,.58),(.58,-.98,.45)],fes(),ons='B0203A',alet=ikram()),
+ c_kazan2=lambda ad:cocuk(ad,RENK['limon'],[(-.55,-.05,.86),(-.80,-.30,.80),(-.40,-.72,1.02)],[(.55,-.05,.92),(.74,-.36,.92),(.40,-.76,1.16)],kagit(),ons='F47A22',kasr='8A5A10',alet=[tup_([(.24,-.62,1.60),(.02,-1.42,-.30)],np.array([.052,.052]),8,renk='B97A3E',mal=3,par=.35,w=AW),kure_((.25,-.60,1.64),(.078,.078,.078),8,6,renk='A5652E',mal=3,par=.4,w=AW)]),
  # elek sallayan
  c_elek=lambda ad:cocuk(ad,RENK['nane'],[(-.55,-.05,.88),(-.68,-.50,.74),(-.44,-.94,.70)],[(.55,-.05,.88),(.68,-.50,.74),(.44,-.94,.70)],asci(),ons='27A89C',agiz='tebessum',alet=[donel_([(.40,-.02),(.44,0),(.44,.20),(.40,.21),(.39,.02)],(0,-.98,.60),24,renk='D79A56',mal=2,par=.3,w=AW),donel_([(.40,.02),(0,.02)],(0,-.98,.58),20,renk='FFFFFF',mal=28,par=.05,w=AW),simit_((0,-.98,.79),.42,.022,24,5,renk='B9763C',mal=2,par=.3,w=AW)]),
  # tepsi tasiyan iki cirak

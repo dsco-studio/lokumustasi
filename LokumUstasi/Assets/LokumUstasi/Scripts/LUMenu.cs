@@ -1,17 +1,14 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Ana sayfa (Iznik Sarayi): asili tabela, kemerin icinde oyuncunun dukkani, siradaki onarim, buyuk oyna dugmesi, alt menu.
+// Ana sayfa (2.0): arkada 3B seker atolyesi (Gor/LUEv), onunde asili tabela, siradaki onarim, buyuk oyna dugmesi, alt menu.
 public class LUMenu : LUScreen
 {
-    // Backgrounds/arka_ev olculeri (ArtAI/isle_ui.py yazar): en/boy ve kemer acikligi (sol, sag, ust, alt; 0..1)
-    const float BgAspect = 1536f / 2775f;
-    static readonly Vector4 Opening = new Vector4(0.2018f, 0.7891f, 0.3110f, 0.6032f);
-
     Text levelText, hardText, streakText, taskText, taskProg;
-    RectTransform holder, stage, strip;   // duvar kabi, kemerli duvar, onarim seridi
-    RectTransform giftBadge, sweets, taskFill, taskBadge, hardTag, streakTag, nav;
-    LUSceneView shop;
+    public RectTransform Logo { get; private set; }   // acilis ortusu tabelayi buraya suzdurur
+    RectTransform strip;                              // onarim seridi
+    RectTransform giftBadge, taskFill, taskBadge, hardTag, streakTag, nav;
     RectTransform streakCup;
     readonly Image[] streakSlots = new Image[3], streakStones = new Image[3];
     RectTransform dayBtn, festBtn, rozBtn, dayBadge, festBadge, rozBadge;   // yan dugmeler (1.1)
@@ -19,7 +16,8 @@ public class LUMenu : LUScreen
 
     protected override void Build()
     {
-        BuildStage();
+        // atolyeye dokunma alani: dokunulan cirak ziplar
+        var alan = LUUI.Img(transform, "Atolye", null, new Color(0, 0, 0, 0), true); LUUI.Stretch(alan.rectTransform); alan.gameObject.AddComponent<LUEvDokun>();
         var full = LUUI.Stretch(LUUI.Node(transform, "Yerlesim"));
 
         // asili tabela: zincirler ekranin tepesine kadar gider
@@ -28,6 +26,7 @@ public class LUMenu : LUScreen
         const float lw = 920;
         LUUI.Place(li.rectTransform, new Vector2(0.5f, 1 - 0.293f), Vector2.zero,
                    new Vector2(lw, logo != null ? lw * logo.rect.height / logo.rect.width : 300), new Vector2(0.5f, 0f));
+        Logo = li.rectTransform;
 
         // ust sira: altin, yildiz, ayarlar
         var safe = SafeArea();
@@ -99,10 +98,9 @@ public class LUMenu : LUScreen
         stk.raycastTarget = true;
         Tap(stk, () => LUApp.I.Card.Open(LUCard.Page.Of(LUInfo.Streak)));
 
-        // yan dugmeler: solda Gunun Tepsisi ve Nisanlar, sagda Cevirme Senligi (bolum ilerledikce acilir)
-        dayBtn = Yan(full, "GununTepsisi", "menu_takvim", "day.nav", 0f, 0.375f, () => LUApp.I.Gunluk.Ac(), out dayBadge);
-        rozBtn = Yan(full, "Nisanlar", "menu_kupa", "rz.nav", 0f, 0.503f, () => LUApp.I.Rozet.Show(0.2f), out rozBadge);
-        festBtn = Yan(full, "Senlik", "ikon_cevir_sag", "fest.nav", 1f, 0.375f, () => LUApp.I.Senlik.Show(0.2f), out festBadge);
+        // yan dugmeler: solda Gunun Tepsisi, sagda Cevirme Senligi (bolum ilerledikce acilir); Nisanlar alt menude
+        dayBtn = Yan(full, "GununTepsisi", "menu_takvim", "day.nav", 0f, 0.329f, () => LUApp.I.Gunluk.Ac(), out dayBadge);
+        festBtn = Yan(full, "Senlik", "ikon_cevir_sag", "fest.nav", 1f, 0.329f, () => LUApp.I.Senlik.Show(0.2f), out festBadge);
 
         BuildNav();
     }
@@ -123,44 +121,6 @@ public class LUMenu : LUScreen
         return rt;
     }
 
-    // kemerli duvar + acikligin arkasinda dukkan sahnesi
-    void BuildStage()
-    {
-        holder = LUUI.Stretch(LUUI.Node(transform, "Zemin"));
-        stage = LUUI.Node(holder, "Kemer");
-        var fit = stage.gameObject.AddComponent<AspectRatioFitter>();
-        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-        fit.aspectRatio = BgAspect;
-
-        var win = LUUI.Node(stage, "Aciklik");
-        win.anchorMin = new Vector2(Opening.x - 0.004f, 1 - Opening.w - 0.004f);
-        win.anchorMax = new Vector2(Opening.y + 0.004f, 1 - Opening.z + 0.004f);
-        win.offsetMin = win.offsetMax = Vector2.zero;
-        win.gameObject.AddComponent<RectMask2D>();
-        shop = LUSceneView.Make(win);
-
-        var wall = LUUI.Img(stage, "Duvar", LUSkin.Art("Backgrounds/arka_ev"), Color.white, true);
-        LUUI.Stretch(wall.rectTransform);
-        wall.preserveAspect = false;
-
-        // dukkana dokununca onarim ekrani
-        var hit = LUUI.Img(stage, "DukkanDokun", null, new Color(0, 0, 0, 0), true);
-        hit.rectTransform.anchorMin = win.anchorMin; hit.rectTransform.anchorMax = win.anchorMax;
-        hit.rectTransform.offsetMin = hit.rectTransform.offsetMax = Vector2.zero;
-        Tap(hit, OpenDukkan);
-
-        // mermer pervazda duran tatlilar
-        sweets = LUUI.Node(stage, "Tatlilar");
-        sweets.anchorMin = new Vector2(Opening.x + 0.045f, 1 - Opening.w - 0.008f);
-        sweets.anchorMax = new Vector2(Opening.y - 0.045f, 1 - Opening.w - 0.008f);
-        sweets.offsetMin = sweets.offsetMax = Vector2.zero;
-        for (int i = 0; i < 6; i++)
-        {
-            var img = LUUI.Img(sweets, "Tatli" + i, LUSprites.Piece(i), Color.white);
-            LUUI.Place(img.rectTransform, new Vector2(i / 5f, 0.5f), Vector2.zero, new Vector2(92, 92), new Vector2(0.5f, 0.06f));
-        }
-    }
-
     void BuildNav()
     {
         var bar = LUUI.Img(transform, "AltMenu", null, Color.white, true);
@@ -177,21 +137,32 @@ public class LUMenu : LUScreen
         var gift = NavItem(2, "menu_hediye", "nav.gift", () => LUApp.I.Gift.Show(0.2f));
         LUUI.Badge(gift, "Uyari", "!", 46, 70, out giftBadge);
         LUUI.Place(giftBadge, new Vector2(0.5f, 0), new Vector2(74, 196), new Vector2(70, 70), new Vector2(0.5f, 0.5f));
+        rozBtn = NavItem(3, "menu_kupa", "rz.nav", () => LUApp.I.Rozet.Show(0.2f));
+        LUUI.Badge(rozBtn, "Uyari", "!", 46, 70, out rozBadge);
+        LUUI.Place(rozBadge, new Vector2(0.5f, 0), new Vector2(74, 196), new Vector2(70, 70), new Vector2(0.5f, 0.5f));
     }
 
-    // menu yalniz ana sayfada gorundugu icin secili sekme yok: uc esit dugme
+    // alt menu: uc dugme, nisanlar acilinca dort; hep esit aralikli ve ortali
+    readonly List<RectTransform> navs = new List<RectTransform>();
+    void NavDiz()
+    {
+        bool dort = LUSave.level >= 5; rozBtn.gameObject.SetActive(dort); int n = dort ? 4 : 3; float ar = Mathf.Min(dort ? 262f : 346f, ((RectTransform)transform).rect.width * (dort ? 0.243f : 0.32f));
+        for (int i = 0; i < n; i++) navs[i].anchoredPosition = new Vector2((i - (n - 1) * 0.5f) * ar, -24);
+    }
+
+    // menu yalniz ana sayfada gorundugu icin secili sekme yok
     RectTransform NavItem(int i, string icon, string key, UnityEngine.Events.UnityAction onTap)
     {
         var cell = LUUI.Img(nav, "Dugme" + i, null, new Color(0, 0, 0, 0), true);
         var rt = cell.rectTransform;
-        LUUI.Place(rt, new Vector2(0.18f + 0.32f * i, 1f), new Vector2(0, -24), new Vector2(330, 250), new Vector2(0.5f, 1f));
+        LUUI.Place(rt, new Vector2(0.5f, 1f), new Vector2(0, -24), new Vector2(256, 250), new Vector2(0.5f, 1f)); navs.Add(rt);
         var ic = LUUI.Img(rt, "Ikon", LUSkin.Icon(icon), Color.white);
         LUUI.Place(ic.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 66), new Vector2(150, 150), new Vector2(0.5f, 0f));
         var tag = LUUI.Img(rt, "Plaka", null, Color.white);
         LUSkin.Use(tag, "UI/etiket", new Vector4(96, 59, 96, 59));
         LUUI.Place(tag.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(236, 62), new Vector2(0.5f, 0f));
-        var t = LUUI.Txt(tag.rectTransform, "Yazi", LULoc.T(key), 35, LUUI.Ink, true);
-        LUUI.Stretch(t.rectTransform, 14, 0, 14, 0);
+        var t = LUUI.OneLine(LUUI.Txt(tag.rectTransform, "Yazi", LULoc.T(key), 35, LUUI.Ink, true), 20);
+        LUUI.Stretch(t.rectTransform, 18, 4, 18, 4);
         Tap(cell, onTap);
         return rt;
     }
@@ -230,6 +201,7 @@ public class LUMenu : LUScreen
 
     protected override void OnShow()
     {
+        if (LUDunya.I != null) LUDunya.I.Git(LUDunya.Bakis.Ev);
         Refresh();
         if (!LUApp.I.MapNext && !StarTip()) OfferGift();
     }
@@ -266,8 +238,8 @@ public class LUMenu : LUScreen
     public void Refresh()
     {
         EnsureBuilt();
-        FitStage();
-        FitNav();
+        FitStrip();
+        FitNav(); NavDiz();
         int next = LUSave.level + 1;
         bool end = next > LULevels.Total;
         levelText.text = end ? LULoc.T("menu.end") : LULoc.F("menu.level", next);
@@ -283,7 +255,6 @@ public class LUMenu : LUScreen
         }
         streakTag.gameObject.SetActive(LUSave.winStreak > 0);
         int a = LUDukkanData.Area, done = LUDukkanData.TaskInArea;
-        shop.Refresh(a, done);
         taskText.text = LUDukkanData.AllDone ? LUDukkanData.AreaName(a) : LUDukkanData.TaskName(a, done);
         // siradaki onarim icin biriken yildiz
         int cost = LUDukkanData.NextCost, have = Mathf.Min(LUSave.stars, cost);
@@ -300,49 +271,30 @@ public class LUMenu : LUScreen
     {
         dayBtn.gameObject.SetActive(LUGunData.Open); dayBadge.gameObject.SetActive(LUGunData.Available);
         festBtn.gameObject.SetActive(LUSenlikData.Open); festBadge.gameObject.SetActive(LUSenlikData.AnyReady);
-        rozBtn.gameObject.SetActive(LUSave.level >= 5); rozBadge.gameObject.SetActive(LURozetData.AnyReady);
+        rozBadge.gameObject.SetActive(LURozetData.AnyReady);
     }
 
-    // Tatlilarin durdugu mermer pervaz her ekran oraninda onarim seridinin ustunde kalsin: genis ekranda (tablet, katlanan
-    // telefon) duvar resmi ekrandan uzun oldugu icin yukari kaydirilir. Boyut sonradan degisirse de kendini duzeltir.
-    void FitStage()
-    {
-        if (holder == null || strip == null) return;
-        var me = (RectTransform)transform;
-        float H = me.rect.height;
-        // kisa ekranda "Zor bolum" etiketi seride degmesin
-        strip.anchoredPosition = new Vector2(0, Mathf.Lerp(34f, 0f, Mathf.InverseLerp(1920f, 2150f, H)));
-        float sill = me.InverseTransformPoint(sweets.position).y - holder.anchoredPosition.y;
-        float top = me.InverseTransformPoint(strip.position).y + strip.rect.height * 0.5f;
-        float spare = Mathf.Max(0f, (stage.rect.height - H) * 0.5f);
-        float need = Mathf.Max(0f, top - 6f - sill);
-        holder.anchoredPosition = new Vector2(0, Mathf.Min(need, spare));
-        sweets.gameObject.SetActive(need <= spare + 12f);
-    }
+    // kisa ekranda "Zor bolum" etiketi seride degmesin
+    void FitStrip() { if (strip != null) strip.anchoredPosition = new Vector2(0, Mathf.Lerp(34f, 0f, Mathf.InverseLerp(1920f, 2150f, ((RectTransform)transform).rect.height))); }
 
     void Update()
     {
-        if (sweets == null) return;
-        FitStage();
+        if (strip == null) return;
+        FitStrip();
         // gece yarisi gecince hediye isareti kendiliginden gelir
         if (Time.unscaledTime > nextCheck) { nextCheck = Time.unscaledTime + 1f; giftBadge.gameObject.SetActive(LUGiftData.Available); Yanlar(); }
-        if (LUSave.calm) return;   // sakin hareket: kupa ve tatlilar durur
+        if (LUSave.calm) return;   // sakin hareket: kupa durur
         if (streakCup != null) streakCup.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.unscaledTime * 2.2f) * 4f);
-        // tatlilar sirayla ziplar
-        float cyc = Time.unscaledTime * 1.5f % 9f;
-        for (int i = 0; i < sweets.childCount; i++)
-        {
-            var t = (RectTransform)sweets.GetChild(i);
-            float k = Mathf.Clamp01((cyc - i * 0.55f) / 0.9f);
-            float hop = Mathf.Sin(k * Mathf.PI);
-            t.anchoredPosition = new Vector2(0, hop * 46f);
-            float sq = k > 0f && k < 1f ? 1f + 0.08f * Mathf.Sin(k * Mathf.PI * 2f) : 1f;
-            t.localScale = new Vector3(2f - sq, sq, 1f);
-        }
         if (taskBadge != null && taskBadge.gameObject.activeSelf)
         {
             float s = 1f + Mathf.Sin(Time.unscaledTime * 5f) * 0.08f;
             taskBadge.localScale = new Vector3(s, s, 1);
         }
     }
+}
+
+// ana sayfada atolyeye dokunma: dokunulan cirak ziplar
+public class LUEvDokun : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler
+{
+    public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { if (LUEv.I != null && LUEv.I.isActiveAndEnabled && LUEv.I.Dokun(e.position)) LUAudio.Click(); }
 }

@@ -216,6 +216,8 @@ public class LUApp : MonoBehaviour
         fader.transform.SetAsLastSibling();
     }
 
+    static bool Tam(LUScreen s) => s != null && s.Visible && s.Group.alpha > 0.995f;
+
     void Update()
     {
         LUCloud.Tick();
@@ -224,6 +226,8 @@ public class LUApp : MonoBehaviour
         DebugKeys();
 #endif
         BackKey();
+        // ekrani butunuyle kaplayan sayfa acikken arkadaki 3B dunya cizilmez (pil ve isi)
+        if (LUDunya.I != null && Rozet != null) LUDunya.I.Ort(Tam(Map) || Tam(Dukkan) || Tam(Carsi) || Tam(Guide) || Tam(Rozet) || Tam(Senlik));
         if (toastGroup != null)
         {
             float target = Time.unscaledTime < toastUntil ? 1f : 0f;

@@ -3,7 +3,7 @@ using UnityEngine;
 // 3B lokum ciragi: tek orgu, tek cizim. Kol, goz, agiz, sapka, ayak ve elindeki alet LKCirak golgelendiricisinde oynar; burada yalniz acilar verilir.
 public class LUCirak : MonoBehaviour
 {
-    public enum Is { Dur, Karistir, Ele, Tasi, Ac, Paketle }
+    public enum Is { Dur, Karistir, Ele, Tasi, Ac, Paketle, Sun }
     static readonly int iGov = Shader.PropertyToID("uGov"), iYuz = Shader.PropertyToID("uYuz"), iBak = Shader.PropertyToID("uBak"), iKol = Shader.PropertyToID("uKol"), iAlet = Shader.PropertyToID("uAlet"), iAyak = Shader.PropertyToID("uAyak"), iSap = Shader.PropertyToID("uSap");
     public Transform T; Material m; public Is Isi; public string Ad;
     public Vector3 Yer; public float Aci, Yatik = 24, Olcek = 1;                     // ayaklarinin dunyadaki yeri, donusu, yuzu kameraya donsun diye geriye yatma
@@ -41,12 +41,14 @@ public class LUCirak : MonoBehaviour
             case Is.Ac: kolH = new Vector4(sf * .16f, 0, sf * .16f, 0); one = sf * .07f; bob = sf * .01f; break;
             case Is.Paketle: float p = Mathf.Max(0, sf); kolH = new Vector4(-.05f + p * .30f, .10f - p * .22f, -.05f + p * .30f, .16f - p * .26f); one = p * .05f; yana = cf * .02f; break;
             case Is.Tasi: kolH = new Vector4(sf * .03f, 0, -sf * .03f, 0); break;
+            case Is.Sun: float su = Mathf.Sin(t * 1.7f); kolH = new Vector4(.02f + su * .045f, 0, .02f + su * .045f, 0); sagaDon = Mathf.Sin(t * .8f) * 4; yana = Mathf.Sin(t * .8f) * .02f; break;   // ikram tepsisini uzatir
         }
         if (Yuru > .01f) { float a = Faz * 1.5f; ayak = new Vector4(Mathf.Max(0, Mathf.Sin(a)) * .15f, Mathf.Cos(a) * .15f, Mathf.Max(0, -Mathf.Sin(a)) * .15f, -Mathf.Cos(a) * .15f) * Yuru; bob += Mathf.Abs(Mathf.Sin(a)) * .055f * Yuru; yana += Mathf.Sin(a) * .035f * Yuru; }
         // sevinc: kollar havada (tasiyanlar tepsiyi biraz kaldirir) · uzgun: kollar iner
-        if (sev > .01f) { float s = Mathf.Sin(t * 15) * .16f; var yk = Isi == Is.Tasi ? new Vector4(.28f, 0, .28f, 0) : new Vector4(2.05f + s, .34f, 2.05f - s, .34f); kolH = Vector4.Lerp(kolH, yk, sev); if (Isi != Is.Tasi) yana = Mathf.Lerp(yana, Mathf.Sin(t * 9) * .05f, sev); }
-        if (uz > .01f && Isi != Is.Tasi) kolH = Vector4.Lerp(kolH, new Vector4(-.35f, -.12f, -.35f, -.12f), uz); one += uz * .06f;
+        if (sev > .01f) { float s = Mathf.Sin(t * 15) * .16f; var yk = Isi == Is.Tasi || Isi == Is.Sun ? new Vector4(.28f, 0, .28f, 0) : new Vector4(2.05f + s, .34f, 2.05f - s, .34f); kolH = Vector4.Lerp(kolH, yk, sev); if (Isi != Is.Tasi && Isi != Is.Sun) yana = Mathf.Lerp(yana, Mathf.Sin(t * 9) * .05f, sev); }
+        if (uz > .01f && Isi != Is.Tasi && Isi != Is.Sun) kolH = Vector4.Lerp(kolH, new Vector4(-.35f, -.12f, -.35f, -.12f), uz); one += uz * .06f;
         kol = Vector4.Lerp(kol, kolH, dt > 0 ? 1 - Mathf.Exp(-16 * dt) : 1); if (sev > .3f && Isi != Is.Tasi) alet = Vector4.zero;
+        if (Isi == Is.Sun) alet = new Vector4(0, Mathf.Sin(kol.x) * .93f, (1 - Mathf.Cos(kol.x)) * .93f, 0);   // tepsi ellerle birlikte kalkar
         // sapka: gecikerek gelir
         float sh = -(yana * 2.2f); sapV += ((sh - sap) * 120 - sapV * 11) * dt; sap += sapV * dt; float sk = Mathf.Clamp((zip - 1) * .5f, 0, .10f) + hy * .10f;
         float ys = zip + nefes, xs = 1 / Mathf.Sqrt(Mathf.Max(.45f, zip));

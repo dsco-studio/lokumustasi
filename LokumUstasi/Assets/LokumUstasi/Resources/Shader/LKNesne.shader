@@ -33,6 +33,7 @@ Shader "LK/Nesne"
   else if(m==8){ sar=0.60; alb*=0.92+0.16*d1.g; kad=0.15; }
   else if(m==9){ sar=0.50; kad=0.22; }
   else if(m==10){ isi=1.0; alb*=0.7+0.6*d2.r; }
+  else if(m==11){ isi=1.0; alb*=0.385; }
   else if(m==26){ g=d1; alb*=0.90+0.18*d1.r; bmp=0.03; sar=0.20; }
   else if(m==28){ g=SAMPLE_TEXTURE2D(tGur, sampler_tGur, uv*3.0); h=SAMPLE_TEXTURE2D(tGur, sampler_tGur, uv*7.0); alb*=0.93+0.08*g.r; bmp=0.30; sar=0.55; kad=0.15; }
   else if(m==29){ jol=1.0; sar=0.58; }

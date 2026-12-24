@@ -30,10 +30,6 @@ public class LUResult : LUScreen
         var sr = scene.rectTransform;
         sr.anchorMin = new Vector2(0, 1); sr.anchorMax = new Vector2(1, 1); sr.pivot = new Vector2(0.5f, 1);
         sr.anchoredPosition = new Vector2(0, -60);
-        var trim = LUUI.Panel(sr, "Altlik", LUUI.Gold, 8f).rectTransform;
-        trim.anchorMin = new Vector2(0, 0); trim.anchorMax = new Vector2(1, 0); trim.pivot = new Vector2(0.5f, 0.5f);
-        trim.sizeDelta = new Vector2(12, 18); trim.anchoredPosition = Vector2.zero;
-
         var ribbon = LUUI.Panel(panel, "Serit", LUUI.Rose, 40f).rectTransform;
         LUUI.Place(ribbon, new Vector2(0.5f, 1f), new Vector2(0, 50), new Vector2(760, 150), new Vector2(0.5f, 1f));
         LUUI.Ribbon(ribbon.GetComponent<Image>());

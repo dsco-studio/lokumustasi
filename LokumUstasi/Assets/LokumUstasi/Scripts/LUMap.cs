@@ -369,12 +369,12 @@ public class LUMap : LUScreen
         float w = cur ? 196 : 148;
         n.root.sizeDelta = new Vector2(w, w * r.height / r.width);
         // sayi, halkanin ic dairesinin tam merkezine (olculen merkez, resim oraninda: x, alttan y)
-        var c = done ? new Vector2(0.505f, 0.613f) : cur ? new Vector2(0.526f, 0.560f) : hard ? new Vector2(0.503f, 0.557f) : new Vector2(0.508f, 0.612f);
+        var c = done ? new Vector2(0.498f, 0.613f) : cur ? new Vector2(0.516f, 0.521f) : hard ? new Vector2(0.498f, 0.492f) : new Vector2(0.497f, 0.619f);
         int size = cur ? 60 : 42;
         n.num.fontSize = n.num.resizeTextMaxSize = size;
         // yazi tipinde rakamlar satir kutusunun ortasindan 0,09 em asagida durur: yukari al
         LUUI.Place(n.num.rectTransform, c, Vector2.zero, new Vector2(w * (cur ? 0.46f : 0.52f), size * 1.35f), new Vector2(0.5f, 0.5f));
-        n.num.color = !done && !cur && !hard ? LUUI.Cream : LUUI.Ink;
+        n.num.color = !done && !cur && !hard ? LUUI.A(LUUI.Ink, 0.62f) : LUUI.Ink;
         n.star.gameObject.SetActive(done);
         if (!cur) n.root.localScale = Vector3.one;
     }

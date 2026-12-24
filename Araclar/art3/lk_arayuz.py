@@ -152,7 +152,7 @@ def p3(ad): return pencere_(1298,649)
 def satir(ad):
     T=Tuval(1308,220); u={'satir':('FFFDF8','FDE6C8','F2718F','bakir'),'satir_kilit':('E9DED2','D3C3B2','A8937F','gri'),'satir_tamam':('F3FFF8','C9F2E2','2CC7B4','bakir')}[ad]; m=levha(T,lambda c: yk(c,7,6,1294,200,60),12,22,(5,5,.30),u[0],u[1],u[2],3,u[3])
     if ad!='satir_kilit':
-        for x,y,a in ((36,34,0),(1272,178,180)): cicek(T,x,y,62,a)
+        for x,y,a in ((36,33,0),(1272,184,180)): cicek(T,x,y,58,a)
     return T
 @par('kutu')
 def kutu(ad): T=Tuval(560,271); m=maske(560,271,lambda c: yk(c,6,6,548,256,44)); metal(T,m,'bakir',9); q=ic_(m,10); d=edt(q>.5)/K; c=hx('FBE0C0')*(1-np.exp(-d/9)*.30)[...,None]; T.ust(c,q); T.ust(hx('F7A9B8'),halka(m,18,20.5)*.8); return T
@@ -180,7 +180,7 @@ def etiket(ad): T=Tuval(641,120); m=levha(T,lambda c: yk(c,5,5,631,104,52),8,15,
 @par('gorev_serit')
 def gorev(ad):   # ana sayfa gorev seridi: seker kagidi gibi iki ucu burgulu krem levha
     T=Tuval(1180,200); m=levha(T,lambda c: yk(c,8,6,1164,180,60),12,22,(6,6,.34))
-    for x,y,a in ((38,34,0),(1142,158,180)): cicek(T,x,y,66,a)
+    for x,y,a in ((38,33,0),(1142,163,180)): cicek(T,x,y,58,a)
     return T
 @par('altmenu')
 def altmenu(ad):   # alt gezinme cubugu: ustu dalgali krem ortu, altina ekran disina kadar iner
@@ -207,9 +207,9 @@ def sancak(ad):   # baslik kurdelesi: yazi kutusu y 14-161 arasinda
             c.move_to(142,166); c.line_to(214,166); c.line_to(214,208); c.close_path(); c.restore()
     T.ust(hx(du)*.8,maske(W,H,kat)); g=lambda c: (c.move_to(142,26),c.curve_to(320,8,680,8,858,26),c.curve_to(866,27,870,32,870,40),c.line_to(870,158),c.curve_to(870,168,864,172,856,171),c.curve_to(680,156,320,156,144,171),c.curve_to(136,172,130,168,130,158),c.line_to(130,40),c.curve_to(130,32,134,27,142,26),c.close_path())
     m=jole(T,g,r,16,6,(6,7,.36),pudra=.0,yuk=.40,parlak=.45); T.ust((1,1,1),halka(m,11,14.5)*.62)
-    for x in (172,828):
+    for x in (152,848):
         def f(c,x=x):
-            c.translate(x,92)
+            c.translate(x,92); c.scale(.72,.72)
             for i in range(8): a=i*math.pi/4; c.save(); c.rotate(a); c.scale(1,.55); c.arc(13,0,9,0,7); c.restore(); c.set_source_rgba(1,1,1,.88); c.fill()
             c.arc(0,0,6,0,7); c.set_source_rgba(*hx('F5B83D')); c.fill()
         T.cizim(f)

@@ -256,6 +256,33 @@ def kazandi(ad):   # kazandin amblemi: dilimli gul kurabiye, krem halka, limon j
     T.cizim(f)
     def y(c): c.set_line_join(1); yildiz(c,320,320,172,5,.52)
     jole(T,y,'limon',58,16,(10,11,.40),pudra=.35,yuk=.75); return T
+# ---------------- sayfalar ----------------
+@par('../Harita/kornis')
+def tente(ad):   # ust serit: pembe-krem cizgili dukkan tentesi, alti dilimli. 9 dilim payi: sol 0, alt 110, sag 0, ust 44
+    W,H=1080,300; T=Tuval(W,H); n=12; e=W/n; y1=196
+    def g(c):
+        c.move_to(-4,-4); c.line_to(W+4,-4); c.line_to(W+4,y1)
+        for i in range(n): x=W-i*e; c.curve_to(x,y1+46,x-e,y1+46,x-e,y1)
+        c.line_to(-4,y1); c.close_path()
+    m=maske(W,H,g); q=np.pad(m,((0,0),(40,40)),mode='edge'); sh=np.zeros_like(q); sh[20:]=q[:-20]; sh=bul(sh,9)[:,40:-40]; T.ust(hx('46180A'),sh*.42); xx=(np.arange(W*K)+.5)/K; i=np.floor(xx/e).astype(int); u=xx/e-i; yy=(np.arange(H*K)+.5)[:,None]/K
+    pem,krm=hx('F4668C'),hx('FFF6EA'); c=np.where((i%2==0)[None,:,None],pem,krm)*np.ones((H*K,1,1),np.float32); kat=(1-.16*(np.abs(u-.5)*2)**2.2)[None,:,None]; c=c*kat; v=yum(0,70,yy)[...,None]; c=c*(.80+.20*v); alt=yum(y1-10,y1+34,yy)[...,None]; c=c*(1-.13*alt); d=edt(np.pad(m,((0,0),(20,20)),mode='edge')>.5)[:,20:-20]/K; ke=np.clip((5.5-d)*K+.5,0,1)*(yy>60); c=c+(hx('FFFFFF')-c)*(ke*.75)[...,None]; T.ust(np.clip(c,0,1).astype(np.float32),m)
+    r=maske(W,H,lambda c: c.rectangle(-4,0,W+8,24)); z=np.clip(yy/24,0,1); b=hx('FFD2A8')+(hx('E08748')-hx('FFD2A8'))*yum(.1,.5,z)[...,None]; b=b+(hx('8A4418')-b)*yum(.55,1,z)[...,None]; T.ust(np.broadcast_to(b,(H*K,W*K,3)),r); s2=np.clip(1-(yy-24)/14,0,1)*(yy>=24); T.ust(hx('46180A'),np.broadcast_to(s2*.30,(H*K,W*K))*m); return T
+@par('cerceve_sahne')
+def cerceve(ad):   # dukkan sahnesinin cercevesi: bakir, krem, pembe cizgi, koselerde Iznik demeti; ortasi bos
+    W,H=2048,1194; T=Tuval(W,H); m=maske(W,H,lambda c: yk(c,10,8,W-20,H-24,96)); ic=maske(W,H,lambda c: yk(c,82,80,W-164,H-168,52)); T.golge(m*(1-ic),8,7,.34); metal(T,m,'bakir',18,.8); krem_ic(T,m,20,34,'FFFDF8','FDE6C8',kal=5); d=edt(ic<.5)/K; T.ust(hx('8A4418'),np.clip((9-d)*K+.5,0,1)*(1-ic)*.0); kn=np.clip((12-d)*K+.5,0,1)*(1-ic); metal(T,np.clip(kn+ic,0,1),'altin',7,.8)
+    T.a=T.a*(1-ic); g=np.exp(-(edt(ic>.5)/K)/14)*ic*.45; T.ust(hx('46180A'),g)
+    for x,y,a in ((62,60,0),(W-62,60,90),(W-62,H-70,180),(62,H-70,270)): cicek(T,x,y,150,a)
+    return T
+@par('../Sonuc/kart_altin','../Sonuc/kart_bakir')
+def kart(ad):   # +5 hamle kartlari
+    T=Tuval(467,760); r='fistik' if ad.endswith('altin') else 'cezerye'; m=maske(467,760,lambda c: yk(c,10,8,447,732,84)); T.golge(m,10,8,.36); metal(T,m,'bakir',14); T.ust(hx('FFF6EA'),ic_(m,15)); jole(T,lambda c: yk(c,38,36,391,672,62),r,40,0,None,pudra=.6,yuk=.42,parlak=.8); T.ust((1,1,1),halka(maske(467,760,lambda c: yk(c,38,36,391,672,62)),13,17)*.45); return T
+def zemin_yaz():   # sayfa zemini: karosiman yerin acik ve sakin hali
+    Z=Image.open(CIK+'../../Doku/zemin.png').convert('RGB'); W,H=1157,2048; b=386; z=Z.resize((b,b),Image.LANCZOS); I=Image.new('RGB',(W,H))
+    for j in range(H//b+1):
+        for i in range(W//b+1): I.paste(z,(i*b-1,j*b-120))
+    a=np.asarray(I).astype(np.float32)/255; o=hx('FFEFDD'); a=o+(a-o)*.50; yy,xx=np.mgrid[0:H,0:W].astype(np.float32); v=np.hypot((xx-W/2)/(W*.80),(yy-H*.45)/(H*.72)); a=a*(1-.16*yum(.45,1.1,v)[...,None]*(1-hx('E88A9A'))*2.2); a=a*(1.02-.06*(yy/H)[...,None]); y=CIK+'../Backgrounds/arka_ana.jpg'; Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8)).save(y,quality=90); print('arka_ana',os.path.getsize(y)//1024,'KB')
 if __name__=='__main__':
+    if 'zemin' in sys.argv: zemin_yaz(); sys.argv.remove('zemin'); sys.argv+=['--'] if len(sys.argv)==1 else []
+    if '--' in sys.argv: sys.exit()
     ist=sys.argv[1:] or list(S)
     for a in ist: S[a](a).yaz(a); print(a,flush=True)

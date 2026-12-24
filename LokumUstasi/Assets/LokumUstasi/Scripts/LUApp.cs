@@ -249,7 +249,7 @@ public class LUApp : MonoBehaviour
 #endif
         BackKey();
         // ekrani butunuyle kaplayan sayfa acikken arkadaki 3B dunya cizilmez (pil ve isi)
-        if (LUDunya.I != null && Rozet != null) LUDunya.I.Ort(Tam(Map) || Tam(Dukkan) || Tam(Carsi) || Tam(Guide) || Tam(Rozet) || Tam(Senlik));
+        if (LUDunya.I != null && Rozet != null) LUDunya.I.Ort(Tam(Map) || Tam(Dukkan) || Tam(Carsi) || Tam(Guide) || Tam(Rozet));
         if (toastGroup != null)
         {
             float target = Time.unscaledTime < toastUntil ? 1f : 0f;

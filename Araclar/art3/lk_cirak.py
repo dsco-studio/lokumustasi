@@ -21,13 +21,14 @@ def disk(pts,e,ren,par=.4,mal=5,halka=2,bombe=0.0,w=0.,egr=on,c=None):
     for k in range(halka-1):
         for j in range(n): a=1+k*n+j;b=1+k*n+(j+1)%n; F+=[(a,a+n,b+n),(a,b+n,b)]
     V=np.concatenate(V);N=np.concatenate(N);F=np.array(F); t=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); u=(t*N[F].mean(1)).sum(1)<0; F[u]=F[u][:,::-1]; return P(V,F,N,ren,mal,par,w=w)
-def el(cx,cz,rx,rz,n=16): t=np.linspace(0,2*np.pi,n,endpoint=False); return np.column_stack([cx+rx*np.cos(t),cz+rz*np.sin(t)])
-def yay(pts,e,r,ren,w,m=5,mal=5,par=.3): p=np.array([(x,on(x,z)-e,z) for x,z in pts]); q=egri(p,max(5,len(p)*2)); k=len(q); return tup_(q,r*np.sqrt(np.clip(1.12-((np.linspace(-1,1,k))**2),.12,1)),m,renk=ren,mal=mal,par=par,w=w)
+SIK=1   # resim cizerken (lk_resim.py) 3: oyundaki az ucgenli govdenin puruzsuz hali
+def el(cx,cz,rx,rz,n=16): t=np.linspace(0,2*np.pi,n*SIK,endpoint=False); return np.column_stack([cx+rx*np.cos(t),cz+rz*np.sin(t)])
+def yay(pts,e,r,ren,w,m=5,mal=5,par=.3): p=np.array([(x,on(x,z)-e,z) for x,z in pts]); q=egri(p,max(5,len(p)*2)*SIK); k=len(q); return tup_(q,r*np.sqrt(np.clip(1.12-((np.linspace(-1,1,k))**2),.12,1)),m*SIK,renk=ren,mal=mal,par=par,w=w)
 
 def cocuk(ad,ren,kol_sol,kol_sag,sapka,onluk='FFF6E8',ons='F2487F',agiz='gulus',alet=(),kasr=None,yanak=None):
     w1=parca(1)
     def seker(V,N): C=np.tile(np.append(R(ren),0.),(len(V),1)); C[:,3]=np.clip((N[:,2]-.60)*1.6+gur(V)*.33,0,1); return C
-    L=[superk((0,0,ZB),B,US,9,renk=ren,mal=JG,par=.72,w=w1,boya=seker)]; e=.006
+    L=[superk((0,0,ZB),B,US,9*SIK,renk=ren,mal=JG,par=.72,w=w1,boya=seker)]; e=.006
     for s in (1,-1):
         x=s*.235; z=1.105
         L+=[disk(el(x,z,.137,.172,18),e,'FFFFFF',.75,bombe=.030,w=parca(4)),disk(el(x,z-.008,.100,.133,16),e+.034,'4B2410',.85,halka=1,w=parca(5)),disk(el(x,z-.010,.064,.092,14),e+.040,'1B0C06',.85,halka=1,w=parca(5)),disk(el(x-.034,z+.052,.036,.045,9),e+.046,'FFFFFF',.8,halka=1,w=parca(5)),disk(el(x+.042,z-.058,.018,.021,7),e+.046,'FFFFFF',.8,halka=1,w=parca(5))]
@@ -36,25 +37,26 @@ def cocuk(ad,ren,kol_sol,kol_sag,sapka,onluk='FFF6E8',ons='F2487F',agiz='gulus',
         L.append(yay([(x-.085,1.325-.012*(s>0)-.004),(x,1.347),(x+.085,1.325-.012*(s<0)-.004)],.022,.021,kasr or ton(ren,.42),parca(7)))
     t=np.linspace(np.pi,2*np.pi,12)
     if agiz=='gulus': L+=[disk(np.vstack([np.column_stack([.118*np.cos(t),.945+.128*np.sin(t)]),[(.06,.944),(-.06,.944)]]),e,'7A1420',.5,halka=1,w=parca(8),c=(0,.90)),disk(el(0,.862,.060,.034,10),e+.008,'FF8A8A',.4,halka=1,w=parca(8))]
+    elif agiz=='uzgun': L+=[yay([(x,.862+.060*(1-(x/.11)**2)) for x in np.linspace(-.11,.11,5)],.014,.020,'7A1420',parca(8)),disk(np.array([(0,.085),(.030,.02),(.034,-.012),(.018,-.036),(0,-.042),(-.018,-.036),(-.034,-.012),(-.030,.02)])*1.25+(-.300,.900),e+.012,'8FD8F6',.9,halka=1,bombe=.02,w=w1,c=(-.300,.895))]
     else: L.append(yay([(x,.925-.052*(1-(x/.12)**2)) for x in np.linspace(-.12,.12,5)],.014,.018,'7A1420',parca(8)))
     L+=[disk(el(0,.895,.062,.078,12),e+.004,'7A1420',.5,halka=1,w=parca(9)),disk(el(0,.860,.036,.024,8),e+.010,'FF8A8A',.4,halka=1,w=parca(9))]   # telas agzi: o
     # onluk: govdenin altini saran bez, serit, lale nakisi
-    L.append(superk((0,-.005,.555),(B[0]+.036,B[1]+.036,.235),4.4,6,renk=onluk,mal=4,par=.12,w=w1,kes=lambda V:(V[:,1]<.16)&(V[:,2]<.80))); y0=-(B[1]+.042)
+    L.append(superk((0,-.005,.555),(B[0]+.036,B[1]+.036,.235),4.4,6*SIK,renk=onluk,mal=4,par=.12,w=w1,kes=lambda V:(V[:,1]<.16)&(V[:,2]<.80))); y0=-(B[1]+.042)
     lale=np.array([(0,-.10),(-.075,-.06),(-.085,.04),(-.07,.12),(-.035,.055),(0,.14),(.035,.055),(.07,.12),(.085,.04),(.075,-.06)])*.82; duz=lambda x,z:np.full(len(np.atleast_1d(x)),y0)
     L.append(disk(lale+(0,.60),0,ons,.4,halka=1,w=w1,egr=duz,c=(0,.60))); L.append(tup_([(0,y0-.004,.53),(0,y0-.004,.46)],.013,5,renk='3F8A3A',mal=5,w=w1))
     for s in (1,-1): L.append(disk(np.array([(0,0),(s*.03,.045),(s*.085,.06),(s*.06,.01)])+(0,.46),0,'3F8A3A',.3,halka=1,w=w1,egr=duz))
-    L.append(tup_(egri([(-.640,-.02,.735),(-.60,-.36,.765),(-.42,y0+.002,.785),(0,y0-.010,.788),(.42,y0+.002,.785),(.60,-.36,.765),(.640,-.02,.735)],14),.024,6,renk=ons,mal=4,w=w1))
+    L.append(tup_(egri([(-.640,-.02,.735),(-.60,-.36,.765),(-.42,y0+.002,.785),(0,y0-.010,.788),(.42,y0+.002,.785),(.60,-.36,.765),(.640,-.02,.735)],14*SIK),.024,6*SIK,renk=ons,mal=4,w=w1))
     for K,k in ((kol_sol,2),(kol_sag,3)):
-        q=egri(K,8); L+=[tup_(q,np.linspace(.115,.095,8),8,renk=ren,mal=JG,par=.72,w=parca(k)),kure_(tuple(q[-1]),(.130,.120,.130),10,7,renk=ren,mal=JG,par=.72,w=parca(k))]
+        q=egri(K,8*SIK); L+=[tup_(q,np.linspace(.115,.095,8*SIK),8*SIK,renk=ren,mal=JG,par=.72,w=parca(k)),kure_(tuple(q[-1]),(.130,.120,.130),10*SIK,7*SIK,renk=ren,mal=JG,par=.72,w=parca(k))]
     for s,k in ((-1,11),(1,12)):
-        L.append(tup_([(s*.25,0,.48),(s*.255,0,.30),(s*.26,-.02,.12)],.105,8,renk=ren,mal=JG,par=.72,w=parca(k)))
-        g_=lambda p,s=s: bir(elips(p,(s*.27,-.08,.09),(.135,.215,.095)),koni(p,(s*.27,-.24,.09),(s*.27,-.36,.21),.048,.022),.05); L.append(govde(g_,(s*.27-.22,-.48,-.04),(s*.27+.22,.22,.36),.032,renk='8A4A24',mal=5,par=.4,hedef=230,w=parca(k)))
+        L.append(tup_([(s*.25,0,.48),(s*.255,0,.30),(s*.26,-.02,.12)],.105,8*SIK,renk=ren,mal=JG,par=.72,w=parca(k)))
+        g_=lambda p,s=s: bir(elips(p,(s*.27,-.08,.09),(.135,.215,.095)),koni(p,(s*.27,-.24,.09),(s*.27,-.36,.21),.048,.022),.05); L.append(govde(g_,(s*.27-.22,-.48,-.04),(s*.27+.22,.22,.36),(.032 if SIK==1 else .020),renk='8A4A24',mal=5,par=.4,hedef=230 if SIK==1 else 4000,w=parca(k)))
     return yaz(ad,L+list(sapka)+list(alet),zemin=0,uzak=.6)
 
 HW,PW=parca(10),parca(13)
 def noktalar(yerler,z,ren,r=.045,w=HW): return [tasi(donel_([(r,0),(r*.7,.010),(0,.013)],n=7,renk=ren,mal=5,par=.3,w=w),(x,y,z)) for x,y in yerler]
 def fes(ren='B0203A',c=(0,.02),puskul='F2C04A',e=-6):
-    d=rot('y',e); return [tasi(donel_([(.335,0),(.350,.03),(.300,.43),(.28,.465),(0,.47)],n=20,renk=ren,mal=4,par=.18,w=HW),(c[0],c[1],T_-.05),d),tup_(egri([(c[0],c[1],T_+.43),(c[0]-.16,c[1]-.06,T_+.45),(c[0]-.36,c[1]-.12,T_+.30),(c[0]-.41,c[1]-.14,T_+.10)],9),.017,5,renk=puskul,mal=4,par=.3,w=HW),tasi(donel_([(.058,-.20),(.040,-.04),(.030,.0),(0,.0)],n=8,renk=puskul,mal=4,par=.3,w=PW),(c[0]-.41,c[1]-.14,T_+.12))]
+    d=rot('y',e); return [tasi(donel_([(.335,0,ton(ren,.66)),(.350,.03,ton(ren,.66)),(.338,.105),(.300,.43),(.28,.465),(0,.47)],n=20*SIK,renk=ren,mal=4,par=.18,w=HW),(c[0],c[1],T_-.05),d),tasi(kure_((0,0,.475),(.040,.040,.026),7*SIK,5*SIK,renk=ton(ren,.62),mal=4,par=.2,w=HW),(c[0],c[1],T_-.05),d),tup_(egri([(c[0],c[1],T_+.43),(c[0]-.16,c[1]-.06,T_+.45),(c[0]-.36,c[1]-.12,T_+.30),(c[0]-.41,c[1]-.14,T_+.10)],9*SIK),.017,5*SIK,renk=puskul,mal=4,par=.3,w=HW),tasi(donel_([(.058,-.20),(.040,-.04),(.030,.0),(0,.0)],n=8*SIK,renk=puskul,mal=4,par=.3,w=PW),(c[0]-.41,c[1]-.14,T_+.12))]
 def asci():
     def f(p):
         d=silindir(p,(0,.02,T_+.05),.355,.12,.04)

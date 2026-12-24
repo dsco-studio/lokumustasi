@@ -19,14 +19,15 @@ def lale(cx,cz,b,y,ren='E0453A'):
     K=np.array([(0,-.5),(-.34,-.30),(-.40,.18),(-.30,.52),(-.15,.20),(0,.62),(.15,.20),(.30,.52),(.40,.18),(.34,-.30)])*b; V=[(cx,y,cz)]+[(cx+p[0],y,cz+p[1]) for p in K]; n=len(K); return [bak_(P(V,[(0,1+i,1+(i+1)%n) for i in range(n)],[(0,-1.,0)]*(n+1),ren,5,.55))]+[bak_(P([(cx+s*b*.10,y,cz-b*.50),(cx+s*b*.62,y,cz-b*.30),(cx+s*b*.50,y,cz-b*.62)],[(0,1,2)],[(0,-1.,0)]*3,'3E9A6B',5,.4)) for s in (1,-1)]
 def duvar():
     L=[]; DU='BFEADF'; w=1.72; y=Y0
-    def dv(x0,z0,x1,z1,ren=DU,k=1,mal=9,par=.12,yy=None):   # boyali duvar parcasi (golge payi icin bolunmus)
+    def dv(x0,z0,x1,z1,ren=DU,k=2.4,mal=9,par=.12,yy=None):   # boyali duvar parcasi (golge payi icin bolunmus)
         yy=y if yy is None else yy; nx=max(1,int((x1-x0)/1.6*k)); nz=max(1,int((z1-z0)/1.6*k)); X=np.linspace(x0,x1,nx+1); Z=np.linspace(z0,z1,nz+1); V=[(a,yy,b) for b in Z for a in X]; F=[]
         for j in range(nz):
             for i in range(nx): p=j*(nx+1)+i; F+=[(p,p+1,p+nx+2),(p,p+nx+2,p+nx+1)]
         L.append(bak_(P(V,F,[(0,-1.,0)]*len(V),ren,mal,par)))
     dv(-W,2.0,-w,UST); dv(w,2.0,W,UST); dv(-w,2.0,w,2.15); X=np.linspace(-w,w,29); K=kemer(X); K[0]=K[-1]=3.50
-    V=[(a,y,b) for a,b in zip(X,K)]+[(a,y,UST) for a in X]; n=len(X); F=[]
-    for i in range(n-1): F+=[(i,i+1,i+n+1),(i,i+n+1,i+n)]
+    n=len(X); kat=[0,.18,.45,.9,1.6,2.6]; V=[(a,y,min(b+q,UST)) for q in kat for a,b in zip(X,K)]+[(a,y,UST) for a in X]; F=[]
+    for j in range(len(kat)):
+        for i in range(n-1): p=j*n+i; F+=[(p,p+1,p+n+1),(p,p+n+1,p+n)]
     L.append(bak_(P(V,F,[(0,-1.,0)]*len(V),DU,9,.12)))
     # pencere girintisi, pervaz, cerceve
     Pt=np.array([(-w,2.15)]+[(a,b) for a,b in zip(X,K)]+[(w,2.15)]); D=.55
@@ -42,15 +43,15 @@ def duvar():
         nu,nv=13,11; V=[];
         for j in range(nv):
             v=j/(nv-1); z=5.05-v*2.75; topl=.50+.50*abs(np.clip((v-.72)/.72,-1,1))**1.2 if v<.72 else .50+.30*((v-.72)/.28)
-            for i in range(nu): u=i/(nu-1); en=.98*topl; V.append((s*(w+.22-u*en),y-.16-.075*math.sin(u*17+v*1.5)*(.5+.5*topl),z))
+            for i in range(nu): u=i/(nu-1); en=.98*topl; V.append((s*(w+.22-u*en),y-.42-.075*math.sin(u*17+v*1.5)*(.5+.5*topl),z))
         V=np.array(V); G=V.reshape(nv,nu,3); du=np.gradient(G,axis=1); dz=np.gradient(G,axis=0); N=np.cross(du,dz); N/=np.linalg.norm(N,axis=2,keepdims=True); N[N[...,1]>0]*=-1; F=[]
         for j in range(nv-1):
             for i in range(nu-1): p=j*nu+i; F+=[(p,p+1,p+nu+1),(p,p+nu+1,p+nu)]
-        C=np.array([np.append(R('F2718F' if (i//2)%2==0 else 'FFF1E4'),0) for j in range(nv) for i in range(nu)]); L.append(bak_(P(V,F,N.reshape(-1,3),'FFFFFF',4,.12,C=C))); L.append(tasi(simit_((0,0,0),.26,.05,14,6,renk=SAR,mal=6,par=.6),(s*(w-.02),y-.17,3.07),None,(1,.62,1)))
-    L.append(tup_([(-w-.62,y-.20,5.12),(w+.62,y-.20,5.12)],.045,7,renk=BAK,mal=6,par=.6)); L+=[kure_((s*(w+.66),y-.20,5.12),(.10,.10,.10),9,7,renk=SAR,mal=6,par=.7) for s in (1,-1)]
+        C=np.array([np.append(R('F2718F' if (i//2)%2==0 else 'FFF1E4'),0) for j in range(nv) for i in range(nu)]); L.append(bak_(P(V,F,N.reshape(-1,3),'FFFFFF',4,.12,C=C))); L.append(tasi(simit_((0,0,0),.26,.05,14,6,renk=SAR,mal=6,par=.6),(s*(w-.02),y-.43,3.07),None,(1,.62,1)))
+    L.append(tup_([(-w-.62,y-.44,5.12),(w+.62,y-.44,5.12)],.045,7,renk=BAK,mal=6,par=.6)); L+=[kure_((s*(w+.66),y-.44,5.12),(.10,.10,.10),9,7,renk=SAR,mal=6,par=.7) for s in (1,-1)]
     # cini etek: krem kareler, birer atlayarak mavi cicek / kirmizi lale
     b=.655; nx=int(2*W/b); x0=-nx*b/2
-    dv(-W,0,W,1.98,'D8C3B4',1,9,.1,y-.005)
+    dv(-W,0,W,1.98,'D8C3B4',.6,9,.1,y-.005)
     for i in range(nx):
         for j in range(3):
             cx=x0+(i+.5)*b; cz=(j+.5)*b; h=b/2-.012; e=.03; yy=y-.05; V=[(cx-h,yy+.045,cz-h),(cx+h,yy+.045,cz-h),(cx+h,yy+.045,cz+h),(cx-h,yy+.045,cz+h),(cx-h+e,yy,cz-h+e),(cx+h-e,yy,cz-h+e),(cx+h-e,yy,cz+h-e),(cx-h+e,yy,cz+h-e)]; r=1/math.sqrt(3); N=[(-r,-r,-r),(r,-r,-r),(r,-r,r),(-r,-r,r)]+[(0,-1.,0)]*4
@@ -58,7 +59,7 @@ def duvar():
             if abs(cx)<7.6 and (i+j)%2==0: L+=cicek(cx,cz,.25,yy-.004) if j%2==0 else cicek(cx,cz,.22,yy-.004,'E0608A','FFFFFF')
     L.append(tup_([(-W,y-.09,2.0),(W,y-.09,2.0)],.075,7,renk=BAK,mal=6,par=.6))
     # firiz: mavi seritler arasinda cicek ve laleler
-    dv(-W,5.92,W,6.78,'FFF6EA',1,5,.5,y-.02)
+    dv(-W,5.92,W,6.78,'FFF6EA',.8,5,.5,y-.02)
     for z in (5.90,6.80): L.append(kutu_((0,y-.03,z),(2*W,.08,.09),.02,renk='2F6FC4',mal=5,par=.5))
     for i in range(-11,12): L+=cicek(i*.80,6.35,.30,y-.03) if i%2==0 else lale(i*.80,6.36,.42,y-.03)
     # raflar: pencerenin iki yaninda ikiser, tablet icin disarida ikiser

@@ -218,6 +218,7 @@ public class LUMenu : LUScreen
     }
     System.Collections.IEnumerator ShowGiftSoon()
     {
+        while (LUApp.I.Acilista) yield return null;   // acilis ortusu kalkmadan hediye penceresi acilmaz
         yield return new WaitForSecondsRealtime(1.1f);
         var a = LUApp.I;
         if (Visible && !LUApp.Touring && !a.Map.Visible && !a.StartPanel.Visible && !a.Dukkan.Visible && !a.Carsi.Visible && !a.Card.Visible && !a.Guide.Visible && !a.Settings.Visible && !a.Gunluk.Visible && !a.Senlik.Visible && !a.Rozet.Visible) a.Gift.Show(0.25f);
@@ -274,8 +275,12 @@ public class LUMenu : LUScreen
         rozBadge.gameObject.SetActive(LURozetData.AnyReady);
     }
 
-    // kisa ekranda "Zor bolum" etiketi seride degmesin
-    void FitStrip() { if (strip != null) strip.anchoredPosition = new Vector2(0, Mathf.Lerp(34f, 0f, Mathf.InverseLerp(1920f, 2150f, ((RectTransform)transform).rect.height))); }
+    // kisa ekranda "Zor bolum" etiketi seride, seri kutusu alt menuye degmesin (kutu oyna dugmesinin altina yanasir)
+    void FitStrip()
+    {
+        if (strip == null) return; float H = ((RectTransform)transform).rect.height; strip.anchoredPosition = new Vector2(0, Mathf.Lerp(34f, 0f, Mathf.InverseLerp(1920f, 2150f, H)));
+        streakTag.anchoredPosition = new Vector2(6, -164f + Mathf.Clamp(nav.sizeDelta.y - 8f - (H * 0.243f - 220f), 0f, 62f));
+    }
 
     void Update()
     {

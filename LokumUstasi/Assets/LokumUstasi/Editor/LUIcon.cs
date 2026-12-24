@@ -8,20 +8,17 @@ using UnityEngine;
 //   Ikon/ikon.png       : ana ikon (iOS + eski Android), 1024
 //   Ikon/ikon_on.png    : Android katmanli ikon on katman (seffaf kenarli)
 //   Ikon/ikon_arka.png  : Android katmanli ikon arka katman
-//   Marka/dsco_amblem.png : acilis ekrani logosu
-//   Marka/acilis_arka.png : acilis ekrani arka plani (dikey)
+//   Resources/Art/Acilis/acilis_tam.png, Marka/acilis_yatay.png : acilis gorseli (3B ana sayfa + D&S amblemi; Araclar/art3/lk_acilis.py)
 [InitializeOnLoad]
 public static class LUIcon
 {
     const string Main = "Assets/LokumUstasi/Ikon/ikon.png";
     const string Fore = "Assets/LokumUstasi/Ikon/ikon_on.png";
     const string Back = "Assets/LokumUstasi/Ikon/ikon_arka.png";
-    // Logo arka plana gomulu (Resources/Art/Acilis/acilis_tam.png): yukleme uzasa da ekranda kalir, oyun ayni
-    // resimle baslar (LUApp.BootCover). Unity'nin logo listesine yalniz gorunmez bir kare konur (sure icin).
-    const string Logo = "Assets/LokumUstasi/Marka/bos.png";
-    const string SplashBg = "Assets/LokumUstasi/Resources/Art/Acilis/acilis_tam.png";
-    public const string Version = "1.0.0";
-    static readonly Color Navy = new Color32(14, 24, 56, 255);
+    // Amblem gorsele gomulu; ayrica logo konmaz (ust uste iki amblem olurdu). Oyun ilk karede ayni gorselle baslar (LUApp.BootCover).
+    const string SplashBg = "Assets/LokumUstasi/Resources/Art/Acilis/acilis_tam.png", SplashYatay = "Assets/LokumUstasi/Marka/acilis_yatay.png";
+    public const string Version = "2.0.0";
+    static readonly Color Nane = new Color32(191, 234, 223, 255);
 
     static LUIcon()
     {
@@ -100,30 +97,31 @@ public static class LUIcon
 
     static bool Splash()
     {
-        var logo = AsSprite(Logo, 1024);
-        if (logo == null) return false;
-        var bg = AsSprite(SplashBg, 2048);
+        var bg = AsSprite(SplashBg, 2048); var by = AsSprite(SplashYatay, 2048);
+        if (bg == null) return false;
+        if (by == null) by = bg;
+        // iPhone: sistemin acilis resmi ilk oyun karesine kadar durur, araya Unity acilisi girmez (LUiOSPostBuild ayni gorseli LaunchScreen'e koyar)
+        bool goster = EditorUserBuildSettings.activeBuildTarget != BuildTarget.iOS;
 
-        bool ok = PlayerSettings.SplashScreen.show
+        bool ok = PlayerSettings.SplashScreen.show == goster
             && !PlayerSettings.SplashScreen.showUnityLogo
-            && PlayerSettings.SplashScreen.backgroundColor == Navy
-            && PlayerSettings.SplashScreen.background == bg
+            && PlayerSettings.SplashScreen.backgroundColor == Nane
+            && PlayerSettings.SplashScreen.background == by
             && PlayerSettings.SplashScreen.backgroundPortrait == bg
             && PlayerSettings.SplashScreen.animationMode == PlayerSettings.SplashScreen.AnimationMode.Static
-            && PlayerSettings.SplashScreen.logos != null && PlayerSettings.SplashScreen.logos.Length == 1
-            && PlayerSettings.SplashScreen.logos[0].logo == logo;
+            && (PlayerSettings.SplashScreen.logos == null || PlayerSettings.SplashScreen.logos.Length == 0);
         if (ok) return false;
 
-        PlayerSettings.SplashScreen.show = true;
+        PlayerSettings.SplashScreen.show = goster;
         PlayerSettings.SplashScreen.showUnityLogo = false;
         PlayerSettings.SplashScreen.drawMode = PlayerSettings.SplashScreen.DrawMode.AllSequential;
         PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Static;
-        PlayerSettings.SplashScreen.backgroundColor = Navy;
-        PlayerSettings.SplashScreen.background = bg;
+        PlayerSettings.SplashScreen.backgroundColor = Nane;
+        PlayerSettings.SplashScreen.background = by;
         PlayerSettings.SplashScreen.backgroundPortrait = bg;
         PlayerSettings.SplashScreen.overlayOpacity = 0f;
         PlayerSettings.SplashScreen.blurBackgroundImage = false;
-        PlayerSettings.SplashScreen.logos = new[] { PlayerSettings.SplashScreenLogo.Create(2f, logo) };
+        PlayerSettings.SplashScreen.logos = new PlayerSettings.SplashScreenLogo[0];
         return true;
     }
 }

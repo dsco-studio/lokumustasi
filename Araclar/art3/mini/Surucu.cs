@@ -4,7 +4,7 @@
 using System; using System.Collections.Generic; using System.Globalization; using System.IO; using System.Linq; using System.Reflection; using System.Text; using UnityEngine; using UnityEngine.UI;
 public static class Surucu
 {
-    static readonly CultureInfo IC = CultureInfo.InvariantCulture; static string Cik; static float dt = 1 / 60f; static readonly Dictionary<Texture2D, string> uretilen = new Dictionary<Texture2D, string>(); static int hata; static bool kartYok;
+    static readonly CultureInfo IC = CultureInfo.InvariantCulture; static string Cik; static float dt = 1 / 60f; static readonly Dictionary<Texture2D, string> uretilen = new Dictionary<Texture2D, string>(); static int hata; static bool kartYok; static (Vector3, Quaternion)? Kamera_;
     static LUApp A => LUApp.I; static LUBoardView V => LUApp.I.Board;
     public static int Main(string[] a)
     {
@@ -50,6 +50,10 @@ public static class Surucu
             case "boy": Boy((int)S(1), (int)S(2), S(3), S(4)); Bekle(.1f); break;
             case "kod": Kod(isi.Substring(4)); break;
             case "sinir": Sinir(); break;
+            case "acilis": A.Menu.Show(0); A.StartCoroutine((System.Collections.IEnumerator)Ozel(A, "BootCover")); break;
+            case "bak": foreach (var c in GameObject.hepsi.SelectMany(g => g.par.OfType<LUCirak>()).ToArray()) { c.BakisVar = true; c.Bakis = Vector2.zero; typeof(LUCirak).GetField("kirpT", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(c, 9f); } Bekle(.6f); break;   // herkes oyuncuya bakar, goz kirpmaz
+            case "arayuz": A.UIRoot.gameObject.SetActive(S(1) > 0); break;
+            case "kamera": { var d = LUDunya.I; const BindingFlags Bf = BindingFlags.Instance | BindingFlags.NonPublic; Kamera_ = (new Vector3(S(5), S(2), -S(3)), Quaternion.Euler(S(1), 0, 0)); typeof(LUDunya).GetField("yer", Bf).SetValue(d, Kamera_.Value.Item1); typeof(LUDunya).GetField("bak", Bf).SetValue(d, Kamera_.Value.Item2); d.Kam.fieldOfView = 2 * Mathf.Atan(S(4)) * Mathf.Rad2Deg; break; }   // egim, goz yuksekligi, uzaklik, yari tan, x
             case "tikla": Tikla(isi.Substring(6).Trim()); break;
             case "kare": Dok(Cik + "/" + q[1]); break;
             default: Console.WriteLine("bilinmeyen is: " + isi); hata++; break;

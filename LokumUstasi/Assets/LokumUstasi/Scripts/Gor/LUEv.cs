@@ -36,7 +36,13 @@ public class LUEv : MonoBehaviour
         oda.GetComponent<MeshFilter>().sharedMesh = o.Yukle(); esya.GetComponent<MeshFilter>().sharedMesh = y.Yukle();
     }
 
-    public void Kamera(Camera k, out Vector3 yer, out Quaternion bak) { Diz(Screen.width > Screen.height * .52f); bak = Quaternion.Euler(Egim, 0, 0); yer = new Vector3(0, GozY, -Mesafe); k.fieldOfView = 2 * Mathf.Atan(YariTan) * Mathf.Rad2Deg; k.nearClipPlane = 2f; k.farClipPlane = 26f; }
+    // Acilis = 1: acilis resminin cekildigi bakis (Araclar/art3/lk_acilis.py ile ayni sayilar), 0: ana sayfa. Resim solarken kamera geriye suzulur, goruntu atlamaz
+    public float Acilis;
+    public void Kamera(Camera k, out Vector3 yer, out Quaternion bak)
+    {
+        Diz(Screen.width > Screen.height * .52f); float e = Acilis, oran = Screen.width / (float)Mathf.Max(1, Screen.height); bak = Quaternion.Euler(Mathf.Lerp(Egim, 15f, e), 0, 0); yer = new Vector3(0, Mathf.Lerp(GozY, 2.92f, e), -Mathf.Lerp(Mesafe, 7.2f, e));
+        k.fieldOfView = 2 * Mathf.Atan(Mathf.Lerp(YariTan, .62f * Mathf.Min(1, .5625f / oran), e)) * Mathf.Rad2Deg; k.nearClipPlane = 2f; k.farClipPlane = 26f;
+    }
 
     // ekranda bir ciraga dokununca ziplar (bosluga dokununca usta sevinir)
     public bool Dokun(Vector2 piksel)

@@ -45,6 +45,7 @@ public class LUDunya : MonoBehaviour
         if (b == Bakis.Tahta) { bak = Quaternion.LookRotation(new Vector3(0, -SE, CE), new Vector3(0, CE, SE)); yer = -(bak * Vector3.forward) * Uzak; Kam.fieldOfView = 2 * Mathf.Atan(10f / Uzak) * Mathf.Rad2Deg; Kam.nearClipPlane = 77; Kam.farClipPlane = 101; Isik(new Vector3(-.50f, .78f, -.16f)); }
         else { Ev.Kamera(Kam, out yer, out bak); Isik(new Vector3(-.46f, .66f, -.60f)); } Kam.transform.SetPositionAndRotation(yer, bak);
     }
+    public void EvBakisi(float acilis) { Ev.Acilis = Mathf.Clamp01(acilis); if (Simdi == Bakis.Ev) Ev.Kamera(Kam, out yer, out bak); }
     // ekrani butunuyle kaplayan sayfa acikken (harita, dukkan, carsi) 3B cizilmez: pil ve isi
     bool ortulu; public void Ort(bool o) { if (o == ortulu) return; ortulu = o; Kam.cullingMask = o || Simdi == Bakis.Yok ? 0 : ~0; }
 

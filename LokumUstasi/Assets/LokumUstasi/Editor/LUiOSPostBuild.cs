@@ -25,6 +25,8 @@ public static class LUiOSPostBuild
         var locs = root.CreateArray("CFBundleLocalizations");
         locs.AddString("en"); locs.AddString("tr"); foreach (var e in Ek) locs.AddString(e[0]);
         plist.WriteToFile(plistPath);
+        // sistemin ilk acilis ekrani: oyunun kendi gorseli (gri kare yok; LUApp.BootCover ayni resimle baslar)
+        foreach (var f in Directory.GetFiles(path, "LaunchScreen-*.png")) File.Copy(Path.GetFileName(f).Contains("Landscape") ? "Assets/LokumUstasi/Marka/acilis_yatay.png" : "Assets/LokumUstasi/Resources/Art/Acilis/acilis_tam.png", f, true);
         WriteStrings(path, "en", LUAndroidName.NameEN, "This lets us show ads that are more relevant to you.");
         WriteStrings(path, "tr", LUAndroidName.NameTR, "Sana daha uygun reklamlar gösterebilmek için.");
         foreach (var e in Ek) WriteStrings(path, e[0], LUAndroidName.NameEN, e[1]);

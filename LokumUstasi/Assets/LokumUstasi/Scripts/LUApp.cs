@@ -162,26 +162,48 @@ public class LUApp : MonoBehaviour
         UIRoot = (RectTransform)go.transform;
     }
 
-    // Acilis ekraninin (Unity splash) aynisi: logolu cini zemin. Oyun ilk karede bununla baslar ve
-    // ana sayfaya yumusakca gecer; boylece splash bitince logosuz bos zemin ya da siyah kare gorunmez.
+    // D&S acilis standardi (butun oyunlarda ayni): sistemin acilis resmi oyunun ilk karesinde aynen durur, tabela ust ortada belirir;
+    // sonra resim 0,45 sn'de solup hafifce buyurken tabela ana sayfadaki yerine suzulur. Altta oyun ve 3B dunya bu sirada hazirlanir.
+    public bool Acilista { get; private set; }
+    const float TabelaOrta = 0.1806f;   // logo cizimi zincirlidir: tabelanin ortasi cizimin alttan %18'inde
     IEnumerator BootCover()
     {
         var sp = LUSkin.Art("Acilis/acilis_tam");
         if (sp == null) { yield return LUUI.Fade(fader, 0f, 0.6f); yield break; }
-        var img = LUUI.Img(UIRoot, "AcilisKapak", sp, Color.white, true);
-        LUUI.Stretch(img.rectTransform);
-        img.preserveAspect = false;
-        var fit = img.gameObject.AddComponent<AspectRatioFitter>();
-        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-        fit.aspectRatio = sp.rect.width / sp.rect.height;
-        var g = LUUI.Group(img.gameObject);
-        g.alpha = 1f;
-        fader.alpha = 0f;
-        img.transform.SetAsLastSibling();
-        yield return new WaitForSecondsRealtime(0.35f);
-        yield return LUUI.Fade(g, 0f, 0.6f);
-        Destroy(img.gameObject);
+        Acilista = true; fader.alpha = 0f; bool sakin = LUSave.calm;
+        var kok = LUUI.Stretch(LUUI.Node(UIRoot, "AcilisKapak")); var kat = LUUI.Stretch(LUUI.Node(kok, "Resim"));
+        var img = kat.gameObject.AddComponent<RawImage>(); img.texture = sp.texture; img.raycastTarget = true;   // gecis bitene kadar dokunma yok
+        var grp = LUUI.Group(kat.gameObject); kok.SetAsLastSibling();
+        // resim ekrani doldurur (kirpilir, ezilmez). Tuval olcegi ilk karelerde yerine oturdugu icin olculer her karede yeniden okunur
+        void Kirp() { var r = UIRoot.rect; float e = r.width / Mathf.Max(1f, r.height), te = sp.texture.width / (float)sp.texture.height; img.uvRect = e < te ? new Rect(0.5f - e / te * 0.5f, 0, e / te, 1) : new Rect(0, 0.5f - te / e * 0.5f, 1, te / e); }
+        Kirp(); if (!sakin) LUDunya.I.EvBakisi(1); var evLogo = Menu.Logo; var evGrup = LUUI.Group(evLogo.gameObject); evGrup.alpha = 0f;
+        for (int i = 0; i < 4; i++) { yield return null; Kirp(); }   // ilk oyun kareleri (3B orguler, golgelendiriciler) resmin altinda hazirlanir
+        if (Menu.Logo != evLogo) { evLogo = Menu.Logo; evGrup = LUUI.Group(evLogo.gameObject); evGrup.alpha = 0f; }
+        var lo = LUUI.Img(kok, "Logo", evLogo.GetComponent<Image>().sprite, Color.white); lo.preserveAspect = true; var lr = lo.rectTransform;
+        LUUI.Place(lr, new Vector2(0.5f, 0.5f), Vector2.zero, evLogo.rect.size, new Vector2(0.5f, TabelaOrta)); lr.localScale = Vector3.zero;
+        Vector2 Ev() => kok.InverseTransformPoint(evLogo.TransformPoint(new Vector3(evLogo.rect.center.x, evLogo.rect.yMin + evLogo.rect.height * TabelaOrta)));   // tabelanin ana sayfadaki yeri
+        Vector2 Ust() => sakin ? Ev() : new Vector2(0, UIRoot.rect.height * 0.33f);                                                                                 // acilistaki yeri: ustten %17
+        float Boy() => sakin ? 1f : Mathf.Min(UIRoot.rect.width, UIRoot.rect.height * 0.5625f) * 0.66f / evLogo.rect.width;
+        float Adim() => Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);                                                                                                // yukleme takilsa da gecis atlanmaz
+        for (float t = 0; t < 0.45f; t += Adim())
+        {
+            float u = t / 0.45f; Kirp(); lr.anchoredPosition = Ust(); lr.localScale = Vector3.one * (Boy() * (sakin ? 1f : Mathf.LerpUnclamped(0.55f, 1f, LUUI.BackOut(u)))); lo.color = new Color(1, 1, 1, Mathf.Clamp01(u * (sakin ? 1f : 4f)));
+            yield return null;
+        }
+        lo.color = Color.white;
+        for (float t = 0; t < 0.5f; t += Adim()) { Kirp(); lr.anchoredPosition = Ust(); lr.localScale = Vector3.one * Boy(); yield return null; }
+        if (!sakin) StartCoroutine(BakisGeri());
+        for (float t = 0; t < 0.45f; t += Adim())
+        {
+            float u = t / 0.45f, e = LUUI.EaseInOut(u); grp.alpha = 1f - e; Kirp();
+            if (!sakin) { kat.localScale = Vector3.one * (1f + 0.05f * u); lr.anchoredPosition = Vector2.Lerp(Ust(), Ev(), e); lr.localScale = Vector3.one * Mathf.Lerp(Boy(), 1f, e); }
+            yield return null;
+        }
+        evGrup.alpha = 1f; Destroy(kok.gameObject); Acilista = false;
     }
+
+    // kamera acilis resmindeki yerinden ana sayfadaki yerine geri suzulur
+    IEnumerator BakisGeri() { for (float t = 0; t < 1.0f; t += Mathf.Min(Time.unscaledDeltaTime, 1f / 30f)) { LUDunya.I.EvBakisi(1f - LUUI.EaseInOut(t)); yield return null; } LUDunya.I.EvBakisi(0); }
 
     void BuildFader()
     {

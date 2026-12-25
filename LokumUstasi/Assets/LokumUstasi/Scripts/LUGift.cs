@@ -84,7 +84,7 @@ public class LUGift : LUScreen
         LUUI.Ribbon(ribbon);
         LUUI.Place(ribbon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, 74), new Vector2(820, 190), new Vector2(0.5f, 1f));
         var title = LUUI.OneLine(LUUI.Fancy(LUUI.Txt(ribbon.rectTransform, "Baslik", LULoc.T("gift.title"), 68, Color.white, true)), 36);
-        LUUI.Stretch(title.rectTransform, 140, 60, 140, 12);
+        LUUI.RibbonText(title, 820, 190, 60, 12);
         LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 5f);
         var close = LUUI.IconBtn(panel, "Kapat", LUSkin.Icon("ikon_kapat", LUUI.Circle), LUUI.Rose, LUUI.RoseDark, Close, 0.55f);
         LUUI.Place(close.root, new Vector2(1, 1), new Vector2(14, 34), new Vector2(104, 104), new Vector2(1, 1));

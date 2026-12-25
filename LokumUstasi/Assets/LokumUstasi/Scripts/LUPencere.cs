@@ -17,7 +17,7 @@ public abstract class LUPencere : LUScreen
         LUUI.Ribbon(rb);
         LUUI.Place(rb.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, 74), new Vector2(820, 190), new Vector2(0.5f, 1f));
         head = LUUI.OneLine(LUUI.Fancy(LUUI.Txt(rb.rectTransform, "Baslik", baslik, 68, Color.white, true)), 34);
-        LUUI.Stretch(head.rectTransform, 140, 60, 140, 12);
+        LUUI.RibbonText(head, 820, 190, 60, 12);
         LUUI.DropShadow(head, LUUI.A(Color.black, 0.35f), 5f);
         var close = LUUI.IconBtn(card, "Kapat", LUSkin.Icon("ikon_kapat", LUUI.Circle), LUUI.Rose, LUUI.RoseDark, Kapat, 0.55f);
         LUUI.Place(close.root, new Vector2(1, 1), new Vector2(14, 34), new Vector2(104, 104), new Vector2(1, 1));

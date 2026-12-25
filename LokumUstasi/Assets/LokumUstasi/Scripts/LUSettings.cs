@@ -30,7 +30,7 @@ public class LUSettings : LUScreen
         LUUI.Ribbon(ribbon.GetComponent<Image>());
         LUUI.Place(ribbon, new Vector2(0.5f, 1f), new Vector2(0, 70), new Vector2(760, 180), new Vector2(0.5f, 1f));
         title = LUUI.Fancy(LUUI.Txt(ribbon, "Baslik", "", 68, Color.white, true));
-        LUUI.Stretch(title.rectTransform, 150, 54, 150, 0);
+        LUUI.RibbonText(title, 760, 180, 54, 0);
         LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 5f);
         var close = LUSkin.Icon("ikon_kapat") != null
             ? LUUI.IconBtn(card, "Kapat", LUSkin.Icon("ikon_kapat"), LUUI.Rose, LUUI.RoseDark, Close, 0.55f)

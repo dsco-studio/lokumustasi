@@ -16,7 +16,7 @@ public class LUGuide : LUScreen
         LUUI.Ribbon(flag, true);
         LUUI.Place(flag.rectTransform, new Vector2(0.5f, 1), new Vector2(60, -22), new Vector2(760, 178), new Vector2(0.5f, 1));
         var title = LUUI.Fancy(LUUI.Txt(flag.rectTransform, "Baslik", LULoc.T("guide.title"), 60, LUUI.Cream, true));
-        LUUI.Stretch(title.rectTransform, 110, 52, 110, 0);
+        LUUI.RibbonText(title, 760, 178, 52, 0);
         LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 4f);
 
         var content = LUUI.ScrollList(safe, 268f, out scroll);

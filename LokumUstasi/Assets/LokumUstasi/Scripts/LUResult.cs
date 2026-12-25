@@ -35,7 +35,7 @@ public class LUResult : LUScreen
         LUUI.Ribbon(ribbon.GetComponent<Image>());
         LUUI.Place(ribbon, new Vector2(0.5f, 1f), new Vector2(0, 70), new Vector2(860, 190), new Vector2(0.5f, 1f));
         title = LUUI.Fancy(LUUI.Txt(ribbon, "Baslik", "", 74, Color.white, true));
-        LUUI.Stretch(title.rectTransform, 150, 56, 150, 0);
+        LUUI.RibbonText(title, 860, 190, 56, 0);
         LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 5f);
 
         // toplam altin: pencerenin hemen altinda, iki sonucta da
@@ -178,7 +178,7 @@ public class LUResult : LUScreen
         LUUI.Ribbon(rb);
         layerRibbon = LUUI.Place(rb.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 640), new Vector2(920, 214), new Vector2(0.5f, 0.5f));
         var t = LUUI.OneLine(LUUI.Fancy(LUUI.Txt(layerRibbon, "Baslik", LULoc.T("chest.open"), 78, Color.white, true)), 40);
-        LUUI.Stretch(t.rectTransform, 160, 72, 160, 14);
+        LUUI.RibbonText(t, 920, 214, 72, 14);
         LUUI.DropShadow(t, LUUI.A(Color.black, 0.35f), 5f);
         goldTile = Prize(-200, out _, out goldText); boostTile = Prize(200, out boostIcon, out boostText);
         goldTile.GetChild(0).GetComponent<Image>().sprite = LUSkin.Icon("ikon_altinlar");

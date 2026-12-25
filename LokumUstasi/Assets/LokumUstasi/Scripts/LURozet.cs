@@ -59,7 +59,7 @@ public class LURozet : LUScreen
         var flag = LUUI.Img(safe, "Sancak", null, Color.white); LUUI.Ribbon(flag, true);
         LUUI.Place(flag.rectTransform, new Vector2(0.5f, 1), new Vector2(60, -22), new Vector2(760, 178), new Vector2(0.5f, 1));
         var title = LUUI.OneLine(LUUI.Fancy(LUUI.Txt(flag.rectTransform, "Baslik", LULoc.T("rz.title"), 60, LUUI.Cream, true)), 32);
-        LUUI.Stretch(title.rectTransform, 110, 58, 110, 14); LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 4f);
+        LUUI.RibbonText(title, 760, 178, 58, 14); LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 4f);
         alt = LUUI.OneLine(LUUI.Txt(safe, "Alt", "", 42, LUUI.Cream, true), 26);
         LUUI.Place(alt.rectTransform, new Vector2(0.5f, 1), new Vector2(-170, -214), new Vector2(560, 60), new Vector2(0.5f, 1)); LUUI.SayfaYazi(alt);
         LUUI.StatPill(safe, "ikon_coin", new Vector2(1, 1), new Vector2(-40, -200), 330, out var pill); pill.pivot = new Vector2(1, 1); stat = pill.GetComponent<LUStat>();

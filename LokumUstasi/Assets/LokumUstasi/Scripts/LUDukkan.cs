@@ -210,8 +210,7 @@ public class LUDukkan : LUScreen
         LUUI.Ribbon(flag);
         LUUI.Place(flag.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -206), new Vector2(760, 178), new Vector2(0.5f, 1));
         areaTitle = LUUI.Fancy(LUUI.Txt(flag.rectTransform, "Bolge", "", 70, LUUI.Cream, true));
-        LUUI.Stretch(areaTitle.rectTransform, 110, 68, 110, 16);   // tek satir: uzun ad kuculur
-        areaTitle.resizeTextForBestFit = true; areaTitle.resizeTextMinSize = 34; areaTitle.resizeTextMaxSize = 70; areaTitle.verticalOverflow = VerticalWrapMode.Truncate;
+        LUUI.RibbonText(areaTitle, 760, 178, 68, 16);
         LUUI.DropShadow(areaTitle, LUUI.A(Color.black, 0.35f), 4f);
         areaSub = LUUI.Txt(safe, "Alt", "", 40, LUUI.Cream, true);
         LUUI.Place(areaSub.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -368), new Vector2(1000, 56), new Vector2(0.5f, 1));
@@ -296,7 +295,7 @@ public class LUDukkan : LUScreen
         LUUI.Ribbon(ribbon.GetComponent<Image>());
         LUUI.Place(ribbon, new Vector2(0.5f, 1), new Vector2(0, 70), new Vector2(860, 180), new Vector2(0.5f, 1));
         doneText = LUUI.Fancy(LUUI.Txt(ribbon, "Baslik", "", 60, Color.white, true));
-        LUUI.Stretch(doneText.rectTransform, 130, 72, 130, 18);   // tek satir
+        LUUI.RibbonText(doneText, 860, 180, 72, 18);
         LUUI.DropShadow(doneText, LUUI.A(Color.black, 0.35f), 5f);
 
         Reward(-190, LUSkin.Icon("ikon_altinlar", LUUI.Circle), "+" + LUDukkanData.AreaCoins);

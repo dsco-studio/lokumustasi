@@ -35,9 +35,7 @@ public class LUCard : LUScreen
         LUUI.Ribbon(ribbon);
         LUUI.Place(ribbon.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, 74), new Vector2(820, 190), new Vector2(0.5f, 1f));
         title = LUUI.Fancy(LUUI.Txt(ribbon.rectTransform, "Baslik", "", 64, Color.white, true));
-        LUUI.Stretch(title.rectTransform, 130, 54, 130, 0);
-        title.resizeTextForBestFit = true; title.resizeTextMinSize = 36; title.resizeTextMaxSize = 64;
-        title.verticalOverflow = VerticalWrapMode.Truncate;
+        LUUI.RibbonText(title, 820, 190, 54, 0);
         LUUI.DropShadow(title, LUUI.A(Color.black, 0.35f), 4f);
 
         plate = LUUI.Panel(card, "ResimZemin", LUUI.WalnutPanel, 40f).rectTransform;

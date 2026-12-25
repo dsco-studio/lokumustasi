@@ -27,7 +27,7 @@ public class LUCarsi : LUScreen
         LUUI.Place(flag.rectTransform, new Vector2(0.5f, 1), new Vector2(-62, -26), new Vector2(540, 127), new Vector2(0.5f, 1));
         var title = LUUI.Txt(flag.rectTransform, "Baslik", LULoc.T("shop.title"), 58, LUUI.Cream, true);
         LUUI.Fancy(title);
-        LUUI.Stretch(title.rectTransform, 90, 38, 90, 0);
+        LUUI.RibbonText(title, 540, 127, 38, 0, 26);
         LUUI.StatPill(safe, "ikon_coin", new Vector2(1, 1), new Vector2(-30, -46), 300, out _);
 
         content = LUUI.ScrollList(safe, 268f, out scroll);
@@ -50,7 +50,7 @@ public class LUCarsi : LUScreen
         int left = freeShown = LUBonus.CoinAdsLeft;
         Header(LULoc.T("shop.sectionFree"));
         Card(LUSkin.Icon("ikon_altinlar", LUSprites.Pastry(3)), null, false, LULoc.F("iap.coins.desc", LUBonus.CoinAmount),
-             left > 0 ? LULoc.F("shop.free.d", left) : LULoc.T("shop.free.none"), LULoc.T(left > 0 ? "shop.watch" : "shop.tomorrow"), left > 0,
+             left > 0 ? LUUI.SonCumle(LULoc.F("shop.free.d", left)) : LULoc.T("shop.free.none"), LULoc.T(left > 0 ? "shop.watch" : "shop.tomorrow"), left > 0,
              LUUI.Green, WatchFree);
 
         // gercek para

@@ -197,7 +197,7 @@ public class LUMap : LUScreen
         LUUI.Ribbon(rb);
         LUUI.Place(rb.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -134), new Vector2(600, 140), new Vector2(0.5f, 1));
         areaName = LUUI.OneLine(LUUI.Fancy(LUUI.Txt(rb.rectTransform, "Ad", "", 52, LUUI.Cream, true)), 28);
-        LUUI.Stretch(areaName.rectTransform, 92, 50, 92, 12);
+        LUUI.RibbonText(areaName, 600, 140, 50, 12, 24);
         LUUI.DropShadow(areaName, LUUI.A(Color.black, 0.35f), 4f);
         var rt2 = LUUI.Img(rb.rectTransform, "Aralik", null, Color.white);
         LUSkin.Use(rt2, "UI/etiket", new Vector4(96, 59, 96, 59));
@@ -210,7 +210,7 @@ public class LUMap : LUScreen
         LUUI.Ribbon(sp);
         splash = LUUI.Place(sp.rectTransform, new Vector2(0.5f, 0.56f), Vector2.zero, new Vector2(1000, 232), new Vector2(0.5f, 0.5f));
         splashText = LUUI.OneLine(LUUI.Fancy(LUUI.Txt(splash, "Ad", "", 86, Color.white, true)), 40);
-        LUUI.Stretch(splashText.rectTransform, 160, 86, 160, 24);
+        LUUI.RibbonText(splashText, 1000, 232, 86, 24);
         LUUI.DropShadow(splashText, LUUI.A(Color.black, 0.4f), 5f);
         splash.gameObject.SetActive(false);
 

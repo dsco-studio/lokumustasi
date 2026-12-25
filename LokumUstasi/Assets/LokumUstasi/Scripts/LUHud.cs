@@ -208,17 +208,23 @@ public class LUHud : LUScreen
         }
         levelText.text = LUGunData.Playing ? LULoc.T("day.tag") : LULoc.F("hud.level", V.Def.number);
         rotatePopup.gameObject.SetActive(false);
-        bool rot = V.B.rotateMax > 0;
-        rotateBtn.root.gameObject.SetActive(rot);
-        float en = Mathf.Max(1080f, LUDuzen.CW), ar = rot ? Mathf.Min(236f, en * 0.1972f) : Mathf.Min(262f, en * 0.226f);   // dar ekranda taslaktaki aralik, genis ekranda biraz acilir ama ortada kalir
-        float[] xs = rot ? new[] { -2f, -1f, 1f, 2f } : new[] { -1.5f, -0.5f, 0.5f, 1.5f };
-        var btns = new[] { undoBtn, boosterBtns[0], boosterBtns[1], boosterBtns[2] };
-        for (int k = 0; k < 4; k++) btns[k].root.anchoredPosition = new Vector2(xs[k] * ar, 0);
-        rotateBtn.root.anchoredPosition = new Vector2(0, 5);
+        DugmeDiz();
         quitPanel.gameObject.SetActive(false);
         meterShown = V.B.rotateMax > 0 ? V.B.rotateMeter / (float)V.B.rotateMax : 0f;
         rotateTipShown = false; hazir = false; movesText.color = Color.white; hamle.localScale = Vector3.one;
         Refresh();
+    }
+
+    // alt dugmelerin araligi: dar ekranda taslaktaki kadar, genis ekranda biraz acilir ama ortada kalir. Pencere boyu degisince (iPad) yeniden dizilir.
+    float diziEn;
+    void DugmeDiz()
+    {
+        bool rot = V.B.rotateMax > 0; diziEn = LUDuzen.CW; rotateBtn.root.gameObject.SetActive(rot);
+        float en = Mathf.Max(1080f, diziEn), ar = rot ? Mathf.Min(236f, en * 0.1972f) : Mathf.Min(262f, en * 0.226f);
+        float[] xs = rot ? new[] { -2f, -1f, 1f, 2f } : new[] { -1.5f, -0.5f, 0.5f, 1.5f };
+        var btns = new[] { undoBtn, boosterBtns[0], boosterBtns[1], boosterBtns[2] };
+        for (int k = 0; k < 4; k++) btns[k].root.anchoredPosition = new Vector2(xs[k] * ar, 0);
+        rotateBtn.root.anchoredPosition = new Vector2(0, 5);
     }
 
     public static Sprite GoalSprite(LUGoal g)
@@ -255,7 +261,7 @@ public class LUHud : LUScreen
             LUUI.Ribbon(im);
             feast = LUUI.Place(im.rectTransform, new Vector2(0.5f, 0.7f), Vector2.zero, new Vector2(940, 218), new Vector2(0.5f, 0.5f));
             var t = LUUI.OneLine(LUUI.Fancy(LUUI.Txt(feast, "Yazi", LULoc.T("hud.feast"), 82, Color.white, true)), 40);
-            LUUI.Stretch(t.rectTransform, 160, 74, 160, 14);
+            LUUI.RibbonText(t, 940, 218, 74, 14);
             LUUI.DropShadow(t, LUUI.A(Color.black, 0.35f), 5f);
         }
         StartCoroutine(Feast());
@@ -316,6 +322,7 @@ public class LUHud : LUScreen
     void Update()
     {
         if (V == null || V.B == null || dolgu == null) return;
+        if (LUDuzen.CW != diziEn) DugmeDiz();
         float target = V.B.rotateMax > 0 ? V.B.rotateMeter / (float)V.B.rotateMax : 0f, zz = Time.unscaledTime;
         meterShown = Mathf.MoveTowards(meterShown, target, Time.unscaledDeltaTime * 1.5f);
         dolgu.fillAmount = meterShown <= 0.001f ? 0f : Mathf.Lerp(0.10f, 1f, meterShown);

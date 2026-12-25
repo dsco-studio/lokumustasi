@@ -432,6 +432,17 @@ public static class LUUI
         img.sprite = s; img.type = Image.Type.Simple; img.color = Color.white; img.preserveAspect = true;
     }
 
+    // son cumle bolunmesin: "Bugun kalan: 3" satir sonunda tek basina "3" birakmaz
+    public static string SonCumle(string s) { int i = s.LastIndexOf(". "); return i < 0 ? s : s.Substring(0, i + 2) + s.Substring(i + 2).Replace(' ', '\u00A0'); }
+
+    // kurdele yazisi: iki uctaki papatyalarin arasinda kalir (resim oranini korudugu icin cizilen en hesaba katilir), sigmazsa kuculur
+    public static Text RibbonText(Text t, float w, float h, float bir, float iki, int enaz = 30)
+    {
+        float en = Mathf.Min(w, h * 4.255f), ic = (w - en) * 0.5f + en * 0.183f, pay = Mathf.Max(0f, (h - bir - iki - t.fontSize * 1.36f) * 0.5f);   // pay: kutu tek satirlik kalsin, iki satira bolunmesin
+        Stretch(t.rectTransform, ic, bir + pay, ic, iki + pay);
+        return OneLine(t, enaz);
+    }
+
     // yesil cini madalyon icinde tik
     public static Image CheckMark(Transform parent, string name)
     {

@@ -96,3 +96,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==== Nunito ====
 
+
+
+Not (25.12.2026): Sansita Bold ve ExtraBold dosyalarinda G harfine orta kol eklendi (Araclar/art3/yazi_g.py). / G glyph modified: a crossbar was added.

@@ -1,0 +1,177 @@
+# Lokum Ustası — bulutta Unity derlemesi (GitHub Actions, Ubuntu)
+# Elle başlatılır: GitHub > Actions > "Lokum derle" > Run workflow > hedef seç.
+#   webgl   : tarayıcıda oynanabilir önizleme (reklam/satın alma çalışmaz)
+#   android : Google Play AAB (imza anahtarı gizli bilgilerden)
+#   ios     : Xcode projesi (Mac'te Codemagic / dedemindeposu-ios derler)
+# Gerekli gizli bilgiler (Settings > Secrets and variables > Actions):
+#   UNITY_USERNAME : Unity hesabı e-postası
+#   UNITY_PASSWORD : Unity hesabı şifresi
+#   (android için ayrıca) ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS
+# Unity kişisel lisansı her derlemede e-posta/şifre ile etkinleştirilir ve iş bitince iade edilir.
+name: Lokum derle
+
+on:
+  workflow_dispatch:
+    inputs:
+      hedef:
+        description: "Hedef: webgl / android / ios"
+        required: true
+        default: webgl
+        type: choice
+        options: [webgl, android, ios]
+      surum_kodu:
+        description: "Android versionCode / iOS build numarası (boşsa projedeki)"
+        required: false
+        default: ""
+      ek:
+        description: "Ekran turu adres eki (orn. &diller=tr,de&adim=oyun|hafta)"
+        required: false
+        default: ""
+
+concurrency:
+  group: derle-${{ github.ref }}-${{ inputs.hedef }}
+  cancel-in-progress: true
+
+jobs:
+  derle:
+    permissions:
+      contents: write   # webgl dalina itmek icin
+    runs-on: ubuntu-24.04   # 26.04 (latest) imajinda Unity Hub /usr/bin altina kuruluyor, unity-setup bulamiyor
+    timeout-minutes: ${{ inputs.hedef == 'video' && 330 || inputs.hedef == 'ekran' && 300 || 120 }}
+    steps:
+      - name: Disk yeri aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h /
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg || true   # Unity ses donusturucu (FSBTool) icin
+          which ffmpeg && ffmpeg -hide_banner -encoders 2>/dev/null | grep -i aac || true
+
+      - name: Hedefi belirle
+        id: h
+        run: |
+          case "${{ inputs.hedef }}" in
+            webgl)   echo "platform=WebGL"   >> $GITHUB_OUTPUT ;;
+            android) echo "platform=Android" >> $GITHUB_OUTPUT ;;
+            ios)     echo "platform=iOS"     >> $GITHUB_OUTPUT ;;
+          esac
+
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: İmza anahtarını sına (yalnız android; Unity'den önce, hızlı)
+        if: inputs.hedef == 'android'
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SP: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          AL: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          KP: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+        run: |
+          python3 -c "import os,base64,re;t=os.environ['KS'].strip().strip('\"\'');t=t.split('base64,')[-1];t=chr(10).join(l for l in t.splitlines() if '-----' not in l);t=re.sub(r'[^A-Za-z0-9+/_-]','',t).replace('-','+').replace('_','/');t+='='*(-len(t)%4);open('/tmp/k.ks','wb').write(base64.b64decode(t))"
+          echo "anahtar dosyasi: $(stat -c %s /tmp/k.ks) bayt; alias uzunlugu ${#AL}; keypass dolu: $([ -n "$KP" ] && echo evet || echo hayir); keypass==storepass: $([ "$KP" = "$SP" ] && echo evet || echo hayir)"
+          keytool -list -keystore /tmp/k.ks -storepass "$SP" 2>&1 | sed -E 's/(SHA-?256|SHA1)[^ ]*: .*/\1: (gizlendi)/' | head -20 || true
+          echo "--- anahtar sinamasi (alias + keypass) ---"
+          K="${KP:-$SP}"
+          if keytool -certreq -alias "$AL" -keystore /tmp/k.ks -storepass "$SP" -keypass "$K" -file /tmp/req.csr >/tmp/kt.log 2>&1; then echo "ANAHTAR TAMAM: alias ve keypass dogru"; else echo "ANAHTAR HATASI:"; cat /tmp/kt.log; fi
+          rm -f /tmp/k.ks /tmp/req.csr
+      - name: Unity'yi kur
+        id: unity
+        uses: RageAgainstThePixel/unity-setup@v3   # v3: Hub yerine resmi unity cli (Hub 4.x yol sorunu yok)
+        with:
+          version-file: LokumUstasi/ProjectSettings/ProjectVersion.txt
+          build-targets: ${{ steps.h.outputs.platform }}
+          cache-installation: true
+
+      - name: Unity lisansını etkinleştir
+        uses: RageAgainstThePixel/activate-unity-license@v3
+        with:
+          license: Personal
+          username: ${{ secrets.UNITY_USERNAME }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+
+      - name: Library önbelleği
+        uses: actions/cache@v4
+        with:
+          path: LokumUstasi/Library
+          key: Library-${{ inputs.hedef }}-${{ hashFiles('LokumUstasi/Packages/packages-lock.json', 'LokumUstasi/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            Library-${{ inputs.hedef }}-
+
+      - name: Derle
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ inputs.hedef == 'android' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          ANDROID_KEYSTORE_PASS: ${{ inputs.hedef == 'android' && secrets.ANDROID_KEYSTORE_PASS || '' }}
+          ANDROID_KEYALIAS_NAME: ${{ inputs.hedef == 'android' && secrets.ANDROID_KEYALIAS_NAME || '' }}
+          ANDROID_KEYALIAS_PASS: ${{ inputs.hedef == 'android' && secrets.ANDROID_KEYALIAS_PASS || '' }}
+          ANDROID_VERSION_CODE: ${{ inputs.hedef == 'android' && inputs.surum_kodu || '' }}
+          IOS_BUILD_NUMBER: ${{ inputs.hedef == 'ios' && inputs.surum_kodu || '' }}
+          WEBGL_DOKU: ${{ contains(inputs.ek, 'astc') && 'astc' || '' }}
+        run: |
+          set -o pipefail
+          derle_() {
+          "$UNITY_EDITOR_PATH" -batchmode -nographics -quit \
+            -projectPath "$GITHUB_WORKSPACE/LokumUstasi" \
+            -buildTarget ${{ steps.h.outputs.platform }} \
+            -executeMethod LUCIBuild.Run \
+            -ciHedef ${{ inputs.hedef }} \
+            -logFile - 2>&1 | tee unity.log
+          }
+          # Google'in Gradle deposu ara sira yanit vermiyor: yalniz ag hatasinda bir kez daha dene
+          derle_ || { grep -qE "could not resolve plugin artifact|Could not GET|Could not HEAD|Connection reset|Read timed out|Connect timed out" unity.log || exit 1; echo "AG HATASI: 60 sn sonra yeniden"; sleep 60; derle_; }
+          grep -E "LUCIBuild: SONUC" unity.log
+
+      - name: Derleme günlüğü
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gunluk-${{ inputs.hedef }}-${{ github.run_number }}
+          path: unity.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: iOS Xcode projesini 'ios-xcode' dalina koy (90 MB parcalar; dedemindeposu-ios deposu Mac'te derler)
+        if: inputs.hedef == 'ios'
+        run: |
+          X="$GITHUB_WORKSPACE/ios-xcode"; mkdir -p "$X/xcode"; cd build/iOS
+          pk() { tar "${@:2}" | gzip -1 | split -b 90m -d -a 2 - "$X/xcode/$1.tgz.part-"; }
+          pk 01_source -cf - Il2CppOutputProject/Source
+          pk 02_il2cpp -cf - Il2CppOutputProject/IL2CPP
+          pk 03_frameworks -cf - Frameworks
+          pk 04_rest --exclude=./Il2CppOutputProject/Source --exclude=./Il2CppOutputProject/IL2CPP --exclude=./Frameworks -cf - .
+          echo "dosya sayisi: $(find . -type f | wc -l)" > "$X/xcode/OKU.txt"
+          ls -la "$X/xcode"
+          cd "$X"
+          git init -q -b lu3-ios-xcode
+          git add -A
+          git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "iOS Xcode ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" lu3-ios-xcode
+
+      - name: Çıktıyı yükle
+        if: inputs.hedef != 'ekran' && inputs.hedef != 'ios' && inputs.hedef != 'video'
+        uses: actions/upload-artifact@v4
+        with:
+          name: LokumUstasi-${{ inputs.hedef }}-${{ github.run_number }}
+          path: build/${{ steps.h.outputs.platform }}
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: AAB'yi 'android' dalina koy (Play Console'a tarayicidan yuklemek icin)
+        if: inputs.hedef == 'android'
+        run: |
+          mkdir -p "$RUNNER_TEMP/aab" && cp build/Android/*.aab "$RUNNER_TEMP/aab/" && cd "$RUNNER_TEMP/aab"
+          ls -la
+          for f in *.aab; do s=$(stat -c%s "$f"); if [ $s -gt 95000000 ]; then split -b 90m -d "$f" "$f.part-" && rm "$f"; fi; done
+          git init -q -b lu3-android
+          git add -A
+          git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "Android AAB ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" lu3-android
+
+      - name: WebGL'i 'webgl' dalina koy (onizleme / GitHub Pages)
+        if: inputs.hedef == 'webgl'
+        run: |
+          python3 Araclar/ci/webgl_tam_ekran.py build/WebGL/index.html
+          cd build/WebGL
+          touch .nojekyll
+          git init -q -b lu3-webgl
+          git add -A
+          git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "WebGL derleme ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" lu3-webgl

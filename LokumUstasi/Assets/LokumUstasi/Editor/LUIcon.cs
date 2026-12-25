@@ -1,5 +1,7 @@
 using UnityEditor;
+#if UNITY_ANDROID   // Android modulu kurulu olmayan bulut derlemesinde (web, iOS) bu ad alani yok
 using UnityEditor.Android;
+#endif
 using UnityEditor.Build;
 using UnityEngine;
 
@@ -56,6 +58,7 @@ public static class LUIcon
             changed = true;
         }
 
+#if UNITY_ANDROID
         var fg = AssetDatabase.LoadAssetAtPath<Texture2D>(Fore);
         var bg = AssetDatabase.LoadAssetAtPath<Texture2D>(Back);
         if (fg != null && bg != null)
@@ -75,6 +78,7 @@ public static class LUIcon
             }
 
         }
+#endif
         return changed;
     }
 

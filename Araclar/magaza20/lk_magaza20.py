@@ -48,9 +48,15 @@ def baslik(z, boy, n, dil):
         im, (bx0, by0, bx1, by1), tb = yazi(t, pt, rk); koy(im, int(round(x + w / 2 - (bx0 + bx1) / 2)), int(round(y + h * .585 + pt * .30 - tb)))      # taban cizgisi sabit: g, y, p kuyrugu yazinin yerini oynatmasin
     return z
 def kare(a):
-    ham, cik, boy, dil, n = a; f = f'{ham}/{boy}_{dil}_{SAHNE[n][0]}.jpg'
+    ham, cik, boy, dil, n = a; f = f'{ham}/{boy}_{dil}_{SAHNE[n][0]}.jpg'; e = f'{ham}/{boy}ev_{dil}_{SAHNE[n][0]}.jpg'; W, H = BOY[boy]
+    if os.path.exists(e): f = e      # ana sayfa ve hediye takvimi kisa pencerede cekilir (tabela ve kurdele basligin altinda kalmasin): kare alta oturur, ustteki bosluk duvarla dolar
     if not os.path.exists(f): return 'YOK ' + f
-    im = Image.open(f).convert('RGBA'); im = im if im.size == BOY[boy] else im.resize(BOY[boy], Image.LANCZOS); baslik(im, boy, n, dil).convert('RGB').save(f'{cik}/{boy}_{dil}_{n + 1}.jpg', quality=92, subsampling=0); return None
+    im = Image.open(f).convert('RGBA')
+    if f == e:
+        if im.width != W: im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS)
+        ust = H - im.height; assert 0 < ust < H * ALAN[boy][1], (f, im.size); z = Image.new('RGBA', (W, H)); z.paste(im.crop((0, 0, W, 4)).resize((W, ust + 2), Image.BILINEAR), (0, 0)); z.paste(im, (0, ust)); im = z
+    elif im.size != (W, H): im = im.resize((W, H), Image.LANCZOS)
+    baslik(im, boy, n, dil).convert('RGB').save(f'{cik}/{boy}_{dil}_{n + 1}.jpg', quality=92, subsampling=0); return None
 if __name__ == '__main__':
     if sys.argv[1] == 'dene':       # hizli deneme: tur goruntuleri altta, baslik ustte
         dil = sys.argv[2]; o = Image.new('RGB', (4 * 640, 2 * 700), 'white')

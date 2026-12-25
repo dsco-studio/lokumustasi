@@ -62,7 +62,7 @@ public static class LUIAP
 #endif
         return Fallback(it);
     }
-    static string Fallback(Item it) => LUSave.lang == "tr" ? it.priceTR : it.fallbackPrice;
+    static string Fallback(Item it) => LUSave.lang != "tr" ? it.fallbackPrice : Tarayici ? it.priceTR.Replace("₺", "") + " TL" : it.priceTR;      // tarayicida yazi tipinde ₺ yok (telefonda sistem yazi tipi tamamlar)
 
     public static void Buy(Item it)
     {

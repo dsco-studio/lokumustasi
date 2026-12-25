@@ -172,7 +172,7 @@ public class LUMenu : LUScreen
     {
         float inset = 0f;
         var canvas = GetComponentInParent<Canvas>();
-        if (canvas != null && canvas.scaleFactor > 0f) inset = Screen.safeArea.yMin / canvas.scaleFactor;
+        if (canvas != null && canvas.scaleFactor > 0f) inset = LUKenar.Alan.yMin / canvas.scaleFactor;
         nav.sizeDelta = new Vector2(20, 272 + inset);
         nav.anchoredPosition = new Vector2(0, -8);
     }

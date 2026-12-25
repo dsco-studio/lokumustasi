@@ -56,7 +56,7 @@ public class LUDunya : MonoBehaviour
     void Update()
     {
         float t = Time.time % 3600f; Shader.SetGlobalFloat(gZ, t); float s = LUSave.calm ? 0 : 1; zemin.SetVector(iPen, new Vector4(1.4f + s * Mathf.Sin(t * .11f) * .25f, -1f, 1, .40f)); LUDuzen.Olc();
-        if (Screen.width != sonW || Screen.height != sonH || Screen.safeArea != sonS) { sonW = Screen.width; sonH = Screen.height; sonS = Screen.safeArea; if (Simdi == Bakis.Ev) Ev.Kamera(Kam, out yer, out bak); }
+        if (Screen.width != sonW || Screen.height != sonH || LUKenar.Alan != sonS) { sonW = Screen.width; sonH = Screen.height; sonS = LUKenar.Alan; if (Simdi == Bakis.Ev) Ev.Kamera(Kam, out yer, out bak); }
         Vector3 ek = Vector3.zero; if (Simdi == Bakis.Ev) ek = bak * new Vector3(Mathf.Sin(t * .27f) * .16f, Mathf.Sin(t * .21f) * .06f, 0) * s;
         if (sars > 0) { sars -= Time.deltaTime; float k = Mathf.Clamp01(sars / sarsT); ek += bak * new Vector3(Mathf.Sin(sars * 71f), Mathf.Cos(sars * 53f), 0) * (sarsG * k * k); }
         Kam.transform.SetPositionAndRotation(yer + ek, bak);

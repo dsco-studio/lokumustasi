@@ -427,7 +427,7 @@ public class LUMap : LUScreen
         LUUI.Group(play.root.gameObject).alpha = 1f; play.button.interactable = true;
         float inset = 0f;
         var canvas = GetComponentInParent<Canvas>();
-        if (canvas != null && canvas.scaleFactor > 0f) inset = (Screen.height - Screen.safeArea.yMax) / canvas.scaleFactor;
+        if (canvas != null && canvas.scaleFactor > 0f) inset = (Screen.height - LUKenar.Alan.yMax) / canvas.scaleFactor;
 
         int level = Mathf.Min(LUSave.level, LULevels.Total);
         bool walk = LUSave.mapLevel < level && LUSave.mapLevel >= 0;

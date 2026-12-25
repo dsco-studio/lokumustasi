@@ -17,7 +17,7 @@ public class LUTente : MonoBehaviour
     void LateUpdate() => Olc();
     void Olc()
     {
-        if (rt == null) return; if (tuval == null) tuval = GetComponentInParent<Canvas>(); float pay = tuval != null && tuval.scaleFactor > 0 ? (Screen.height - Screen.safeArea.yMax) / tuval.scaleFactor : 0; var b = new Vector2(0, boy + Bosluk + Mathf.Max(0, pay));
+        if (rt == null) return; if (tuval == null) tuval = GetComponentInParent<Canvas>(); float pay = tuval != null && tuval.scaleFactor > 0 ? (Screen.height - LUKenar.Alan.yMax) / tuval.scaleFactor : 0; var b = new Vector2(0, boy + Bosluk + Mathf.Max(0, pay));
         if ((rt.sizeDelta - b).sqrMagnitude > 0.25f) rt.sizeDelta = b;
     }
 }

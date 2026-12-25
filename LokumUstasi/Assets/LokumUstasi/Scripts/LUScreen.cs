@@ -77,7 +77,7 @@ public class LUSafeArea : MonoBehaviour
 
     void Update()
     {
-        var sa = Screen.safeArea;
+        var sa = LUKenar.Alan;
         var size = new Vector2Int(Screen.width, Screen.height);
         if (sa == last && size == lastSize) return;
         last = sa;

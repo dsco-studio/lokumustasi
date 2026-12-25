@@ -15,7 +15,7 @@ public static class LUDuzen
     public static void Olc()
     {
         float oran = Screen.height > 0 ? Screen.width / (float)Screen.height : .4615f; oran = Mathf.Clamp(oran, .3f, 3f);
-        CH = Mathf.Max(1920f, 1080f / oran); PX = 20f / CH; VW = 20f * oran; CW = VW / PX; var sa = Screen.safeArea; float k = CH / Mathf.Max(1, Screen.height);
+        CH = Mathf.Max(1920f, 1080f / oran); PX = 20f / CH; VW = 20f * oran; CW = VW / PX; var sa = LUKenar.Alan; float k = CH / Mathf.Max(1, Screen.height);
         UstPay = Mathf.Max(0, Screen.height - sa.yMax) * k; AltPay = Mathf.Max(0, sa.yMin) * k;
     }
     public static void Hesapla(int n)

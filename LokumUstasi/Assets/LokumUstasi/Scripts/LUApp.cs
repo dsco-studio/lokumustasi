@@ -676,8 +676,12 @@ public class LUApp : MonoBehaviour
     // Android geri tusu (Editor'de Esc): en ustteki pencere kapanir; oyunda cikis sorusu, ana sayfada oyundan cikis
     void BackKey()
     {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!LUGeriTusu.Al()) return;
+#else
         var k = UnityEngine.InputSystem.Keyboard.current;
         if (k == null || !k.escapeKey.wasPressedThisFrame) return;
+#endif
         if (busy || LUAds.Busy || Menu == null || Touring) return;
         LUScreen[] order = { Card, Guide, Settings, Carsi, StartPanel, Gunluk, Senlik, Rozet, Gift, Dukkan, Map, Result, Hud, Menu };
         foreach (var s in order)

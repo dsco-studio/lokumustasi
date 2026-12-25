@@ -27,7 +27,9 @@ public class LUTest : MonoBehaviour
                 case "ev": Kapat(); A.Hud.Hide(0); if (V.Active) V.End(); A.Menu.Show(0); A.Menu.Refresh(); break;
                 case "bolum": Ac(n, (uint)(p.Length > 2 ? m : 7919), p.Length > 3 && p[3] == "1"); break;                                        // bolum <no> [tohum] [1: baslangicta ozel taslar]
                 case "oyna": StartCoroutine(Oyna(Mathf.Max(1, n))); break;
+#if UNITY_EDITOR || UNITY_WEBGL
                 case "bitir": V.FinishDebug(); break;
+#endif
                 case "pencere": Pencere(s, n); break;
                 case "dil": LUSave.lang = s; A.RebuildScreens(); break;
                 case "buyuk": LUSave.bigText = n == 1; A.RebuildScreens(); break;

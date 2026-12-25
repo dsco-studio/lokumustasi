@@ -1023,7 +1023,7 @@ public class LUBoardView : MonoBehaviour
         sown++;
     }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_WEBGL
     public void FinishDebug()
     {
         if (!Active || Busy) return;

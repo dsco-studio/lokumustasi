@@ -56,6 +56,7 @@ public class LUApp : MonoBehaviour
     // yukleme ve ilk golgelendirici derlemesi surerken ekranda bos/siyah kare kalmaz.
     IEnumerator Start()
     {
+        if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset ra) ra.renderScale = .94f;      // ilk kare de ara dokudan cikar: renkler ilk andan dogru
         var k = Camera.main; if (k != null) k.cullingMask = 0;
         var spr = Resources.Load<Sprite>("Art/Acilis/acilis_tam"); GameObject g = null;
         if (spr != null)

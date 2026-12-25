@@ -22,16 +22,21 @@ public class LUEv : MonoBehaviour
     }
 
     // oda + esyalar; telefonda gorunmeyecek kenar esyalari yalniz genis ekranda eklenir. Golgeyi yalniz esyalar dusurur (duvar ve raflar dusurmez)
-    void Diz(bool gen)
+    void Diz(bool gen, bool cok)
     {
-        if (genis == (gen ? 1 : 0)) return; genis = gen ? 1 : 0; var o = yOda; var y = yigin; o.Temizle(); y.Temizle();
-        foreach (var ad in new[] { "ev_duvar", "ev_asili", "ev_sehir" }) o.Ekle(ad, Vector3.zero); if (gen) o.Ekle("ev_tava", Vector3.zero);
-        string[] kv = { "kav_1", "kav_2", "kav_3" }; int k = 0; foreach (float x in gen ? new[] { -3.42f, 3.42f, -6.75f, 6.75f } : new[] { -3.42f, 3.42f }) for (int r = 0; r < 2; r++) for (int i = 0; i < 2; i++) o.Ekle(kv[k++ % 3], new Vector3(x + (i - .5f) * .95f, 2.84f + r * 1.34f, 4.62f), k * 53, .86f);
+        int bic = cok ? 2 : gen ? 1 : 0; if (genis == bic) return; genis = bic; var o = yOda; var y = yigin; o.Temizle(); y.Temizle();
+        foreach (var ad in new[] { "ev_duvar", "ev_asili", "ev_sehir" }) o.Ekle(ad, Vector3.zero); if (gen) o.Ekle("ev_tava", Vector3.zero); if (cok) o.Ekle("ev_duvar_yan", Vector3.zero);      // yatay pencere (bilgisayar, tablet): duvar iki yana uzar
+        string[] kv = { "kav_1", "kav_2", "kav_3" }; int k = 0; foreach (float x in cok ? new[] { -3.42f, 3.42f, -6.75f, 6.75f, -10.35f, 10.35f, -13.75f, 13.75f, -17.15f, 17.15f } : gen ? new[] { -3.42f, 3.42f, -6.75f, 6.75f } : new[] { -3.42f, 3.42f }) for (int r = 0; r < 2; r++) for (int i = 0; i < 2; i++) o.Ekle(kv[k++ % 3], new Vector3(x + (i - .5f) * .95f, 2.84f + r * 1.34f, 4.62f), k * 53, .86f);
         y.Ekle("ocak", Kazan, 0, .92f); y.Ekle("kazan", Kazan + Vector3.up * .46f, 8, .92f); y.Ekle("masa", Masa, 0, .95f); y.Ekle("lokumlar", Masa + Vector3.up * .70f, 0, .95f); y.Ekle("basamak", Masa + new Vector3(0, -.10f, 1.25f), 0, 1.05f);
         y.Ekle("masa_k", Hamur, 0, .98f); y.Ekle("hamur_top", Hamur + new Vector3(.62f, .62f, .18f), 0, .98f);
         // paket kosesi ve cuvallar
         y.Ekle("kutu_n", new Vector3(1.50f, 0, -.05f), 10, .84f); y.Ekle("kutu_s", new Vector3(2.52f, 0, -.10f), -14, .80f); y.Ekle("cuval_f", new Vector3(-3.10f, 0, 1.75f), 30, .98f); y.Ekle("cuval_s", new Vector3(3.10f, 0, 2.05f), 0, 1.0f);
         if (gen) for (int s = -1; s <= 1; s += 2) { y.Ekle(s < 0 ? "cuval_s" : "cuval_f", new Vector3(s * 3.75f, 0, 3.35f), 80, 1.05f); y.Ekle("masa", new Vector3(s * 5.35f, 0, 3.45f), 0, .95f); y.Ekle("lokumlar", new Vector3(s * 5.35f, .70f, 3.45f), 0, .95f); y.Ekle("basamak", new Vector3(s * 4.35f, 0, 1.15f), 0, 1.1f); y.Ekle(s < 0 ? "kav_2" : "kav_1", new Vector3(s * 4.35f, .46f, 1.15f), 20, 1.0f); y.Ekle(s < 0 ? "kutu_p" : "kutu_n", new Vector3(s * 5.55f, 0, 1.75f), s * 16, 1.05f); y.Ekle(s < 0 ? "kutu_s" : "kutu_p", new Vector3(s * 5.50f, .76f, 1.75f), s * -9, .86f); y.Ekle(s < 0 ? "cuval_s" : "cuval_f", new Vector3(s * 6.95f, 0, 2.55f), 0, 1.05f); }
+        if (cok) for (int s = -1; s <= 1; s += 2)
+        {
+            y.Ekle("masa", new Vector3(s * 9.6f, 0, 3.45f), 0, .95f); y.Ekle("lokumlar", new Vector3(s * 9.6f, .70f, 3.45f), 0, .95f); y.Ekle("cuval_f", new Vector3(s * 11.3f, 0, 3.55f), s * 40, 1.0f); y.Ekle("cuval_s", new Vector3(s * 7.9f, 0, 3.5f), s * 70, .95f);
+            y.Ekle("masa_k", new Vector3(s * 13.3f, 0, 3.45f), 0, 1.0f); y.Ekle("hamur_top", new Vector3(s * 13.3f, .62f, 3.45f), 0, 1.0f); y.Ekle("kutu_n", new Vector3(s * 10.4f, 0, 2.3f), s * 16, .9f); y.Ekle("kutu_s", new Vector3(s * 14.9f, 0, 3.1f), s * -12, .95f); y.Ekle("cuval_f", new Vector3(s * 16.4f, 0, 3.5f), 10, 1.05f);
+        }
         var rr = new System.Random(5); string[] sp = { "yaprak_g", "yaprak_p", "fistik", "yaprak_g" }; for (int i = 0; i < 26; i++) y.Ekle(sp[rr.Next(4)], new Vector3((float)(rr.NextDouble() - .5) * (gen ? 11f : 7f), 0, -3.2f + (float)rr.NextDouble() * 4.6f), rr.Next(360), .8f + (float)rr.NextDouble() * .4f);
         oda.GetComponent<MeshFilter>().sharedMesh = o.Yukle(); esya.GetComponent<MeshFilter>().sharedMesh = y.Yukle();
     }
@@ -40,7 +45,7 @@ public class LUEv : MonoBehaviour
     public float Acilis;
     public void Kamera(Camera k, out Vector3 yer, out Quaternion bak)
     {
-        Diz(Screen.width > Screen.height * .52f); float e = Acilis, oran = Screen.width / (float)Mathf.Max(1, Screen.height); bak = Quaternion.Euler(Mathf.Lerp(Egim, 15f, e), 0, 0); yer = new Vector3(0, Mathf.Lerp(GozY, 2.92f, e), -Mathf.Lerp(Mesafe, 7.2f, e));
+        Diz(Screen.width > Screen.height * .52f, Screen.width > Screen.height * .98f); float e = Acilis, oran = Screen.width / (float)Mathf.Max(1, Screen.height); bak = Quaternion.Euler(Mathf.Lerp(Egim, 15f, e), 0, 0); yer = new Vector3(0, Mathf.Lerp(GozY, 2.92f, e), -Mathf.Lerp(Mesafe, 7.2f, e));
         k.fieldOfView = 2 * Mathf.Atan(Mathf.Lerp(YariTan, .62f * Mathf.Min(1, .5625f / oran), e)) * Mathf.Rad2Deg; k.nearClipPlane = 2f; k.farClipPlane = 26f;
     }
 

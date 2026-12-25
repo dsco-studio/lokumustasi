@@ -68,6 +68,28 @@ def duvar():
             L.append(kutu_((x,y-.36,z),(g,.72,.11),.04,renk='EDBE7E',mal=2,par=.42)); L.append(kutu_((x,y-.70,z-.02),(g,.04,.14),.015,renk='F2718F',mal=5,par=.5))
             for q in (-1,1): L.append(kutu_((x+q*(g/2-.22),y-.16,z-.20),(.09,.30,.30),.03,renk='E2A766',mal=2,par=.35))
     yaz('ev_duvar',L,zemin=0,uzak=.9)
+def duvar_yan():   # cok genis pencere (yatay tablet, bilgisayar): duvarin iki yandaki devami. Desen araliklari duvar() ile ayni
+    L=[]; DU='BFEADF'; y=Y0; E=21.6; b=.655; nx=int(2*W/b); x0=-nx*b/2
+    def dv(x0_,z0,x1,z1,ren=DU,bol=1.6,mal=9,par=.12,yy=y):
+        n=max(1,int((x1-x0_)/bol)); m=max(1,int((z1-z0)/bol)); X=np.linspace(x0_,x1,n+1); Z=np.linspace(z0,z1,m+1); V=[(a,yy,c) for c in Z for a in X]; F=[]
+        for j in range(m):
+            for i in range(n): p=j*(n+1)+i; F+=[(p,p+1,p+n+2),(p,p+n+2,p+n+1)]
+        L.append(bak_(P(V,F,[(0,-1.,0)]*len(V),ren,mal,par)))
+    for s_ in (1,-1):
+        A,B=(W,E) if s_>0 else (-E,-W); dv(A,2.0,B,UST); dv(A,0,B,1.98,'D8C3B4',3,9,.1,y-.005); dv(A,5.92,B,6.78,'FFF6EA',3,5,.5,y-.02)
+        L.append(tup_([(A,y-.09,2.0),(B,y-.09,2.0)],.075,7,renk=BAK,mal=6,par=.6)); L.append(tup_([(A,y-.55,8.05),(B,y-.55,8.05)],.075,7,renk='C98B4E',mal=2,par=.4))
+        for z in (5.90,6.80): L.append(kutu_(((A+B)/2,y-.03,z),(B-A,.08,.09),.02,renk='2F6FC4',mal=5,par=.5))
+        for i in range(12,27): L+=cicek(s_*i*.80,6.35,.30,y-.03) if i%2==0 else lale(s_*i*.80,6.36,.42,y-.03)
+        for i in range(nx,nx+int((E-W)/b)):
+            for j in range(3):
+                k=i if s_>0 else nx-1-i; cx=x0+(k+.5)*b; cz=(j+.5)*b; h=b/2-.012; e=.03; yy=y-.05; V=[(cx-h,yy+.045,cz-h),(cx+h,yy+.045,cz-h),(cx+h,yy+.045,cz+h),(cx-h,yy+.045,cz+h),(cx-h+e,yy,cz-h+e),(cx+h-e,yy,cz-h+e),(cx+h-e,yy,cz+h-e),(cx-h+e,yy,cz+h-e)]; r=1/math.sqrt(3); N=[(-r,-r,-r),(r,-r,-r),(r,-r,r),(-r,-r,r)]+[(0,-1.,0)]*4
+                F=[(4,5,6),(4,6,7)]+[t for a in range(4) for t in ((a,(a+1)%4,4+(a+1)%4),(a,4+(a+1)%4,4+a))]; L.append(bak_(P(V,F,N,'FFF6E9' if (k+j)%2 else 'FFEBDD',5,.62)))
+                if (k+j)%2==0: L.extend(cicek(cx,cz,.25,yy-.004) if j%2==0 else cicek(cx,cz,.22,yy-.004,'E0608A','FFFFFF'))
+        for x in (10.35,13.75,17.15):
+            for z in (2.78,4.12):
+                L.append(kutu_((s_*x,y-.36,z),(2.3,.72,.11),.04,renk='EDBE7E',mal=2,par=.42)); L.append(kutu_((s_*x,y-.70,z-.02),(2.3,.04,.14),.015,renk='F2718F',mal=5,par=.5))
+                for q in (-1,1): L.append(kutu_((s_*x+q*(1.15-.22),y-.16,z-.20),(.09,.30,.30),.03,renk='E2A766',mal=2,par=.35))
+    yaz('ev_duvar_yan',L,zemin=0,uzak=.9)
 def asili():   # tavandan sarkan cevizli sucuklar + bakir tavalar (duvar onu)
     L=[tup_([(-W,Y0-.55,8.05),(W,Y0-.55,8.05)],.075,7,renk='C98B4E',mal=2,par=.4)]; q=np.random.RandomState(4)
     for i in range(-9,10):
@@ -98,7 +120,7 @@ def sehir():   # pencereden gorunen aksamustu Istanbul: gok, bulut, kubbe ve min
     sek([(-5,1.7),(5,1.7),(5,2.42),(3.6,2.60),(2.2,2.46),(.8,2.66),(-.6,2.50),(-2.2,2.70),(-3.6,2.52),(-5,2.62)],'C7B6DC',y-.08); cami(-1.55,2.74,.52,'B9A3D6','A58CC8',y-.10); cami(.42,2.66,.86,'A98FCB','9377BB',y-.14,(1.05,1.32))
     sek([(-5,1.2),(5,1.2),(5,2.10),(3.0,2.22),(1.0,2.08),(-1.2,2.20),(-3.0,2.06),(-5,2.18)],'8E79B4',y-.18)
     yaz('ev_sehir',L,zemin=None,aoyok=True)
-HEPSI=[duvar,asili,sehir]
+HEPSI=[duvar,duvar_yan,asili,sehir]
 if __name__=='__main__':
     for f in HEPSI:
         if len(sys.argv)<2 or f.__name__ in sys.argv[1:]: f()

@@ -62,8 +62,8 @@ public class LUCard : LUScreen
         no = LUUI.Btn(card, "Gec", "", LUUI.WalnutPanel, LUUI.DarkPill, LUUI.Cream, 40, Skip, 40f, 10f);
         LUUI.Place(no.root, new Vector2(0.5f, 0f), new Vector2(0, 84), new Vector2(420, 112), new Vector2(0.5f, 0f));
         count = LUUI.Txt(card, "Sayfa", "", 30, LUUI.InkSoft, true);
-        LUUI.Place(count.rectTransform, new Vector2(1f, 0f), new Vector2(-84, 96), new Vector2(80, 144), new Vector2(1f, 0f));
-        count.alignment = TextAnchor.MiddleRight;
+        LUUI.Place(count.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 42), new Vector2(240, 50), new Vector2(0.5f, 0f));   // dugmenin altinda, ortada (kosede cicege degiyordu)
+        count.alignment = TextAnchor.MiddleCenter;
     }
 
     public void Open(Page p, Action onDone = null) => Open(new List<Page> { p }, onDone);

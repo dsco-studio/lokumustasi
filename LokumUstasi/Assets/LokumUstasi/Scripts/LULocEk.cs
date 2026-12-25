@@ -227,7 +227,7 @@ public static class LULocEk
         { "win.coins", new[] { "Münzen", "monedas", "pièces", "monete", "moedas" } },
         { "win.repair", new[] { "Laden renovieren", "Reparar la tienda", "Rénover la boutique", "Ripara il negozio", "Consertar a loja" } },
         { "win.bonus", new[] { "{0} Züge übrig = +{1} Münzen", "{0} jugadas de sobra = +{1} monedas", "{0} coups restants = +{1} pièces", "{0} mosse avanzate = +{1} monete", "{0} jogadas de sobra = +{1} moedas" } },
-        { "lose.title", new[] { "Keine Züge mehr", "Sin jugadas", "Plus de coups", "Mosse finite", "Acabaram as jogadas" } },
+        { "lose.title", new[] { "Keine Züge mehr", "Sin jugadas", "Plus de coups", "Mosse finite", "Sem jogadas" } },
         { "lose.left", new[] { "Noch offen", "Te falta", "Il reste", "Ti manca", "Ainda falta" } },
         { "lose.almost", new[] { "So knapp!", "¡Casi lo tienes!", "Presque !", "Ci sei quasi!", "Quase lá!" } },
         { "lose.more", new[] { "+5 Züge", "+5 jugadas", "+5 coups", "+5 mosse", "+5 jogadas" } },

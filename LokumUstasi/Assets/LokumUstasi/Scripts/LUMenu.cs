@@ -143,7 +143,7 @@ public class LUMenu : LUScreen
     }
 
     // alt menu: uc dugme, nisanlar acilinca dort; hep esit aralikli ve ortali
-    readonly List<RectTransform> navs = new List<RectTransform>();
+    readonly List<RectTransform> navs = new List<RectTransform>(); Vector2 sonBoy;
     void NavDiz()
     {
         bool dort = LUSave.level >= 5; rozBtn.gameObject.SetActive(dort); int n = dort ? 4 : 3; float ar = Mathf.Min(dort ? 262f : 346f, ((RectTransform)transform).rect.width * (dort ? 0.243f : 0.32f));
@@ -285,6 +285,8 @@ public class LUMenu : LUScreen
     void Update()
     {
         if (strip == null) return;
+        // tuval ilk karede henuz olceklenmemis olur; pencere boyu da degisebilir: alt menu gercek genislige gore yeniden dizilir
+        var boy = ((RectTransform)transform).rect.size; if (boy != sonBoy) { sonBoy = boy; FitNav(); NavDiz(); }
         FitStrip();
         // gece yarisi gecince hediye isareti kendiliginden gelir
         if (Time.unscaledTime > nextCheck) { nextCheck = Time.unscaledTime + 1f; giftBadge.gameObject.SetActive(LUGiftData.Available); Yanlar(); }

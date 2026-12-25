@@ -172,6 +172,7 @@ Renk körlüğü için siluetler zorunlu.
 - `C:\DSCo\YENI_PROJE_KONTROL_LISTESI.md` E ve F bölümleri, sırası gelince buraya açılır.
 
 ## Değişiklik günlüğü
+- **2026-12-25 13:35** — **Android açılışı (Çay ve Halı 3.0 ile aynı, dal `lu3`):** motor açılana kadar duran resim (`Marka/acilis_android.png`, `LUIcon.AndroidResmi`), motor açılınca aynı resim (`LUApp.Start`, yalnız Android), oyun ondan sonra kurulur (`LUApp.Kur`); Unity'nin boş (düz renk) açılışı Android'de kapalı. `hazir` bayrağı: oyun kurulmadan gelen duraklatma/çıkış kaydı ezmez. Üç yazıda dikey taşma kapatıldı (`LUDukkan`, `LUSettings`). Tip denetimi temiz; paket alınmadı (GitHub dakikası 1 Ocak'ta yenilenir ya da Serkan'ın bilgisayarında derlenir).
 - **25.12.2026 00:25 (bulut, dal `lu3`)** — **2.0: oyun 3B şeker atölyesine çevrildi (kod ve görseller bitti, UNITY'DE HENÜZ DERLENMEDİ).** Serkan 24 Ara: "bütün oyunları kedi oyunu (Pati Vapuru) düzeyine getir"; beğenmeden mağazaya gönderilmez.
   - **Dünya** (`Scripts/Gor/*`): tahta, tatlılar, engeller ve atölye 3B çizilir; ana sayfa `LUEv` (lokum ustalar, helvacı kazanı, pencere, kavanoz rafları). Modeller, dokular, gölgelendiriciler ÜRETİLMİŞ dosyadır; kaynak `Araclar/art3`. Gölgelendiricide dizi, döngü ve taşabilecek indeks yok (iPhone'da ekran donuyordu).
   - **Arayüz**: lokum jölesi düğmeler, sarkan tabela, harita, Çarşı, Dükkân, Hediye, Nişanlar sayfaları; 7 dil + büyük yazıda taşma denetimi temiz.

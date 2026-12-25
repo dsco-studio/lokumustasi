@@ -318,7 +318,7 @@ public class LUDukkan : LUScreen
         LUUI.Place(ic.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -28), new Vector2(130, 130), new Vector2(0.5f, 1));
         var t = LUUI.Txt(box, "Yazi", text, 48, LUUI.Cream, true);
         LUUI.Place(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 22), new Vector2(300, 80), new Vector2(0.5f, 0));
-        t.resizeTextForBestFit = true; t.resizeTextMinSize = 26; t.resizeTextMaxSize = 48;
+        t.resizeTextForBestFit = true; t.resizeTextMinSize = 26; t.resizeTextMaxSize = 48; t.verticalOverflow = VerticalWrapMode.Truncate;
         t.horizontalOverflow = HorizontalWrapMode.Overflow; t.resizeTextForBestFit = false; t.fontSize = text.Length > 8 ? 42 : 50;
     }
 

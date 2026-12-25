@@ -90,7 +90,7 @@ public class LUSettings : LUScreen
 
         version = LUUI.Txt(card, "Surum", "", 26, LUUI.InkSoft);
         LUUI.Place(version.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 78), new Vector2(760, 40), new Vector2(0.5f, 0));
-        version.resizeTextForBestFit = true; version.resizeTextMinSize = 16; version.resizeTextMaxSize = 26;
+        version.resizeTextForBestFit = true; version.resizeTextMinSize = 16; version.resizeTextMaxSize = 26; version.verticalOverflow = VerticalWrapMode.Truncate;
     }
 
     // ---------- Dil secici ----------
@@ -125,7 +125,7 @@ public class LUSettings : LUScreen
         var t = LUUI.Txt(row, "Ad", "", 42, LUUI.Ink, true, TextAnchor.MiddleLeft);
         t.rectTransform.anchorMin = new Vector2(0, 0); t.rectTransform.anchorMax = new Vector2(0.45f, 1);
         t.rectTransform.offsetMin = t.rectTransform.offsetMax = Vector2.zero;
-        t.resizeTextForBestFit = true; t.resizeTextMinSize = 28; t.resizeTextMaxSize = 42;
+        t.resizeTextForBestFit = true; t.resizeTextMinSize = 28; t.resizeTextMaxSize = 42; t.verticalOverflow = VerticalWrapMode.Truncate;
         return t;
     }
 

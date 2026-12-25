@@ -50,8 +50,34 @@ public class LUApp : MonoBehaviour
         I = this;
     }
 
-    void Start()
+    bool hazir;          // oyun kuruldu mu (Android'de once acilis resmi cizilir)
+#if UNITY_ANDROID && !UNITY_EDITOR
+    // Android: motor acilir acilmaz yalniz acilis resmi cizilir (sistemin duragan resmiyle ayni kare, bkz. LUIcon.AndroidResmi), oyun ondan sonra kurulur:
+    // yukleme ve ilk golgelendirici derlemesi surerken ekranda bos/siyah kare kalmaz.
+    IEnumerator Start()
     {
+        var k = Camera.main; if (k != null) k.cullingMask = 0;
+        var spr = Resources.Load<Sprite>("Art/Acilis/acilis_tam"); GameObject g = null;
+        if (spr != null)
+        {
+            g = new GameObject("OnAcilis", typeof(Canvas)); g.transform.SetParent(transform, false); var c = g.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 30000;
+            var r = new GameObject("Resim", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>(); r.transform.SetParent(g.transform, false); r.raycastTarget = false; r.texture = spr.texture;
+            var rt = r.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            float a = Screen.width / (float)Mathf.Max(1, Screen.height), ta = spr.texture.width / (float)spr.texture.height;
+            r.uvRect = a < ta ? new Rect(.5f - a / ta * .5f, 0, a / ta, 1) : new Rect(0, .5f - ta / a * .5f, 1, ta / a);
+        }
+        float bas = Time.realtimeSinceStartup; for (int i = 0; i < 8 || Time.realtimeSinceStartup - bas < .25f; i++) yield return null;      // resim gercekten ekrana gelsin, agir isler sonra ekran kartina gitsin
+        Kur();
+        for (int i = 0; i < 6; i++) yield return null;      // oyunun kendi acilis kapagi yerine otursun
+        if (g != null) Destroy(g);
+    }
+#else
+    void Start() { Kur(); }
+#endif
+
+    void Kur()
+    {
+        hazir = true;
         Application.targetFrameRate = 60;
         Screen.orientation = ScreenOrientation.Portrait;
         LUSave.Load();
@@ -242,6 +268,7 @@ public class LUApp : MonoBehaviour
 
     void Update()
     {
+        if (!hazir) return;
         LUCloud.Tick();
         LUAds.Pump();
 #if UNITY_EDITOR
@@ -921,11 +948,12 @@ public class LUApp : MonoBehaviour
     // arka plana alininca kaydet
     void OnApplicationPause(bool pause)
     {
+        if (!hazir) return;      // kayit daha okunmadi: uzerine yazma
         if (pause) { LUSave.Save(); LUCloud.SaveNow(); LUNotify.Plan(); }
         else LUNotify.Clear();
     }
 
-    void OnApplicationQuit() { LUSave.Save(); LUNotify.Plan(); }
+    void OnApplicationQuit() { if (!hazir) return; LUSave.Save(); LUNotify.Plan(); }
 
     void OnDestroy() { if (I == this) I = null; }
 }

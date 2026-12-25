@@ -16,7 +16,7 @@ public static class LUIcon
     const string Fore = "Assets/LokumUstasi/Ikon/ikon_on.png";
     const string Back = "Assets/LokumUstasi/Ikon/ikon_arka.png";
     // Amblem gorsele gomulu; ayrica logo konmaz (ust uste iki amblem olurdu). Oyun ilk karede ayni gorselle baslar (LUApp.BootCover).
-    const string SplashBg = "Assets/LokumUstasi/Resources/Art/Acilis/acilis_tam.png", SplashYatay = "Assets/LokumUstasi/Marka/acilis_yatay.png";
+    const string SplashBg = "Assets/LokumUstasi/Resources/Art/Acilis/acilis_tam.png", SplashYatay = "Assets/LokumUstasi/Marka/acilis_yatay.png", BgAndroid = "Assets/LokumUstasi/Marka/acilis_android.png";
     public const string Version = "2.0.0";
     static readonly Color Nane = new Color32(191, 234, 223, 255);
 
@@ -95,13 +95,26 @@ public static class LUIcon
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
+    // Android: motor acilana kadar da (ilk ~1 sn, onceden bos koyu ekran) ayni resim dursun; ekrani kaplar, ortadan kirpilir (oyunun ilk karesiyle ayni kirpma)
+    static void AndroidResmi()
+    {
+        var ti = AssetImporter.GetAtPath(BgAndroid) as TextureImporter; if (ti == null) { Debug.LogWarning("SplashSetup: Android acilis resmi yok"); return; }
+        if (ti.textureCompression != TextureImporterCompression.Uncompressed || !ti.isReadable || ti.npotScale != TextureImporterNPOTScale.None)
+        { ti.textureType = TextureImporterType.Default; ti.npotScale = TextureImporterNPOTScale.None; ti.mipmapEnabled = false; ti.isReadable = true; ti.textureCompression = TextureImporterCompression.Uncompressed; ti.maxTextureSize = 2048; ti.SaveAndReimport(); }
+        var ps = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset"); if (ps.Length == 0) return;
+        var so = new SerializedObject(ps[0]); var p = so.FindProperty("androidSplashScreen"); if (p == null) { Debug.LogWarning("SplashSetup: androidSplashScreen alani yok"); return; }
+        p.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(BgAndroid); so.ApplyModifiedPropertiesWithoutUndo(); PlayerSettings.Android.splashScreenScale = AndroidSplashScreenScale.ScaleToFill;
+        Debug.Log("SplashSetup: Android acilis resmi " + (p.objectReferenceValue != null));
+    }
+
     static bool Splash()
     {
         var bg = AsSprite(SplashBg, 2048); var by = AsSprite(SplashYatay, 2048);
         if (bg == null) return false;
         if (by == null) by = bg;
         // iPhone: sistemin acilis resmi ilk oyun karesine kadar durur, araya Unity acilisi girmez (LUiOSPostBuild ayni gorseli LaunchScreen'e koyar)
-        bool goster = EditorUserBuildSettings.activeBuildTarget != BuildTarget.iOS;
+        // Android: Unity acilisi amblemsizken yalniz duz renk gosteriyordu; yerine duragan resim (AndroidResmi) + oyunun ilk karesi (LUApp.Start) var
+        var hedef = EditorUserBuildSettings.activeBuildTarget; bool goster = hedef != BuildTarget.iOS && hedef != BuildTarget.Android; if (hedef == BuildTarget.Android) AndroidResmi();
 
         bool ok = PlayerSettings.SplashScreen.show == goster
             && !PlayerSettings.SplashScreen.showUnityLogo

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 // WebGL sinama kancasi: yalniz adreste ?test=1 varken kurulur. Disaridaki betik SendMessage("Sinama", "Komut", "bolum 24") ile istedigi
 // ekrani acar, oyunu kendi kendine oynatir (diger D&S oyunlariyla ayni duzen). Oyuncu surumunde hic calismaz.
@@ -37,6 +38,7 @@ public class LUTest : MonoBehaviour
                 case "arayuz": foreach (var c in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (c.isRootCanvas) c.enabled = n == 1; break;
                 case "durum": Debug.Log("DURUM|" + (V.Active ? "bolum hamle " + V.B.moves + " mesgul " + V.Busy : "ev")); break;
                 case "say": Say(); break;
+                case "tasma": LUDenet.Yap(s); break;                                      // tasma <ekran adi>: yazi tasmasi ve ust uste binen yazi (konsola TASMA| / BINME|)
                 default: Debug.Log("KOMUT?|" + k); break;
             }
         }
@@ -75,4 +77,49 @@ public static class LUKenar
 {
     public static float DenemeUst, DenemeAlt;
     public static Rect Alan => DenemeUst <= 0 && DenemeAlt <= 0 ? Screen.safeArea : new Rect(0, DenemeAlt * Screen.height, Screen.width, Screen.height * (1 - DenemeUst - DenemeAlt));
+}
+
+// Yazi denetimi: kutusuna sigmayan (TASMA) ve birbirinin uzerine binen (BINME) yazilari konsola yazar. Diger D&S oyunlariyla ayni olcut.
+public static class LUDenet
+{
+    static readonly HashSet<string> gorulen = new HashSet<string>();
+    static string Yol(Transform t) { string p = t.name; for (int i = 0; i < 4 && t.parent != null; i++) { t = t.parent; p = t.name + "/" + p; } return p; }
+    static Transform Kok(Transform t) { var s = t.GetComponentInParent<LUScreen>(); return s != null ? s.transform : t.root; }
+    static bool Gorunur(Text t)
+    {
+        if (!t.isActiveAndEnabled || string.IsNullOrEmpty(t.text) || t.color.a < .05f || t.canvasRenderer.cull) return false;
+        foreach (var g in t.GetComponentsInParent<CanvasGroup>()) if (g.alpha < .05f) return false; return true;
+    }
+    public static void Yap(string ekran)
+    {
+        string dil = LUSave.lang + (LUSave.bigText ? "B" : ""); var L = new List<KeyValuePair<Text, Rect>>(); var gen = new TextGenerator(); int say = 0;
+        foreach (var t in UnityEngine.Object.FindObjectsByType<Text>(FindObjectsSortMode.None))
+        {
+            if (!Gorunur(t)) continue; var r = t.rectTransform.rect; if (r.width < 4) continue; string neden = null; float pp = Mathf.Max(.0001f, t.pixelsPerUnit);
+            if (t.resizeTextForBestFit)
+            {
+                gen.Populate(t.text, t.GetGenerationSettings(r.size)); int g = 0, ge = 0; foreach (char c in t.text) if (c != ' ' && c != '\n') ge++; for (int i = 0; i < gen.characterCountVisible && i < t.text.Length; i++) if (t.text[i] != ' ' && t.text[i] != '\n') g++; if (g < ge) neden = "kesik " + g + "/" + ge;
+            }
+            else
+            {
+                var s = t.GetGenerationSettings(r.size); s.verticalOverflow = VerticalWrapMode.Overflow; bool tek = t.horizontalOverflow == HorizontalWrapMode.Overflow;
+                if (tek) { float w = gen.GetPreferredWidth(t.text, s) / pp; if (w > r.width * 1.06f + 6) neden = "en " + Mathf.RoundToInt(w); }
+                else
+                {
+                    s.horizontalOverflow = HorizontalWrapMode.Wrap; gen.Populate(t.text, s); float lh = t.fontSize * t.lineSpacing * 1.32f; int kap = Mathf.Max(1, Mathf.FloorToInt((r.height + t.fontSize * .45f) / lh)); if (gen.lineCount > kap) neden = gen.lineCount + "/" + kap;
+                    else { var o = t.GetGenerationSettings(r.size); o.horizontalOverflow = HorizontalWrapMode.Overflow; foreach (var k in t.text.Split(' ', '\n')) { if (k.Length < 2) continue; if (gen.GetPreferredWidth(k, o) / pp > r.width * 1.02f) { neden = "kelime:" + k; break; } } }
+                }
+            }
+            if (neden != null && gorulen.Add(dil + "|" + Yol(t.transform) + "|" + t.text)) { say++; Debug.Log("TASMA|" + dil + "|" + ekran + "|" + Yol(t.transform) + "|" + neden + "|" + t.fontSize + "|" + Mathf.RoundToInt(r.width) + "x" + Mathf.RoundToInt(r.height) + "|" + t.text.Replace("\n", "/")); }
+            var v = t.cachedTextGenerator.verts; if (v == null || v.Count < 4) continue; float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+            for (int i = 0; i < v.Count; i++) { var w = t.transform.TransformPoint(v[i].position / pp); x0 = Mathf.Min(x0, w.x); x1 = Mathf.Max(x1, w.x); y0 = Mathf.Min(y0, w.y); y1 = Mathf.Max(y1, w.y); }
+            if (x1 - x0 > .5f && y1 - y0 > .5f) L.Add(new KeyValuePair<Text, Rect>(t, Rect.MinMaxRect(x0, y0, x1, y1)));
+        }
+        for (int a = 0; a < L.Count; a++) for (int b = a + 1; b < L.Count; b++)
+        {
+            Rect A = L[a].Value, B = L[b].Value; float ix = Mathf.Min(A.xMax, B.xMax) - Mathf.Max(A.xMin, B.xMin), iy = Mathf.Min(A.yMax, B.yMax) - Mathf.Max(A.yMin, B.yMin); if (ix <= 0 || iy <= 0 || ix * iy < Mathf.Min(A.width * A.height, B.width * B.height) * .12f || Kok(L[a].Key.transform) != Kok(L[b].Key.transform)) continue;
+            if (gorulen.Add("B|" + dil + "|" + Yol(L[a].Key.transform) + "|" + Yol(L[b].Key.transform))) { say++; Debug.Log("BINME|" + dil + "|" + ekran + "|" + L[a].Key.text.Replace("\n", " ") + " <> " + L[b].Key.text.Replace("\n", " ") + "|" + Yol(L[a].Key.transform)); }
+        }
+        Debug.Log("DENET|" + dil + "|" + ekran + "|" + say);
+    }
 }

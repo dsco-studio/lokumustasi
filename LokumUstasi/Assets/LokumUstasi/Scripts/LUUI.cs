@@ -533,7 +533,7 @@ public static class LUUI
         var ic = Img(root, "Ikon", LUSkin.Icon(icon, Circle), Color.white);
         Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(-4, 2), new Vector2(96, 96), new Vector2(0, 0.5f));
         var t = OneLine(Txt(root, "Sayi", "0", 46, Cream, true), 24);
-        Stretch(t.rectTransform, 92, 15, rightPad, 15);
+        bool yil = icon == "ikon_yildiz"; Stretch(t.rectTransform, yil ? 98 : 92, 15, yil ? 24 : rightPad, 15);   // dar yildiz kutusunda uc haneli sayi yildiza degmesin
         var st = root.gameObject.AddComponent<LUStat>();
         st.label = t; st.icon = ic.rectTransform;
         if (icon == "ikon_yildiz") st.get = () => LUSave.stars; else st.get = () => LUSave.coins;

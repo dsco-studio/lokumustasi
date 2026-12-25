@@ -40,6 +40,7 @@ public class LUTest : MonoBehaviour
 #if UNITY_EDITOR || UNITY_WEBGL
                 case "bitir": V.FinishDebug(); break;
                 case "dukkandokun": A.Dukkan.TapNextDebug(); break;
+                case "bildirim": LUApp.ToastSus = n == 0; break;
 #endif
                 case "pencere": Pencere(s, n); break;
                 case "dil": LUSave.lang = s; A.RebuildScreens(); break;

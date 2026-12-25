@@ -257,8 +257,10 @@ public class LUApp : MonoBehaviour
         toastGroup.blocksRaycasts = false;
     }
 
+    public static bool ToastSus;      // tanitim cekiminde bildirim cikmaz (LUTest)
     public void Toast(string msg, float seconds = 2.2f)
     {
+        if (ToastSus) return;
         toastText.text = msg;
         toastUntil = Time.unscaledTime + seconds;
         toastGroup.transform.SetAsLastSibling();

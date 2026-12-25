@@ -39,10 +39,13 @@ public static class LUIAP
 #if LU_IAP
             return ready;
 #else
-            return Application.isEditor;
+            return Application.isEditor || Tarayici;      // tarayici denemesinde kartlar yalniz gorunur, satin alinmaz
 #endif
         }
     }
+
+    static bool Tarayici => Application.platform == RuntimePlatform.WebGLPlayer;
+    static void TarayiciNotu() => LUApp.I.Toast(LUSave.lang == "tr" ? "Satın alma telefonda çalışır" : "Purchases work on your phone");
 
     // usta paketi alinmissa "reklamlari kaldir" artik gosterilmez
     public static bool RemoveAdsOwnedSkip(Item it) => it.id == "lu_remove_ads" && LUSave.masterPack && !LUSave.noAds;
@@ -68,6 +71,7 @@ public static class LUIAP
         if (!ready) { LUApp.I.Toast(LULoc.T("iap.notReady")); return; }
         controller.PurchaseProduct(it.id);
 #else
+        if (Tarayici) { TarayiciNotu(); return; }
         // Editor testi: aninda verilir
         Grant(it.id);
         LUApp.I.Toast(LULoc.T("iap.test"));
@@ -80,7 +84,7 @@ public static class LUIAP
         if (!ready) { LUApp.I.Toast(LULoc.T("iap.notReady")); return; }
         controller.RestoreTransactions((ok, msg) => LUApp.I.Toast(LULoc.T(ok ? "iap.restored" : "iap.restoreFail")));
 #else
-        LUApp.I.Toast(LULoc.T("iap.restored"));
+        if (Tarayici) TarayiciNotu(); else LUApp.I.Toast(LULoc.T("iap.restored"));
 #endif
     }
 

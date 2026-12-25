@@ -57,7 +57,7 @@ public class LUTest : MonoBehaviour
     static void Kapat() { A.Map.Hide(0); A.Dukkan.Hide(0); A.Carsi.Hide(0); A.Result.Hide(0); A.StartPanel.Hide(0); A.Settings.Hide(0); A.Gift.Hide(0); A.Gunluk.Hide(0); A.Senlik.Hide(0); A.Rozet.Hide(0); A.Card.CloseNow(); }
     void Ac(int no, uint tohum, bool ozel)
     {
-        Kapat(); A.Menu.Hide(0); if (V.Active) V.End(); var d = LULevels.Get(no); d.startSpecials = 0; d.startBoosters = ozel ? new List<LUSpecial> { LUSpecial.LineH, LUSpecial.LineV, LUSpecial.Bomb, LUSpecial.Spoon, LUSpecial.Rainbow } : null; LUBonus.AttemptStarted(); V.Begin(d, tohum); A.Hud.Show(0); A.Hud.SetupLevel(); A.RefreshInput(); sim = null;
+        StopAllCoroutines(); Kapat(); A.Menu.Hide(0); if (V.Active) V.End(); var d = LULevels.Get(no); d.startSpecials = 0; d.startBoosters = ozel ? new List<LUSpecial> { LUSpecial.LineH, LUSpecial.LineV, LUSpecial.Bomb, LUSpecial.Spoon, LUSpecial.Rainbow } : null; LUBonus.AttemptStarted(); V.Begin(d, tohum); A.Hud.Show(0); A.Hud.SetupLevel(); A.RefreshInput(); sim = null;
     }
     static void Pencere(string ad, int n)
     {
@@ -90,7 +90,7 @@ public class LUTest : MonoBehaviour
         if (oz.Length > 0) { d.startBoosters = new List<LUSpecial>(); foreach (char c in oz) d.startBoosters.Add(c == 's' ? LUSpecial.LineH : c == 'd' ? LUSpecial.LineV : c == 'b' ? LUSpecial.Bomb : c == 'k' ? LUSpecial.Spoon : LUSpecial.Rainbow); }
         return d;
     }
-    void TahtaAc(LULevelDef d, uint tohum) { Kapat(); A.Menu.Hide(0); if (V.Active) V.End(); LUBonus.AttemptStarted(); V.Begin(d, tohum); A.Hud.Show(0); A.Hud.SetupLevel(); A.RefreshInput(); sim = null; }
+    void TahtaAc(LULevelDef d, uint tohum) { StopAllCoroutines(); Kapat(); A.Menu.Hide(0); if (V.Active) V.End(); LUBonus.AttemptStarted(); V.Begin(d, tohum); A.Hud.Show(0); A.Hud.SetupLevel(); A.RefreshInput(); sim = null; }
     void Guzel(int no, int hamle, bool ozel, int deneme, string oz)
     {
         uint iyi = 7919; int enc = -1; sim = null;

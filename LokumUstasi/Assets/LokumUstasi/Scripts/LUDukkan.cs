@@ -417,7 +417,7 @@ public class LUDukkan : LUScreen
         }
     }
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_WEBGL
     public void TapNextDebug() { if (celebrate >= 0) NextArea(); else taskBtns[LUDukkanData.TaskInArea].button.onClick.Invoke(); }
 #endif
 

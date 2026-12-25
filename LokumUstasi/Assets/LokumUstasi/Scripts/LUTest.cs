@@ -10,7 +10,8 @@ public class LUTest : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot() { if ((Application.absoluteURL ?? "").Contains("test=1")) DontDestroyOnLoad(new GameObject("Sinama").AddComponent<LUTest>().gameObject); }
-    static LUApp A => LUApp.I; static LUBoardView V => LUApp.I.Board; LUBoard sim;
+    static LUApp A => LUApp.I; static LUBoardView V => LUApp.I.Board; LUBoard sim; bool iyiYon = true;
+    static int ses = -1; public static bool Ses { get { if (ses < 0) ses = (Application.absoluteURL ?? "").Contains("ses=1") ? 1 : 0; return ses == 1; } }      // tanitim videosu: calan her ses konsola VSES| diye yazilir
 
     public void Komut(string k)
     {
@@ -27,9 +28,18 @@ public class LUTest : MonoBehaviour
                 case "kapat": Kapat(); break;
                 case "ev": Kapat(); A.Hud.Hide(0); if (V.Active) V.End(); A.Menu.Show(0); A.Menu.Refresh(); break;
                 case "bolum": Ac(n, (uint)(p.Length > 2 ? m : 7919), p.Length > 3 && p[3] == "1"); break;                                        // bolum <no> [tohum] [1: baslangicta ozel taslar]
-                case "oyna": StartCoroutine(Oyna(Mathf.Max(1, n))); break;
+                case "oyna": StartCoroutine(Oyna(Mathf.Max(1, n), m == 1)); break;                                                                // oyna <hamle> [1: ozel taslari birlestir]
+                case "guzel": Guzel(n, Mathf.Max(1, m), p.Length > 3 && p[3] == "1", p.Length > 4 && int.TryParse(p[4], out int dn) ? dn : 40, p.Length > 5 ? p[5] : ""); break;      // guzel <bolum> <hamle> <1: ozeller birlessin> <deneme> [ozeller]: en gosterisli tohumla acar
+                case "guzelcevir": GuzelCevir(n, (uint)(m > 0 ? m : 104729), p.Length > 3 ? p[3] : ""); break;                                    // cevirince en cok patlayan tohum, gosterge dolu
+                case "cevirpencere": A.Hud.ShowRotatePopupDebug(); break;
+                case "cevir": V.Rotate(s == "oto" ? iyiYon : n == 1); A.Hud.Refresh(); break;
+                case "isaret": Debug.Log("VSAHNE|" + s); break;
+                case "haritakay": A.Map.ScrollDebug(n / 1000f); break;
+                case "sandik": LUSave.chest = n; LUSave.winStreak = m; A.Menu.Refresh(); break;
+                case "hediyegun": LUSave.giftDay = 0; LUSave.giftCount = n; break;
 #if UNITY_EDITOR || UNITY_WEBGL
                 case "bitir": V.FinishDebug(); break;
+                case "dukkandokun": A.Dukkan.TapNextDebug(); break;
 #endif
                 case "pencere": Pencere(s, n); break;
                 case "dil": LUSave.lang = s; A.RebuildScreens(); break;
@@ -58,16 +68,45 @@ public class LUTest : MonoBehaviour
             default: Debug.Log("KOMUT?|pencere " + ad); break;
         }
     }
-    // en cok tatli patlatan hamle
-    IEnumerator Oyna(int adet)
+    // en cok tatli patlatan hamle; ozel: iki ozel tasi birlestiren hamle one gecer
+    (Vector2Int a, Vector2Int b, int s) EnIyi(LUBoard T, LULevelDef d, bool ozel)
+    {
+        var snap = T.Take(); if (sim == null || sim.N != T.N) sim = new LUBoard(d, 1); (Vector2Int, Vector2Int, int) en = (default, default, -1);
+        foreach (var m in T.ValidMoves()) { sim.Restore(snap); bool iki = ozel && T.c[m.a.x, m.a.y].p.sp != LUSpecial.None && T.c[m.b.x, m.b.y].p.sp != LUSpecial.None; if (!sim.PlayHeadless(m.a, m.b)) continue; int s = sim.Take().nextId - snap.nextId + (iki ? 60 : 0); if (s > en.Item3) en = (m.a, m.b, s); }
+        return en;
+    }
+    IEnumerator Oyna(int adet, bool ozel = false)
     {
         for (int i = 0; i < adet && V.Active && V.B.moves > 0; i++)
         {
             for (float w = 0; w < 14f && V.Busy; w += Time.unscaledDeltaTime) yield return null;
-            var snap = V.B.Take(); if (sim == null || sim.N != V.B.N) sim = new LUBoard(LULevels.Get(LUSave.level + 1), 1); int en = -1; Vector2Int a = default, b = default;
-            foreach (var m in V.B.ValidMoves()) { sim.Restore(snap); if (!sim.PlayHeadless(m.a, m.b)) continue; int s = sim.Take().nextId - snap.nextId; if (s > en) { en = s; a = m.a; b = m.b; } }
-            if (en < 0) yield break; V.TryMove(a, b); yield return null;
+            var m = EnIyi(V.B, V.Def, ozel); if (m.s < 0) yield break; V.TryMove(m.a, m.b); yield return null;
         }
+    }
+    // tanitim cekimi: cok tohum denenir, hamleleri en gosterisli olan acilir. ozeller: s satir, d sutun, b bomba, k kasik, r surahi
+    static LULevelDef Tanim(int no, string oz)
+    {
+        var d = LULevels.Get(no); d.moves = 24; d.startSpecials = 0; d.startBoosters = null;
+        if (oz.Length > 0) { d.startBoosters = new List<LUSpecial>(); foreach (char c in oz) d.startBoosters.Add(c == 's' ? LUSpecial.LineH : c == 'd' ? LUSpecial.LineV : c == 'b' ? LUSpecial.Bomb : c == 'k' ? LUSpecial.Spoon : LUSpecial.Rainbow); }
+        return d;
+    }
+    void TahtaAc(LULevelDef d, uint tohum) { Kapat(); A.Menu.Hide(0); if (V.Active) V.End(); LUBonus.AttemptStarted(); V.Begin(d, tohum); A.Hud.Show(0); A.Hud.SetupLevel(); A.RefreshInput(); sim = null; }
+    void Guzel(int no, int hamle, bool ozel, int deneme, string oz)
+    {
+        uint iyi = 7919; int enc = -1; sim = null;
+        for (uint i = 1; i <= deneme; i++)
+        {
+            var d = Tanim(no, oz); var b = new LUBoard(d, i * 7919u); int top = 0;
+            for (int h = 0; h < hamle; h++) { var m = EnIyi(b, d, ozel); if (m.s < 0) break; int once = b.Take().nextId; b.PlayHeadless(m.a, m.b); top += Mathf.Min(70, b.Take().nextId - once); }
+            if (top > enc) { enc = top; iyi = i * 7919u; }
+        }
+        TahtaAc(Tanim(no, oz), iyi); Debug.Log("GUZEL|" + no + "|" + iyi + "|" + enc);
+    }
+    void GuzelCevir(int no, uint tuz, string oz)
+    {
+        uint iyi = tuz; int enc = -1;
+        for (uint i = 1; i <= 160; i++) { var b = new LUBoard(Tanim(no, oz), i * tuz); var snap = b.Take(); for (int k = 0; k < 2; k++) { b.Restore(snap); int once = b.Take().nextId; b.RotateHeadless(k == 0); int s = b.Take().nextId - once; if (s > enc && s < 110) { enc = s; iyi = i * tuz; iyiYon = k == 0; } } }
+        TahtaAc(Tanim(no, oz), iyi); V.B.rotateMeter = V.B.rotateMax; A.Hud.Refresh(); Debug.Log("GUZELCEVIR|" + no + "|" + iyi + "|" + enc + "|" + iyiYon);
     }
     static void Say() { long u = 0; int r = 0; foreach (var m in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) { if (!m.enabled || !m.gameObject.activeInHierarchy) continue; var f = m.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null) continue; r++; u += f.sharedMesh.GetIndexCount(0) / 3; } Debug.Log("SAY|cizici " + r + "|ucgen " + u + "|orgu " + Resources.FindObjectsOfTypeAll<Mesh>().Length + "|doku " + Resources.FindObjectsOfTypeAll<Texture2D>().Length); }
 }

@@ -95,6 +95,8 @@ public class LUAudio : MonoBehaviour
 #if UNITY_EDITOR
         Log.TryGetValue(s.clip.name, out int played); Log[s.clip.name] = played + 1;
         Heard?.Invoke(s.clip.name, s.volume, pitch);
+#elif UNITY_WEBGL
+        if (LUTest.Ses) Debug.Log("VSES|" + s.clip.name + "|" + s.volume.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + "|" + pitch.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
 #endif
         return s.clip.length / Mathf.Max(0.1f, pitch);
     }

@@ -31,7 +31,11 @@ public class LUTextureImporter : AssetPostprocessor
             s.overridden = true; s.maxTextureSize = 2048; s.format = fmt; s.compressionQuality = 100;
             ti.SetPlatformTextureSettings(s);
         }
+        Web(ti, TextureImporterFormat.ASTC_6x6);
     }
+
+    // tarayici onizlemesi: DXT 4'e bolunmeyen gorselleri sikistiramiyor (veri dosyasi 174 MB oluyordu, GitHub siniri 100 MB); ASTC her boyu sikistirir
+    static void Web(TextureImporter ti, TextureImporterFormat f) { var s = ti.GetPlatformTextureSettings("WebGL"); s.overridden = true; s.maxTextureSize = 2048; s.format = f; s.compressionQuality = 50; ti.SetPlatformTextureSettings(s); }
 
     // 2.0: 3B dunyanin dokulari (Araclar/art3/lk_doku.py). gurultu, dovme ve kabart renk degil sayi tasir: dogrusal okunur
     static void Doku(TextureImporter ti, string ad)
@@ -46,10 +50,11 @@ public class LUTextureImporter : AssetPostprocessor
         {
             var s = ti.GetPlatformTextureSettings(plat); s.overridden = true; s.maxTextureSize = 2048; s.format = ham ? TextureImporterFormat.RGBA32 : TextureImporterFormat.ASTC_4x4; s.compressionQuality = 100; ti.SetPlatformTextureSettings(s);
         }
+        Web(ti, ham ? TextureImporterFormat.RGBA32 : TextureImporterFormat.ASTC_4x4);
     }
 
     // surum degisince Unity butun gorselleri bu kurallarla yeniden ice aktarir
-    public override uint GetVersion() => 3;
+    public override uint GetVersion() => 4;
 
     // Sesler: muzik ve ortam sesi akista (bellek dostu), kisa efektler bellekte hazir
     void OnPreprocessAudio()

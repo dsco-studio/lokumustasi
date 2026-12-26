@@ -173,6 +173,7 @@ Renk körlüğü için siluetler zorunlu.
 
 ## Değişiklik günlüğü
 
+- **26 Aralık 2026, 21:35 (bulut)** — AdMob iPhone uygulaması (~8583241486) app-ads.txt ile doğrulandı; Google incelemesi 2-3 gün, o zamana kadar sınırlı reklam.
 - **26.12.2026 20:50** — **2.0.0 APP STORE'DA YAYINDA** (20:10'da READY_FOR_SALE okundu; Serkan 19:22: "Diğer uygulamalarsa onaylandı"). Kademeli yayın 7 gün.
   - Site: `dsco-studio.github.io/lokumustasi` 2.0 sayfası (tr/en) ve ana sayfa kartı yayında (site deposu `fe845d2`; `sayfa20` dalından yalnız Lokum bölümü alındı).
   - `lu3` → `main` birleştirildi; bundan sonra ana dal 2.0'dır.

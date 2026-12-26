@@ -33,6 +33,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  imza:   # yalniz android: gizli kayitlardaki imza anahtarini saniyeler icinde sinar (kod indirmez, sonuc derlemeyi beklemeden okunur)
+    if: inputs.hedef == 'android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: İmza anahtarını sına
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SP: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          AL: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          KP: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+        run: |
+          python3 -c "import os,base64,re;t=os.environ['KS'].strip().strip('\"\'');t=t.split('base64,')[-1];t=chr(10).join(l for l in t.splitlines() if '-----' not in l);t=re.sub(r'[^A-Za-z0-9+/_-]','',t).replace('-','+').replace('_','/');t+='='*(-len(t)%4);open('/tmp/k.ks','wb').write(base64.b64decode(t))"
+          echo "anahtar dosyasi: $(stat -c %s /tmp/k.ks) bayt; alias uzunlugu ${#AL}; keypass dolu: $([ -n "$KP" ] && echo evet || echo hayir); keypass==storepass: $([ "$KP" = "$SP" ] && echo evet || echo hayir)"
+          keytool -list -keystore /tmp/k.ks -storepass "$SP" 2>&1 | sed -E 's/(SHA-?256|SHA1)[^ ]*: .*/\1: (gizlendi)/' | head -20 || true
+          echo "--- anahtar sinamasi (alias + keypass) ---"
+          K="${KP:-$SP}"
+          if keytool -certreq -alias "$AL" -keystore /tmp/k.ks -storepass "$SP" -keypass "$K" -file /tmp/req.csr >/tmp/kt.log 2>&1; then echo "ANAHTAR TAMAM: alias ve keypass dogru"; else echo "ANAHTAR HATASI:"; cat /tmp/kt.log; fi
+          rm -f /tmp/k.ks /tmp/req.csr
   derle:
     permissions:
       contents: write   # webgl dalina itmek icin
@@ -58,21 +77,6 @@ jobs:
       - name: Kodu al
         uses: actions/checkout@v4
 
-      - name: İmza anahtarını sına (yalnız android; Unity'den önce, hızlı)
-        if: inputs.hedef == 'android'
-        env:
-          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          SP: ${{ secrets.ANDROID_KEYSTORE_PASS }}
-          AL: ${{ secrets.ANDROID_KEYALIAS_NAME }}
-          KP: ${{ secrets.ANDROID_KEYALIAS_PASS }}
-        run: |
-          python3 -c "import os,base64,re;t=os.environ['KS'].strip().strip('\"\'');t=t.split('base64,')[-1];t=chr(10).join(l for l in t.splitlines() if '-----' not in l);t=re.sub(r'[^A-Za-z0-9+/_-]','',t).replace('-','+').replace('_','/');t+='='*(-len(t)%4);open('/tmp/k.ks','wb').write(base64.b64decode(t))"
-          echo "anahtar dosyasi: $(stat -c %s /tmp/k.ks) bayt; alias uzunlugu ${#AL}; keypass dolu: $([ -n "$KP" ] && echo evet || echo hayir); keypass==storepass: $([ "$KP" = "$SP" ] && echo evet || echo hayir)"
-          keytool -list -keystore /tmp/k.ks -storepass "$SP" 2>&1 | sed -E 's/(SHA-?256|SHA1)[^ ]*: .*/\1: (gizlendi)/' | head -20 || true
-          echo "--- anahtar sinamasi (alias + keypass) ---"
-          K="${KP:-$SP}"
-          if keytool -certreq -alias "$AL" -keystore /tmp/k.ks -storepass "$SP" -keypass "$K" -file /tmp/req.csr >/tmp/kt.log 2>&1; then echo "ANAHTAR TAMAM: alias ve keypass dogru"; else echo "ANAHTAR HATASI:"; cat /tmp/kt.log; fi
-          rm -f /tmp/k.ks /tmp/req.csr
       - name: Unity'yi kur
         id: unity
         uses: RageAgainstThePixel/unity-setup@v3   # v3: Hub yerine resmi unity cli (Hub 4.x yol sorunu yok)

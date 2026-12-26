@@ -23,7 +23,7 @@
 
 ## Teknik bilgiler
 - Unity 6000.6.12f1, **URP 2D** (şablon: Universal 2D), Input System, uGUI. Unity Cloud proje kimliği "LokumUstasi" (karahanserkannn org.)
-- Ürün adı: Lokum Ustası · Sürüm: 1.0.0 · Paket: `com.dsco.lokumustasi` · Kod öneki: `LU`
+- Ürün adı: Lokum Ustası · Sürüm: iPhone 2.0.0 (32) yayında, Google Play 1.0.0 (1) kapalı testte · Paket: `com.dsco.lokumustasi` · Kod öneki: `LU`
 - Mağaza adı: TR **"Lokum Ustası: Tatlı Patlat"** (26 karakter) · EN **"Delight Master: Sweet Match"** (27 karakter)
 - AdMob (pub-3947173934640302) · Android `~4073150833` (ödüllü `/5438203390`, ara `/6334325978`) · iOS `~8583241486` (ödüllü `/2395080960`, ara `/9624860411`). GDPR ve IDFA mesajlarına iki uygulama da eklendi (18.12).
 - IAP kimlikleri: `lu_remove_ads`, `lu_master_pack`, `lu_coins_small/medium/large`
@@ -173,6 +173,10 @@ Renk körlüğü için siluetler zorunlu.
 
 ## Değişiklik günlüğü
 
+- **26.12.2026 20:50** — **2.0.0 APP STORE'DA YAYINDA** (20:10'da READY_FOR_SALE okundu; Serkan 19:22: "Diğer uygulamalarsa onaylandı"). Kademeli yayın 7 gün.
+  - Site: `dsco-studio.github.io/lokumustasi` 2.0 sayfası (tr/en) ve ana sayfa kartı yayında (site deposu `fe845d2`; `sayfa20` dalından yalnız Lokum bölümü alındı).
+  - `lu3` → `main` birleştirildi; bundan sonra ana dal 2.0'dır.
+  - **Kalan:** YouTube'a 2.0 videoları (`/home/claude/m3/son20/lokum_*`; dosya yükleme bilgisayar açıkken Chrome'dan). Android 2.0 (32) imza anahtarını bekliyor (alttaki kayıt).
 - **26.12.2026 05:25** — **Android 2.0.0 (32) derlendi, imza anahtarı eksik.** Serkan: "GitHub'da olması lazım bi kontrol et" → bakıldı: bu depodaki dört `ANDROID_*` kaydı boş. GitHub'daki iki anahtar Halı'nın (`dedemindeposu`; Üçte Üç, Vızır, Pati de onunla) ve Çay'ın (`cayocagi`); Lokum paketi Halı'nın anahtarıyla imzalanıp Google'a soruldu, reddedildi (beklenen SHA1 `C7:AB:58:EE…`, Lokum'un kendi `lokumustasi.keystore` dosyası, `C:\LokumUstasi\gizli`). Play'de değişiklik olmadı (hâlâ 1.0.0 (1) kapalı testte).
   - **Yapılacak:** bilgisayar açılınca `LOKUM_ANAHTAR.bat` (bulutta `/home/claude/gece/pc/`) → Serkan dört kaydı `lokumustasi` deposuna yapıştırır → "Lokum derle" `android` 32 yeniden → `play.sh` `yukle` + `sayfa` (`play/sayfa/lokum.json`, görseller `magaza200-lk`).
   - `derle.yml`: imza sınaması artık ayrı ve hızlı iş (`imza`), sonucu derlemeyi beklemeden okunur. `dedemindeposu` "AAB imzala" işine `lokum` seçeneği eklendi (bu anahtarla işe yaramıyor). `ucteuc`, `dedemindeposu-ios`, `cayocagi-ios`, `lokumustasi-ios` depolarında geçici `anahtar-bak` dalları kaldı (tek dosya, zararsız; buluttan silinemedi).
